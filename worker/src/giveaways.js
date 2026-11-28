@@ -185,6 +185,25 @@ function parseCriteria(json) {
   }
 }
 
+// Персонаж, яким гравець іде саме в цей рейд: із запису в рейд, інакше той,
+// на кого стоять його софти. null - у рейді персонажа не знайдено.
+async function raidCharacterName(db, raidId, discordId) {
+  const row = await db
+    .prepare(
+      `SELECT COALESCE(
+         (SELECT character_name FROM raid_signups
+          WHERE raid_id = ?1 AND discord_id = ?2 AND character_name IS NOT NULL AND character_name <> ''),
+         (SELECT s.player_name FROM soft_reserves s
+          WHERE s.raid_id = ?1 AND (s.discord_id = ?2 OR EXISTS (
+            SELECT 1 FROM user_characters c WHERE c.discord_id = ?2 AND lower(c.character_name) = lower(s.player_name)))
+          ORDER BY s.rowid LIMIT 1)
+       ) AS name`
+    )
+    .bind(raidId, discordId)
+    .first();
+  return row?.name || null;
+}
+
 // { eligible, missing: [текст для гравця] } - чого бракує, щоб узяти участь.
 export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
   const missing = [];
@@ -517,7 +536,8 @@ export async function handleGiveawayRoll(request, env, raid, session) {
   const { eligible, missing } = await checkGiveawayEligibility(db, raid, parseCriteria(giveaway.criteria), session.discordId);
   if (!eligible) throw new HttpError(403, missing.join('; '));
 
-  const name = (await getUserDisplayName(db, session.discordId)) || session.username;
+  const name = (await raidCharacterName(db, raid.id, session.discordId))
+    || (await getUserDisplayName(db, session.discordId)) || session.username;
   const { meta } = await db
     .prepare(
       `INSERT OR IGNORE INTO raid_giveaway_rolls (round_id, discord_id, player_name, roll, created_at)
