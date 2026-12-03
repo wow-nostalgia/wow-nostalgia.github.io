@@ -1,7 +1,7 @@
 {
   "boss": "Valithria Dreamwalker",
   "mode": "25H",
-  "updatedAt": "2026-12-02T18:56:57.681Z",
+  "updatedAt": "2026-12-03T22:38:46.155Z",
   "specs": [
     {
       "class": "Paladin",
@@ -1530,6 +1530,10 @@
           "hps": 3780.4
         },
         {
+          "name": "Absorb",
+          "hps": 3693.2
+        },
+        {
           "name": "Редошосе",
           "hps": 3630.2
         },
@@ -2124,10 +2128,6 @@
         {
           "name": "Небрита",
           "hps": 327
-        },
-        {
-          "name": "Absorb",
-          "hps": 326.8
         },
         {
           "name": "Цукерка",
