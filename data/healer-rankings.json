@@ -1,7 +1,7 @@
 {
   "boss": "Valithria Dreamwalker",
   "mode": "25H",
-  "updatedAt": "2026-12-03T22:38:46.155Z",
+  "updatedAt": "2026-12-04T12:07:05.144Z",
   "specs": [
     {
       "class": "Paladin",
@@ -1096,6 +1096,10 @@
           "hps": 20871.3
         },
         {
+          "name": "Sollo",
+          "hps": 20721.9
+        },
+        {
           "name": "Mobil",
           "hps": 20663.4
         },
@@ -1354,10 +1358,6 @@
         {
           "name": "Джедай",
           "hps": 9336.8
-        },
-        {
-          "name": "Sollo",
-          "hps": 9275.2
         },
         {
           "name": "Tenara",
@@ -2528,6 +2528,10 @@
           "hps": 14263.1
         },
         {
+          "name": "Phoenixx",
+          "hps": 14008.8
+        },
+        {
           "name": "Покоління",
           "hps": 13989.9
         },
@@ -2538,10 +2542,6 @@
         {
           "name": "Villi",
           "hps": 13771.5
-        },
-        {
-          "name": "Phoenixx",
-          "hps": 13681.7
         },
         {
           "name": "Saver",
@@ -2606,6 +2606,10 @@
         {
           "name": "Prostovadim",
           "hps": 11897
+        },
+        {
+          "name": "Джойді",
+          "hps": 11451.5
         },
         {
           "name": "Plague",
@@ -3294,6 +3298,10 @@
           "hps": 16461.2
         },
         {
+          "name": "Стефка",
+          "hps": 16385.9
+        },
+        {
           "name": "Zloetelo",
           "hps": 16348.1
         },
@@ -3364,10 +3372,6 @@
         {
           "name": "Chocomoonk",
           "hps": 15748.4
-        },
-        {
-          "name": "Стефка",
-          "hps": 15732.5
         },
         {
           "name": "Соваой",
@@ -5408,16 +5412,16 @@
           "hps": 17592.6
         },
         {
+          "name": "Nas",
+          "hps": 17334.2
+        },
+        {
           "name": "Шок",
           "hps": 17296.9
         },
         {
           "name": "Shockira",
           "hps": 17271.5
-        },
-        {
-          "name": "Nas",
-          "hps": 17087.3
         },
         {
           "name": "Eliza",
