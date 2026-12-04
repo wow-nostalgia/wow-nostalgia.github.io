@@ -68,8 +68,7 @@ export async function listRaids(db, { limit = 20, offset = 0, status, discordId 
       `SELECT r.id, r.title, r.instance, r.difficulty, r.is_locked, r.status, r.created_at, r.starts_at, r.leader_discord_id,
               ${displayNameSubquery('u')} AS leader_display_name,
               (SELECT COUNT(*) FROM soft_reserves s WHERE s.raid_id = r.id) AS soft_count,
-              (r.leader_discord_id = ?3 OR EXISTS (SELECT 1 FROM raid_officers o WHERE o.raid_id = r.id AND o.discord_id = ?3)) AS can_manage,
-              r.reminder_note
+              (r.leader_discord_id = ?3 OR EXISTS (SELECT 1 FROM raid_officers o WHERE o.raid_id = r.id AND o.discord_id = ?3)) AS can_manage
        FROM raids r LEFT JOIN users u ON u.discord_id = r.leader_discord_id
        ${raidStatusWhere(status)}
        ORDER BY COALESCE(r.starts_at, r.created_at) DESC, r.created_at DESC LIMIT ?1 OFFSET ?2`
@@ -91,8 +90,7 @@ export async function listRaidsInRange(db, fromIso, toIso, discordId) {
               (SELECT COUNT(*) FROM raid_signups s WHERE s.raid_id = r.id AND s.status = 'signed') AS signed_count,
               (SELECT COUNT(*) FROM raid_signups s WHERE s.raid_id = r.id AND s.status IN ('late', 'tentative', 'bench')) AS extra_count,
               (SELECT s.status FROM raid_signups s WHERE s.raid_id = r.id AND s.discord_id = ?1) AS my_status,
-              (r.leader_discord_id = ?1 OR EXISTS (SELECT 1 FROM raid_officers o WHERE o.raid_id = r.id AND o.discord_id = ?1)) AS can_manage,
-              r.reminder_note
+              (r.leader_discord_id = ?1 OR EXISTS (SELECT 1 FROM raid_officers o WHERE o.raid_id = r.id AND o.discord_id = ?1)) AS can_manage
        FROM raids r LEFT JOIN users u ON u.discord_id = r.leader_discord_id
        WHERE COALESCE(r.starts_at, r.created_at) >= ?2 AND COALESCE(r.starts_at, r.created_at) < ?3
        ORDER BY COALESCE(r.starts_at, r.created_at) ASC

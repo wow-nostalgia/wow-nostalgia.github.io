@@ -2391,6 +2391,8 @@ function describeAuditAction(entry) {
     }
     case 'giveaway_cancel': return 'скасував розіграш';
     case 'reminder_sent': return `надіслав нагадування в Discord${d.note ? ` (${d.note})` : ''}`;
+    case 'reminder_scheduled': return `запланував нагадування в Discord на ${formatDateTimeKyiv(d.sendAt)}${d.note ? ` (${d.note})` : ''}`;
+    case 'reminder_cancelled': return `скасував нагадування в Discord на ${formatDateTimeKyiv(d.sendAt)}`;
     case 'giveaway_reroll': {
       const prize = d.prize?.gold != null ? `${d.prize.gold} золота` : d.prize?.name || 'приз';
       return `перекинув ${prize}${d.previousWinner ? ` (був ${d.previousWinner})` : ''}`;

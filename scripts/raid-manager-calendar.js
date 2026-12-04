@@ -225,7 +225,7 @@ function renderDayPanel() {
       onSaved: () => loadCalendarMonth()
     }));
     li.appendChild(signBtn);
-    const actionsBtn = raidActionsButton(raid, () => loadCalendarMonth());
+    const actionsBtn = raidActionsButton(raid);
     if (actionsBtn) li.appendChild(actionsBtn);
     calendarDayList.appendChild(li);
   });

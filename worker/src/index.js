@@ -46,7 +46,7 @@ import {
   handleListSignupCharacters
 } from './routes/signups.js';
 import { syncUpcomingRaids, importRaidHelperEvents } from './raid-helper.js';
-import { sendDueReminders, handleSendReminder, handleSaveReminderNote } from './discord-reminders.js';
+import { sendDueReminders, handleListReminders, handleCreateReminder, handleDeleteReminder } from './discord-reminders.js';
 import {
   getGiveawaySummary,
   handleGetGiveaway,
@@ -272,9 +272,13 @@ async function routeRaids(request, env, parts, session) {
   if (sub === 'toggle-hidden' && method === 'POST') return handleToggleHiddenReserves(request, env, raidId, session);
   if (sub === 'potion-log' && method === 'PATCH') return handleSetPotionLog(request, env, raidId, session);
   if (sub === 'cooldowns' && method === 'POST') return handleSetRaidCooldowns(request, env, raidId, session);
-  // Нагадування в Discord: POST - надіслати зараз, PATCH - лише приписка.
-  if (sub === 'reminder' && method === 'POST') return handleSendReminder(request, env, raidId, session);
-  if (sub === 'reminder' && method === 'PATCH') return handleSaveReminderNote(request, env, raidId, session);
+  // Ручні нагадування в Discord: GET заплановані, POST зараз/запланувати,
+  // DELETE /reminders/{id} - скасувати.
+  if (sub === 'reminders') {
+    if (!parts[2] && method === 'GET') return handleListReminders(request, env, raidId, session);
+    if (!parts[2] && method === 'POST') return handleCreateReminder(request, env, raidId, session);
+    if (parts[2] && method === 'DELETE') return handleDeleteReminder(request, env, raidId, session, Number(parts[2]));
+  }
 
   // Розіграш призів: /giveaway (GET стан, POST старт), /giveaway/prizes,
   // /giveaway/roll, /giveaway/cancel, /giveaway/next,

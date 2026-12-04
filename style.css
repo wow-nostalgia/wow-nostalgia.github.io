@@ -3985,7 +3985,7 @@ body.raid-manager-page .archive-delete-th {
 
 /* З меню "⋮" поруч із кошиком - ширша колонка. */
 body.raid-manager-page .archive-delete-th--wide {
-  width: 4.5rem;
+  width: 4.75rem;
 }
 
 body.raid-manager-page .archive-delete-td {
@@ -4003,7 +4003,7 @@ body.raid-manager-page .raid-actions-btn {
   z-index: 1;
   background: none;
   border: none;
-  padding: 0.4rem 0.25rem;
+  padding: 0.4rem; /* як у кошика (.archive-delete-btn) */
   color: var(--color-text-muted);
   cursor: pointer;
   border-radius: var(--radius-md);
@@ -4082,6 +4082,69 @@ body.raid-manager-page .reminder-color {
 
 body.raid-manager-page .reminder-color[aria-checked="true"] {
   border-color: var(--color-text-strong);
+}
+
+/* Дата й час запланованого нагадування - у рядок, на вузькому екрані стовпцем. */
+body.raid-manager-page .reminder-when-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+body.raid-manager-page .reminder-when-fields[hidden] {
+  display: none;
+}
+
+body.raid-manager-page .reminder-when-fields input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border-mid);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-input);
+  color: var(--color-text-strong);
+  font-size: var(--font-size-base);
+  color-scheme: dark;
+}
+
+body.raid-manager-page .reminder-pending {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+body.raid-manager-page .reminder-pending[hidden] {
+  display: none;
+}
+
+body.raid-manager-page .reminder-pending-title {
+  margin: 0 0 0.4rem;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--color-text-faint);
+}
+
+body.raid-manager-page .reminder-pending-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+body.raid-manager-page .reminder-pending-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--reminder-color, var(--color-link));
+}
+
+body.raid-manager-page .reminder-pending-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-strong);
 }
 
 /* Таблиці Штрафбату: фіксована розкладка — ширина колонок задана, довгі

@@ -13,7 +13,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
   <title>Рейди — Рейд-менеджер</title>
-  <link rel="stylesheet" href="../../style.css?v=268">
+  <link rel="stylesheet" href="../../style.css?v=269">
   <script src="/scripts/background.js?v=4"></script>
 </head>
 
@@ -257,8 +257,25 @@
     <div class="raid-modal-box">
       <h3 class="raid-modal-title" id="reminderModalTitle">Нагадування в Discord</h3>
       <p class="reminder-preview" id="reminderModalPreview"></p>
-      <p class="raid-modal-text raid-modal-text--small">Автоматично надсилається за 15 хвилин до рейду з пінгом @Рейдер і @Учасники.</p>
+      <p class="raid-modal-text raid-modal-text--small">Пінг @Рейдер і @Учасники. Автоматичне нагадування за 15 хвилин до старту надсилається окремо, без приписки.</p>
       <form id="reminderForm">
+        <div class="raid-modal-field">
+          <span class="reminder-color-label" id="reminderWhenLabel">Коли</span>
+          <div class="raid-toggle-group" id="reminderWhen" role="group" aria-labelledby="reminderWhenLabel">
+            <button type="button" class="raid-toggle-btn raid-toggle-btn--active" data-when="now" aria-pressed="true">Зараз</button>
+            <button type="button" class="raid-toggle-btn" data-when="later" aria-pressed="false">Запланувати</button>
+          </div>
+        </div>
+        <div class="raid-modal-field reminder-when-fields" id="reminderWhenFields" hidden>
+          <div>
+            <label for="reminderDate">Дата</label>
+            <input type="date" id="reminderDate">
+          </div>
+          <div>
+            <label for="reminderTime">Час (Київ)</label>
+            <input type="time" id="reminderTime" step="300">
+          </div>
+        </div>
         <div class="raid-modal-field">
           <label for="reminderNote">Приписка</label>
           <input type="text" id="reminderNote" maxlength="200" placeholder="Напр. фул дпс">
@@ -270,10 +287,13 @@
         <p class="raid-modal-text raid-modal-text--small" id="reminderStatus" role="status"></p>
         <div class="raid-modal-actions">
           <button type="submit" class="compare-btn" id="reminderSendBtn">Надіслати</button>
-          <button type="button" class="link-button-std" id="reminderSaveBtn">Зберегти</button>
           <button type="button" class="link-button-std" id="reminderCancelBtn">Скасувати</button>
         </div>
       </form>
+      <div class="reminder-pending" id="reminderPendingBox" hidden>
+        <h4 class="reminder-pending-title">Заплановані</h4>
+        <ul class="reminder-pending-list" id="reminderPendingList"></ul>
+      </div>
     </div>
   </dialog>
 
@@ -284,10 +304,10 @@
   <script src="../../scripts/raid-manager-shared.js?v=12"></script>
   <script src="../../scripts/name-translations.js?v=4"></script>
   <script src="../../scripts/wow-specs.js?v=2"></script>
-  <script src="../../scripts/raid-manager-archive.js?v=33"></script>
+  <script src="../../scripts/raid-manager-archive.js?v=34"></script>
   <script src="../../scripts/wow-class-colors.js?v=2"></script>
   <script src="../../scripts/raid-signups.js?v=15"></script>
-  <script src="../../scripts/raid-manager-calendar.js?v=12"></script>
+  <script src="../../scripts/raid-manager-calendar.js?v=13"></script>
   <!-- Cloudflare Web Analytics -->
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js'
     data-cf-beacon='{"token": "60fd199ec615489eaa708683f6fb26e7"}'></script><!-- End Cloudflare Web Analytics -->

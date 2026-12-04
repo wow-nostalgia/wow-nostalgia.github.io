@@ -122,7 +122,7 @@ function renderArchiveList(raids, total) {
       deleteBtn.className = 'archive-delete-btn';
       deleteBtn.setAttribute('aria-label', "Видалити рейд");
       deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>';
-      const actionsBtn = raidActionsButton(raid, () => loadArchive());
+      const actionsBtn = raidActionsButton(raid);
       if (actionsBtn) actionsTd.appendChild(actionsBtn);
       if (canDeleteRaid(raid)) {
         deleteBtn.addEventListener('click', () => openConfirm(raid.id, raid.title, Number(raid.soft_count) || 0));
@@ -171,7 +171,7 @@ function positionRaidActionsMenu() {
   raidActionsMenu.style.top = `${top}px`;
 }
 
-function raidActionsButton(raid, onChanged) {
+function raidActionsButton(raid) {
   if (!canRemindRaid(raid)) return null;
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -195,7 +195,7 @@ function raidActionsButton(raid, onChanged) {
     item.addEventListener('click', (e) => {
       e.stopPropagation();
       closeRaidActionsMenu();
-      openReminderModal(raid, onChanged);
+      openReminderModal(raid);
     });
     raidActionsMenu.appendChild(item);
     raidActionsAnchor = btn;
@@ -232,9 +232,14 @@ const reminderNote = document.getElementById('reminderNote');
 const reminderPreview = document.getElementById('reminderModalPreview');
 const reminderStatus = document.getElementById('reminderStatus');
 const reminderSendBtn = document.getElementById('reminderSendBtn');
-const reminderSaveBtn = document.getElementById('reminderSaveBtn');
+const reminderWhen = document.getElementById('reminderWhen');
+const reminderWhenFields = document.getElementById('reminderWhenFields');
+const reminderDate = document.getElementById('reminderDate');
+const reminderTime = document.getElementById('reminderTime');
+const reminderPendingBox = document.getElementById('reminderPendingBox');
+const reminderPendingList = document.getElementById('reminderPendingList');
 let reminderRaid = null;
-let reminderOnChanged = null;
+let reminderLater = false;
 
 // Колір смужки ручного нагадування (автоматичне - завжди перший). Останній
 // обраний пам'ятаємо в браузері.
@@ -296,13 +301,89 @@ function updateReminderPreview() {
   if (reminderRaid) reminderPreview.textContent = reminderPreviewText(reminderRaid, reminderNote.value);
 }
 
-function openReminderModal(raid, onChanged) {
+function setReminderLater(later) {
+  reminderLater = later;
+  reminderWhen.querySelectorAll('[data-when]').forEach((b) => {
+    const active = (b.dataset.when === 'later') === later;
+    b.classList.toggle('raid-toggle-btn--active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  reminderWhenFields.hidden = !later;
+  reminderDate.required = later;
+  reminderTime.required = later;
+  reminderSendBtn.textContent = later ? 'Запланувати' : 'Надіслати';
+}
+
+// "04.12 18:00" з ISO (Київ).
+function reminderWhenLabel(iso) {
+  const [, m, d] = kyivDateKey(iso).split('-');
+  return `${d}.${m} ${kyivTimeKey(iso)}`;
+}
+
+function renderPendingReminders(reminders) {
+  reminderPendingList.innerHTML = '';
+  reminderPendingBox.hidden = !reminders.length;
+  reminders.forEach((r) => {
+    const li = document.createElement('li');
+    li.className = 'reminder-pending-item';
+    li.style.setProperty('--reminder-color', r.color);
+    const text = document.createElement('span');
+    text.className = 'reminder-pending-text';
+    text.textContent = `${reminderWhenLabel(r.sendAt)}${r.note ? ` - ${r.note}` : ''}`;
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'archive-delete-btn tooltipped tooltipped--w';
+    del.setAttribute('aria-label', 'Скасувати нагадування');
+    del.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>';
+    del.addEventListener('click', async () => {
+      del.disabled = true;
+      try {
+        const { reminders: next } = await apiCall('DELETE', `/raids/${encodeURIComponent(reminderRaid.id)}/reminders/${r.id}`, { token: getSessionToken() });
+        renderPendingReminders(next);
+      } catch (err) {
+        reminderStatus.textContent = `Не вдалося скасувати: ${err.message}`;
+        del.disabled = false;
+      }
+    });
+    li.append(text, del);
+    reminderPendingList.appendChild(li);
+  });
+}
+
+async function loadPendingReminders(raid) {
+  renderPendingReminders([]);
+  try {
+    const { reminders } = await apiCall('GET', `/raids/${encodeURIComponent(raid.id)}/reminders`, { token: getSessionToken() });
+    if (reminderRaid === raid) renderPendingReminders(reminders);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// Типово - за годину до старту, а якщо це вже минуло - найближчі 5 хв.
+function defaultReminderTime(raid) {
+  const step = 5 * 60 * 1000;
+  const start = Date.parse(raidStartIso(raid));
+  let at = start - 60 * 60 * 1000;
+  if (at <= Date.now()) at = Math.ceil((Date.now() + step) / step) * step;
+  if (at > start) at = start;
+  const iso = new Date(at).toISOString();
+  return { date: kyivDateKey(iso), time: kyivTimeKey(iso) };
+}
+
+function openReminderModal(raid) {
   reminderRaid = raid;
-  reminderOnChanged = onChanged;
-  reminderNote.value = raid.reminder_note || '';
+  reminderNote.value = '';
   reminderStatus.textContent = '';
+  const { date, time } = defaultReminderTime(raid);
+  reminderDate.value = date;
+  reminderDate.min = kyivDateKey(new Date());
+  reminderDate.max = kyivDateKey(raidStartIso(raid));
+  reminderTime.value = time;
+  setReminderLater(false);
   updateReminderPreview();
   renderReminderColors();
+  loadPendingReminders(raid);
   openModal(reminderModal);
   reminderNote.focus();
 }
@@ -310,41 +391,50 @@ function openReminderModal(raid, onChanged) {
 function closeReminderModal() {
   setModalBusy(reminderModal, false);
   reminderSendBtn.disabled = false;
-  reminderSaveBtn.disabled = false;
   closeModal(reminderModal);
   reminderRaid = null;
 }
 
-async function submitReminder(send) {
+async function submitReminder() {
   if (!reminderRaid) return;
+  const body = { note: reminderNote.value, color: reminderColor };
+  if (reminderLater) body.sendAt = kyivLocalToIso(reminderDate.value, reminderTime.value);
   reminderSendBtn.disabled = true;
-  reminderSaveBtn.disabled = true;
   setModalBusy(reminderModal, true);
-  reminderStatus.textContent = send ? 'Надсилаю…' : 'Зберігаю…';
+  reminderStatus.textContent = reminderLater ? 'Планую…' : 'Надсилаю…';
   try {
-    await apiCall(send ? 'POST' : 'PATCH', `/raids/${encodeURIComponent(reminderRaid.id)}/reminder`, {
+    const { reminders } = await apiCall('POST', `/raids/${encodeURIComponent(reminderRaid.id)}/reminders`, {
       token: getSessionToken(),
-      body: send ? { note: reminderNote.value, color: reminderColor } : { note: reminderNote.value }
+      body
     });
-    reminderRaid.reminder_note = reminderNote.value.trim() || null;
-    const onChanged = reminderOnChanged;
+    if (reminderLater) {
+      // Лишаємось у вікні: видно новий пункт у "Заплановані".
+      renderPendingReminders(reminders);
+      reminderNote.value = '';
+      updateReminderPreview();
+      reminderStatus.textContent = `Заплановано на ${reminderWhenLabel(body.sendAt)}.`;
+      setModalBusy(reminderModal, false);
+      reminderSendBtn.disabled = false;
+      return;
+    }
     closeReminderModal();
-    showMessageModal(send ? 'Нагадування надіслано в Discord.' : 'Приписку збережено.');
-    onChanged?.();
+    showMessageModal('Нагадування надіслано в Discord.');
   } catch (err) {
     reminderStatus.textContent = `Не вдалося: ${err.message}`;
     setModalBusy(reminderModal, false);
     reminderSendBtn.disabled = false;
-    reminderSaveBtn.disabled = false;
   }
 }
 
+reminderWhen.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-when]');
+  if (btn) setReminderLater(btn.dataset.when === 'later');
+});
 reminderNote.addEventListener('input', updateReminderPreview);
 reminderForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  submitReminder(true);
+  submitReminder();
 });
-reminderSaveBtn.addEventListener('click', () => submitReminder(false));
 document.getElementById('reminderCancelBtn').addEventListener('click', closeReminderModal);
 document.getElementById('reminderModalBackdrop').addEventListener('click', closeReminderModal);
 onModalCancel(reminderModal, closeReminderModal);
