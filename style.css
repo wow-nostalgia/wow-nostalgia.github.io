@@ -3994,6 +3994,11 @@ body.raid-manager-page .archive-delete-td {
   padding: 0 0.4rem 0 0;
 }
 
+/* Дзвіночок і кошик - на одній лінії (кошик інакше сідає на baseline). */
+body.raid-manager-page .archive-delete-td > button {
+  vertical-align: middle;
+}
+
 /* ===== Дзвіночок рейду (raid-manager-archive.js: raidActionsButton) =====
    Відкриває вікно нагадувань у Discord. Розмір - як у кошика
    (.archive-delete-btn); над розтягнутим посиланням рядка таблиці - z-index. */
