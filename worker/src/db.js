@@ -62,17 +62,19 @@ function raidStatusWhere(status) {
   return '';
 }
 
-export async function listRaids(db, { limit = 20, offset = 0, status } = {}) {
+export async function listRaids(db, { limit = 20, offset = 0, status, discordId = null } = {}) {
   const { results } = await db
     .prepare(
       `SELECT r.id, r.title, r.instance, r.difficulty, r.is_locked, r.status, r.created_at, r.starts_at, r.leader_discord_id,
               ${displayNameSubquery('u')} AS leader_display_name,
-              (SELECT COUNT(*) FROM soft_reserves s WHERE s.raid_id = r.id) AS soft_count
+              (SELECT COUNT(*) FROM soft_reserves s WHERE s.raid_id = r.id) AS soft_count,
+              (r.leader_discord_id = ?3 OR EXISTS (SELECT 1 FROM raid_officers o WHERE o.raid_id = r.id AND o.discord_id = ?3)) AS can_manage,
+              r.reminder_note
        FROM raids r LEFT JOIN users u ON u.discord_id = r.leader_discord_id
        ${raidStatusWhere(status)}
-       ORDER BY COALESCE(r.starts_at, r.created_at) DESC, r.created_at DESC LIMIT ? OFFSET ?`
+       ORDER BY COALESCE(r.starts_at, r.created_at) DESC, r.created_at DESC LIMIT ?1 OFFSET ?2`
     )
-    .bind(limit, offset)
+    .bind(limit, offset, discordId)
     .all();
   return results;
 }
@@ -88,15 +90,21 @@ export async function listRaidsInRange(db, fromIso, toIso, discordId) {
               ${displayNameSubquery('u')} AS leader_display_name,
               (SELECT COUNT(*) FROM raid_signups s WHERE s.raid_id = r.id AND s.status = 'signed') AS signed_count,
               (SELECT COUNT(*) FROM raid_signups s WHERE s.raid_id = r.id AND s.status IN ('late', 'tentative', 'bench')) AS extra_count,
-              (SELECT s.status FROM raid_signups s WHERE s.raid_id = r.id AND s.discord_id = ?) AS my_status
+              (SELECT s.status FROM raid_signups s WHERE s.raid_id = r.id AND s.discord_id = ?1) AS my_status,
+              (r.leader_discord_id = ?1 OR EXISTS (SELECT 1 FROM raid_officers o WHERE o.raid_id = r.id AND o.discord_id = ?1)) AS can_manage,
+              r.reminder_note
        FROM raids r LEFT JOIN users u ON u.discord_id = r.leader_discord_id
-       WHERE COALESCE(r.starts_at, r.created_at) >= ? AND COALESCE(r.starts_at, r.created_at) < ?
+       WHERE COALESCE(r.starts_at, r.created_at) >= ?2 AND COALESCE(r.starts_at, r.created_at) < ?3
        ORDER BY COALESCE(r.starts_at, r.created_at) ASC
        LIMIT 500`
     )
     .bind(discordId, fromIso, toIso)
     .all();
   return results;
+}
+
+export async function resetRaidReminder(db, raidId) {
+  await db.prepare('UPDATE raids SET reminder_sent_at = NULL WHERE id = ?').bind(raidId).run();
 }
 
 export async function countRaids(db, status) {
@@ -1769,8 +1777,11 @@ export async function setRaidSyncState(db, raidId, { synced, error }) {
 
 // Назва/дата змінились у Discord - переносимо на сайт.
 export async function updateRaidFromRaidHelper(db, raidId, { title, startsAt }) {
-  await db.prepare('UPDATE raids SET title = ?, starts_at = ?, updated_at = ? WHERE id = ?')
-    .bind(title, startsAt, nowIso(), raidId).run();
+  // Перенесений рейд отримає нове автонагадування в Discord.
+  await db.prepare(`UPDATE raids SET title = ?, starts_at = ?, updated_at = ?,
+                      reminder_sent_at = CASE WHEN starts_at IS ? THEN reminder_sent_at ELSE NULL END
+                    WHERE id = ?`)
+    .bind(title, startsAt, nowIso(), startsAt, raidId).run();
 }
 
 // Рейд видалили в Discord: рейд на сайті лишається (софти, лут), лише

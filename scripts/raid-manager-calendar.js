@@ -9,7 +9,7 @@
 //
 // Залежить від: ui-shared.js (kyivDateKey, kyivTimeKey, kyivLocalToIso,
 // raidStartIso, syncTabs), raid-manager-shared.js (apiCall),
-// raid-manager-archive.js (openCreateRaidModal, addDaysToKey), raid-signups.js
+// raid-manager-archive.js (openCreateRaidModal, addDaysToKey, raidActionsButton), raid-signups.js
 // (openSignupModal, isSignupClosed, signupLimit, SIGNUP_STATUS_LABELS).
 
 const raidsTabs = document.getElementById('raidsTabs');
@@ -65,8 +65,9 @@ async function loadCalendarMonth() {
       from: kyivLocalToIso(startKey, '00:00'),
       to: kyivLocalToIso(addDaysToKey(endKey, 1), '00:00')
     });
-    const { raids } = await apiCall('GET', `/raids?${params}`, { token: getSessionToken() });
+    const { raids, remindersEnabled } = await apiCall('GET', `/raids?${params}`, { token: getSessionToken() });
     if (requestId !== calendarRequestId) return;
+    raidRemindersEnabled = Boolean(remindersEnabled);
     raidsByDay = new Map();
     raids.forEach((raid) => {
       const key = kyivDateKey(raidStartIso(raid));
@@ -224,6 +225,8 @@ function renderDayPanel() {
       onSaved: () => loadCalendarMonth()
     }));
     li.appendChild(signBtn);
+    const actionsBtn = raidActionsButton(raid, () => loadCalendarMonth());
+    if (actionsBtn) li.appendChild(actionsBtn);
     calendarDayList.appendChild(li);
   });
 }

@@ -71,7 +71,7 @@ function renderArchiveList(raids, total) {
   const thead = archiveTable.querySelector('thead tr');
 
   const existingDeleteTh = thead.querySelector('.archive-delete-th');
-  const showDeleteColumn = raids.some(canDeleteRaid);
+  const showDeleteColumn = raids.some((raid) => canDeleteRaid(raid) || canRemindRaid(raid));
   if (showDeleteColumn && !existingDeleteTh) {
     const th = document.createElement('th');
     th.className = 'archive-delete-th';
@@ -79,6 +79,7 @@ function renderArchiveList(raids, total) {
   } else if (!showDeleteColumn && existingDeleteTh) {
     existingDeleteTh.remove();
   }
+  thead.querySelector('.archive-delete-th')?.classList.toggle('archive-delete-th--wide', raids.some(canRemindRaid));
 
   if (!raids.length) {
     const emptyText = listStatus === 'completed' ? 'Ще немає завершених рейдів.' : 'Немає активних чи запланованих рейдів.';
@@ -121,6 +122,8 @@ function renderArchiveList(raids, total) {
       deleteBtn.className = 'archive-delete-btn';
       deleteBtn.setAttribute('aria-label', "Видалити рейд");
       deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>';
+      const actionsBtn = raidActionsButton(raid, () => loadArchive());
+      if (actionsBtn) actionsTd.appendChild(actionsBtn);
       if (canDeleteRaid(raid)) {
         deleteBtn.addEventListener('click', () => openConfirm(raid.id, raid.title, Number(raid.soft_count) || 0));
         actionsTd.appendChild(deleteBtn);
@@ -131,6 +134,220 @@ function renderArchiveList(raids, total) {
     archiveBody.appendChild(tr);
   });
 }
+
+// --- Меню "⋮" рейду (таблиця "Актуальні" і панель дня календаря) ---
+// Поки один пункт - нагадування в Discord (worker/src/discord-reminders.js).
+// Бачать лідер і офіцери рейду (can_manage), коли на сервері налаштовано вебхук.
+
+let raidRemindersEnabled = false;
+const canRemindRaid = (raid) => raidRemindersEnabled && Boolean(raid.can_manage) && raid.status !== 'completed';
+
+const RAID_KEBAB_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>';
+
+const raidActionsMenu = document.createElement('div');
+raidActionsMenu.className = 'raid-actions-menu';
+raidActionsMenu.setAttribute('role', 'menu');
+raidActionsMenu.hidden = true;
+document.body.appendChild(raidActionsMenu);
+let raidActionsAnchor = null;
+
+function closeRaidActionsMenu() {
+  if (raidActionsMenu.hidden) return;
+  raidActionsMenu.hidden = true;
+  raidActionsAnchor?.setAttribute('aria-expanded', 'false');
+  raidActionsAnchor = null;
+}
+
+function positionRaidActionsMenu() {
+  if (!raidActionsAnchor) return;
+  const rect = raidActionsAnchor.getBoundingClientRect();
+  const width = raidActionsMenu.offsetWidth;
+  const height = raidActionsMenu.offsetHeight;
+  // Праворуч вирівнюємо по кнопці (вона в кінці рядка); не влазить знизу - над нею.
+  const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
+  const below = rect.bottom + 4;
+  const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 4) : below;
+  raidActionsMenu.style.left = `${left}px`;
+  raidActionsMenu.style.top = `${top}px`;
+}
+
+function raidActionsButton(raid, onChanged) {
+  if (!canRemindRaid(raid)) return null;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'raid-actions-btn';
+  btn.setAttribute('aria-label', 'Дії з рейдом');
+  btn.setAttribute('aria-haspopup', 'menu');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = RAID_KEBAB_ICON;
+  btn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    const wasOpenHere = raidActionsAnchor === btn;
+    closeRaidActionsMenu();
+    if (wasOpenHere) return;
+    raidActionsMenu.innerHTML = '';
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'split-btn__item';
+    item.setAttribute('role', 'menuitem');
+    item.textContent = 'Нагадування в Discord…';
+    item.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeRaidActionsMenu();
+      openReminderModal(raid, onChanged);
+    });
+    raidActionsMenu.appendChild(item);
+    raidActionsAnchor = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    raidActionsMenu.hidden = false;
+    raidActionsOpenedAt = performance.now();
+    positionRaidActionsMenu();
+    item.focus();
+  });
+  return btn;
+}
+
+document.addEventListener('click', (event) => {
+  if (!raidActionsMenu.contains(event.target)) closeRaidActionsMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !raidActionsMenu.hidden) {
+    const anchor = raidActionsAnchor;
+    closeRaidActionsMenu();
+    anchor?.focus();
+  }
+});
+window.addEventListener('resize', closeRaidActionsMenu);
+// Прокрутка закриває меню, але не та, що ще догасає після тапу (інерція
+// на телефонах, автопрокрутка до кнопки).
+let raidActionsOpenedAt = 0;
+window.addEventListener('scroll', () => {
+  if (performance.now() - raidActionsOpenedAt > 300) closeRaidActionsMenu();
+}, true);
+
+const reminderModal = document.getElementById('reminderModal');
+const reminderForm = document.getElementById('reminderForm');
+const reminderNote = document.getElementById('reminderNote');
+const reminderPreview = document.getElementById('reminderModalPreview');
+const reminderStatus = document.getElementById('reminderStatus');
+const reminderSendBtn = document.getElementById('reminderSendBtn');
+const reminderSaveBtn = document.getElementById('reminderSaveBtn');
+let reminderRaid = null;
+let reminderOnChanged = null;
+
+// Колір смужки ручного нагадування (автоматичне - завжди перший). Останній
+// обраний пам'ятаємо в браузері.
+const REMINDER_COLORS = [
+  ['#7baaf5', 'Синій'], ['#1abc9c', 'Бірюзовий'], ['#2ecc71', 'Зелений'], ['#f1c40f', 'Жовтий'],
+  ['#e67e22', 'Помаранчевий'], ['#e74c3c', 'Червоний'], ['#e91e63', 'Рожевий'], ['#9b59b6', 'Фіолетовий']
+];
+const REMINDER_COLOR_KEY = 'raidReminderColor';
+const reminderColors = document.getElementById('reminderColors');
+let reminderColor = REMINDER_COLORS[0][0];
+try {
+  const saved = localStorage.getItem(REMINDER_COLOR_KEY);
+  if (REMINDER_COLORS.some(([c]) => c === saved)) reminderColor = saved;
+} catch { /* без сховища - типовий колір */ }
+
+function renderReminderColors() {
+  reminderColors.innerHTML = '';
+  REMINDER_COLORS.forEach(([color, label]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'reminder-color tooltipped tooltipped--n';
+    btn.style.setProperty('--swatch', color);
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-checked', String(color === reminderColor));
+    btn.tabIndex = color === reminderColor ? 0 : -1;
+    btn.addEventListener('click', () => {
+      reminderColor = color;
+      try { localStorage.setItem(REMINDER_COLOR_KEY, color); } catch { /* ignore */ }
+      renderReminderColors();
+      reminderColors.querySelector('[aria-checked="true"]')?.focus();
+    });
+    reminderColors.appendChild(btn);
+  });
+  reminderPreview.style.setProperty('--reminder-color', reminderColor);
+}
+
+// Стрілки перемикають колір (радіогрупа).
+reminderColors.addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const i = REMINDER_COLORS.findIndex(([c]) => c === reminderColor);
+  const next = REMINDER_COLORS[(i + step + REMINDER_COLORS.length) % REMINDER_COLORS.length];
+  reminderColors.children[REMINDER_COLORS.indexOf(next)].click();
+});
+
+// Той самий текст, що піде в Discord (worker: reminderText).
+function reminderPreviewText(raid, note) {
+  const start = raidStartIso(raid);
+  const [y, m, d] = kyivDateKey(start).split('-');
+  const date = `${d}.${m}.${y}`;
+  const base = raid.title.includes(date) ? raid.title : `${raid.title} - ${date}`;
+  const extra = note.trim();
+  return `${base} ${kyivTimeKey(start)}${extra ? ` - ${extra}` : ''}`;
+}
+
+function updateReminderPreview() {
+  if (reminderRaid) reminderPreview.textContent = reminderPreviewText(reminderRaid, reminderNote.value);
+}
+
+function openReminderModal(raid, onChanged) {
+  reminderRaid = raid;
+  reminderOnChanged = onChanged;
+  reminderNote.value = raid.reminder_note || '';
+  reminderStatus.textContent = '';
+  updateReminderPreview();
+  renderReminderColors();
+  openModal(reminderModal);
+  reminderNote.focus();
+}
+
+function closeReminderModal() {
+  setModalBusy(reminderModal, false);
+  reminderSendBtn.disabled = false;
+  reminderSaveBtn.disabled = false;
+  closeModal(reminderModal);
+  reminderRaid = null;
+}
+
+async function submitReminder(send) {
+  if (!reminderRaid) return;
+  reminderSendBtn.disabled = true;
+  reminderSaveBtn.disabled = true;
+  setModalBusy(reminderModal, true);
+  reminderStatus.textContent = send ? 'Надсилаю…' : 'Зберігаю…';
+  try {
+    await apiCall(send ? 'POST' : 'PATCH', `/raids/${encodeURIComponent(reminderRaid.id)}/reminder`, {
+      token: getSessionToken(),
+      body: send ? { note: reminderNote.value, color: reminderColor } : { note: reminderNote.value }
+    });
+    reminderRaid.reminder_note = reminderNote.value.trim() || null;
+    const onChanged = reminderOnChanged;
+    closeReminderModal();
+    showMessageModal(send ? 'Нагадування надіслано в Discord.' : 'Приписку збережено.');
+    onChanged?.();
+  } catch (err) {
+    reminderStatus.textContent = `Не вдалося: ${err.message}`;
+    setModalBusy(reminderModal, false);
+    reminderSendBtn.disabled = false;
+    reminderSaveBtn.disabled = false;
+  }
+}
+
+reminderNote.addEventListener('input', updateReminderPreview);
+reminderForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitReminder(true);
+});
+reminderSaveBtn.addEventListener('click', () => submitReminder(false));
+document.getElementById('reminderCancelBtn').addEventListener('click', closeReminderModal);
+document.getElementById('reminderModalBackdrop').addEventListener('click', closeReminderModal);
+onModalCancel(reminderModal, closeReminderModal);
 
 let pendingDeleteId = null;
 
@@ -410,8 +627,9 @@ async function loadArchive() {
     const offset = currentPage * PAGE_SIZE;
     const status = listStatus;
     listLoadedStatus = status;
-    const { raids, total } = await apiCall('GET', `/raids?limit=${PAGE_SIZE}&offset=${offset}&status=${status}`, { token: getSessionToken() });
+    const { raids, total, remindersEnabled } = await apiCall('GET', `/raids?limit=${PAGE_SIZE}&offset=${offset}&status=${status}`, { token: getSessionToken() });
     if (status !== listStatus) return; // встигли перемкнути вкладку
+    raidRemindersEnabled = Boolean(remindersEnabled);
     renderArchiveList(raids, total);
   } catch (err) {
     console.error(err);

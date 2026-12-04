@@ -46,6 +46,7 @@ import {
   handleListSignupCharacters
 } from './routes/signups.js';
 import { syncUpcomingRaids, importRaidHelperEvents } from './raid-helper.js';
+import { sendDueReminders, handleSendReminder, handleSaveReminderNote } from './discord-reminders.js';
 import {
   getGiveawaySummary,
   handleGetGiveaway,
@@ -271,6 +272,9 @@ async function routeRaids(request, env, parts, session) {
   if (sub === 'toggle-hidden' && method === 'POST') return handleToggleHiddenReserves(request, env, raidId, session);
   if (sub === 'potion-log' && method === 'PATCH') return handleSetPotionLog(request, env, raidId, session);
   if (sub === 'cooldowns' && method === 'POST') return handleSetRaidCooldowns(request, env, raidId, session);
+  // Нагадування в Discord: POST - надіслати зараз, PATCH - лише приписка.
+  if (sub === 'reminder' && method === 'POST') return handleSendReminder(request, env, raidId, session);
+  if (sub === 'reminder' && method === 'PATCH') return handleSaveReminderNote(request, env, raidId, session);
 
   // Розіграш призів: /giveaway (GET стан, POST старт), /giveaway/prizes,
   // /giveaway/roll, /giveaway/cancel, /giveaway/next,
@@ -660,6 +664,11 @@ export default {
       ctx.waitUntil(runWeeklyCooldownReset(env, new Date(event.scheduledTime)));
       return;
     }
+    if (event.cron === RAID_REMINDER_CRON) {
+      ctx.waitUntil(sendDueReminders(env, new Date(event.scheduledTime))
+        .catch((err) => console.error('[reminder] cron failed', err)));
+      return;
+    }
     if (event.cron === RAID_HELPER_SYNC_CRON) {
       // Спершу нові рейди з Discord, потім записи прив'язаних.
       const now = new Date(event.scheduledTime);
@@ -684,6 +693,8 @@ const WEEKLY_RESET_CRON = '0 1,2 * * fri';
 // Підтягування записів з Raid-Helper (worker/src/raid-helper.js). Має
 // збігатися з wrangler.toml.
 const RAID_HELPER_SYNC_CRON = '*/10 * * * *';
+// Нагадування в Discord за 15 хв до рейду (worker/src/discord-reminders.js).
+const RAID_REMINDER_CRON = '*/5 * * * *';
 
 function kyivHour(date) {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', hour: '2-digit', hourCycle: 'h23' }).format(date));

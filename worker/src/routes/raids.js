@@ -25,9 +25,11 @@ import {
   findRaidByRhEventId,
   deleteUnmatchedEvent,
   listUnmatchedEvents,
-  isDefaultOfficer
+  isDefaultOfficer,
+  resetRaidReminder
 } from '../db.js';
 import { requireGlobalOfficer } from '../auth.js';
+import { remindersEnabled } from '../discord-reminders.js';
 import { requireRaidOfficer, requireLeader } from '../auth.js';
 import {
   publishRaidToRaidHelper,
@@ -135,7 +137,7 @@ export async function handleListRaids(request, env, session) {
     }
     if (toDate - fromDate > MAX_CALENDAR_RANGE_MS) throw new HttpError(400, 'Завеликий проміжок дат');
     const raids = await listRaidsInRange(env.DB, fromDate.toISOString(), toDate.toISOString(), session.discordId);
-    return jsonResponse({ raids });
+    return jsonResponse({ raids, remindersEnabled: remindersEnabled(env) });
   }
   const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 20, 1), 50);
   const offset = Math.max(Number(url.searchParams.get('offset')) || 0, 0);
@@ -145,11 +147,11 @@ export async function handleListRaids(request, env, session) {
   const status = statusParam === 'open' || statusParam === 'completed' ? statusParam : undefined;
 
   const [raids, total] = await Promise.all([
-    listRaids(env.DB, { limit, offset, status }),
+    listRaids(env.DB, { limit, offset, status, discordId: session.discordId }),
     countRaids(env.DB, status)
   ]);
 
-  return jsonResponse({ raids, total });
+  return jsonResponse({ raids, total, remindersEnabled: remindersEnabled(env) });
 }
 
 export async function handleGetRaid(request, env, id) {
@@ -195,6 +197,8 @@ export async function handleUpdateRaid(request, env, id, session) {
   }
 
   const updated = await updateRaidSettings(env.DB, id, fields);
+  // Перенесений рейд отримає нове автонагадування в Discord.
+  if (fields.starts_at && fields.starts_at !== raid.starts_at) await resetRaidReminder(env.DB, id);
   if (Object.keys(fields).length) {
     await insertAudit(env.DB, id, session.username, 'settings_change', fields);
   }

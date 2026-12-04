@@ -3983,10 +3983,105 @@ body.raid-manager-page .archive-delete-th {
   text-align: center;
 }
 
+/* З меню "⋮" поруч із кошиком - ширша колонка. */
+body.raid-manager-page .archive-delete-th--wide {
+  width: 4.5rem;
+}
+
 body.raid-manager-page .archive-delete-td {
-  width: 2.75rem;
-  text-align: center;
+  text-align: right;
+  white-space: nowrap;
+  padding: 0 0.4rem 0 0;
+}
+
+/* ===== Меню "⋮" рейду (raid-manager-archive.js: raidActionsButton) =====
+   Той самий вигляд, що "⋯" персонажа в акаунті; крапки вертикальні
+   (в Octicons лише kebab-horizontal - повертаємо). Над розтягнутим
+   посиланням рядка таблиці - z-index. */
+body.raid-manager-page .raid-actions-btn {
+  position: relative;
+  z-index: 1;
+  background: none;
+  border: none;
+  padding: 0.4rem 0.25rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+body.raid-manager-page .raid-actions-btn svg {
+  flex: none;
+  transform: rotate(90deg);
+}
+
+body.raid-manager-page .raid-actions-btn:hover,
+body.raid-manager-page .raid-actions-btn[aria-expanded="true"] {
+  color: var(--color-text-strong);
+  background-color: var(--color-hover);
+}
+
+body.raid-manager-page .raid-calendar-day-list li .raid-actions-btn {
+  flex-shrink: 0;
+}
+
+body.raid-manager-page .raid-actions-menu {
+  position: fixed;
+  z-index: var(--z-nav-dropdown);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 11rem;
+  padding: 6px;
+  background-color: var(--color-surface-overlay);
+  border: 1px solid var(--color-border-mid);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+body.raid-manager-page .raid-actions-menu[hidden] {
+  display: none;
+}
+
+/* Вікно нагадування: прев'ю як embed у Discord (смужка обраного кольору). */
+body.raid-manager-page .reminder-preview {
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-left: 4px solid var(--reminder-color, var(--color-link));
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-soft);
+  color: var(--color-link);
+  overflow-wrap: anywhere;
+}
+
+body.raid-manager-page .reminder-color-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: var(--font-size-base);
+  color: var(--color-text-faint);
+}
+
+body.raid-manager-page .reminder-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+body.raid-manager-page .reminder-color {
+  width: 1.75rem;
+  height: 1.75rem;
   padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--swatch);
+  box-shadow: inset 0 0 0 2px var(--color-surface-modal);
+  cursor: pointer;
+}
+
+body.raid-manager-page .reminder-color[aria-checked="true"] {
+  border-color: var(--color-text-strong);
 }
 
 /* Таблиці Штрафбату: фіксована розкладка — ширина колонок задана, довгі
