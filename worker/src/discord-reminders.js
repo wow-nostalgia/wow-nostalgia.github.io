@@ -3,7 +3,7 @@
 // Секрети воркера:
 //   DISCORD_REMINDER_WEBHOOK  - адреса вебхука каналу (без неї функція вимкнена);
 //   DISCORD_REMINDER_ROLE_IDS - ID ролей для пінгу через кому (@Рейдер, @Учасники).
-// Ім'я й аватарку бере сам вебхук (налаштовуються в Discord).
+// Ім'я (NOSTALGIA) й аватарку передаємо в кожному повідомленні.
 //
 // Два незалежні види:
 //   - автоматичне: cron раз на 5 хв, за 15 хв до старту, без приписки
@@ -24,6 +24,8 @@ const LATE_GRACE_MS = 15 * 60 * 1000;
 const MAX_PENDING = 5;
 const MAX_NOTE = 200;
 const DEFAULT_COLOR = 0x7baaf5;
+const WEBHOOK_USERNAME = 'NOSTALGIA';
+const WEBHOOK_AVATAR_URL = 'https://i.postimg.cc/02Rx30XD/photo-2026-12-02-14-05-14.jpg';
 
 const KYIV_TIME = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hour12: false });
 const KYIV_DATE = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -61,6 +63,9 @@ async function sendRaidReminder(env, raid, { note = null, color = DEFAULT_COLOR 
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
+      // Ім'я й аватарка - на кожне повідомлення (власні налаштування вебхука ігноруються).
+      username: WEBHOOK_USERNAME,
+      avatar_url: WEBHOOK_AVATAR_URL,
       // Пінг працює лише з content, не з embed.
       content: roles.map((id) => `<@&${id}>`).join(' ') || undefined,
       embeds: [{ description: `[${escapeLinkText(reminderText(raid, note))}](${url})`, color }],
