@@ -3994,16 +3994,15 @@ body.raid-manager-page .archive-delete-td {
   padding: 0 0.4rem 0 0;
 }
 
-/* ===== Меню "⋮" рейду (raid-manager-archive.js: raidActionsButton) =====
-   Той самий вигляд, що "⋯" персонажа в акаунті; крапки вертикальні
-   (в Octicons лише kebab-horizontal - повертаємо). Над розтягнутим
-   посиланням рядка таблиці - z-index. */
+/* ===== Дзвіночок рейду (raid-manager-archive.js: raidActionsButton) =====
+   Відкриває вікно нагадувань у Discord. Розмір - як у кошика
+   (.archive-delete-btn); над розтягнутим посиланням рядка таблиці - z-index. */
 body.raid-manager-page .raid-actions-btn {
   position: relative;
   z-index: 1;
   background: none;
   border: none;
-  padding: 0.4rem; /* як у кошика (.archive-delete-btn) */
+  padding: 0.4rem;
   color: var(--color-text-muted);
   cursor: pointer;
   border-radius: var(--radius-md);
@@ -4014,35 +4013,15 @@ body.raid-manager-page .raid-actions-btn {
 
 body.raid-manager-page .raid-actions-btn svg {
   flex: none;
-  transform: rotate(90deg);
 }
 
-body.raid-manager-page .raid-actions-btn:hover,
-body.raid-manager-page .raid-actions-btn[aria-expanded="true"] {
+body.raid-manager-page .raid-actions-btn:hover {
   color: var(--color-text-strong);
   background-color: var(--color-hover);
 }
 
 body.raid-manager-page .raid-calendar-day-list li .raid-actions-btn {
   flex-shrink: 0;
-}
-
-body.raid-manager-page .raid-actions-menu {
-  position: fixed;
-  z-index: var(--z-nav-dropdown);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 11rem;
-  padding: 6px;
-  background-color: var(--color-surface-overlay);
-  border: 1px solid var(--color-border-mid);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-body.raid-manager-page .raid-actions-menu[hidden] {
-  display: none;
 }
 
 /* Вікно нагадування: прев'ю як embed у Discord (смужка обраного кольору). */

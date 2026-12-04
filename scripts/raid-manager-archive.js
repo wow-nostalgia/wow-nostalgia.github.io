@@ -135,96 +135,34 @@ function renderArchiveList(raids, total) {
   });
 }
 
-// --- Меню "⋮" рейду (таблиця "Актуальні" і панель дня календаря) ---
-// Поки один пункт - нагадування в Discord (worker/src/discord-reminders.js).
+// --- Кнопка-дзвіночок рейду (таблиця "Актуальні" і панель дня календаря) ---
+// Одразу відкриває вікно нагадувань у Discord (worker/src/discord-reminders.js).
 // Бачать лідер і офіцери рейду (can_manage), коли на сервері налаштовано вебхук.
 
 let raidRemindersEnabled = false;
 const canRemindRaid = (raid) => raidRemindersEnabled && Boolean(raid.can_manage) && raid.status !== 'completed';
 
-const RAID_KEBAB_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>';
-
-const raidActionsMenu = document.createElement('div');
-raidActionsMenu.className = 'raid-actions-menu';
-raidActionsMenu.setAttribute('role', 'menu');
-raidActionsMenu.hidden = true;
-document.body.appendChild(raidActionsMenu);
-let raidActionsAnchor = null;
-
-function closeRaidActionsMenu() {
-  if (raidActionsMenu.hidden) return;
-  raidActionsMenu.hidden = true;
-  raidActionsAnchor?.setAttribute('aria-expanded', 'false');
-  raidActionsAnchor = null;
-}
-
-function positionRaidActionsMenu() {
-  if (!raidActionsAnchor) return;
-  const rect = raidActionsAnchor.getBoundingClientRect();
-  const width = raidActionsMenu.offsetWidth;
-  const height = raidActionsMenu.offsetHeight;
-  // Праворуч вирівнюємо по кнопці (вона в кінці рядка); не влазить знизу - над нею.
-  const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
-  const below = rect.bottom + 4;
-  const top = below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 4) : below;
-  raidActionsMenu.style.left = `${left}px`;
-  raidActionsMenu.style.top = `${top}px`;
-}
+// Octicons bell-16.
+const RAID_BELL_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 16a2 2 0 0 0 1.985-1.75c.017-.137-.097-.25-.235-.25h-3.5c-.138 0-.252.113-.235.25A2 2 0 0 0 8 16ZM3 5a5 5 0 0 1 10 0v2.947c0 .05.015.098.042.139l1.703 2.555A1.519 1.519 0 0 1 13.482 13H2.518a1.516 1.516 0 0 1-1.263-2.36l1.703-2.554A.255.255 0 0 0 3 7.947Zm5-3.5A3.5 3.5 0 0 0 4.5 5v2.947c0 .346-.102.683-.294.97l-1.703 2.556a.017.017 0 0 0-.003.01l.001.006c0 .002.002.004.004.006l.006.004.007.001h10.964l.007-.001.006-.004.004-.006.001-.007a.017.017 0 0 0-.003-.01l-1.703-2.554a1.745 1.745 0 0 1-.294-.97V5A3.5 3.5 0 0 0 8 1.5Z"/></svg>';
 
 function raidActionsButton(raid) {
   if (!canRemindRaid(raid)) return null;
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'raid-actions-btn';
-  btn.setAttribute('aria-label', 'Дії з рейдом');
-  btn.setAttribute('aria-haspopup', 'menu');
-  btn.setAttribute('aria-expanded', 'false');
-  btn.innerHTML = RAID_KEBAB_ICON;
+  btn.setAttribute('aria-label', 'Нагадування в Discord');
+  btn.setAttribute('aria-haspopup', 'dialog');
+  btn.innerHTML = RAID_BELL_ICON;
+  // JS-тултіп: таблиця й панель дня обрізали б CSS-варіант.
+  bindTooltip(btn);
   btn.addEventListener('click', (event) => {
     event.stopPropagation();
     event.preventDefault();
-    const wasOpenHere = raidActionsAnchor === btn;
-    closeRaidActionsMenu();
-    if (wasOpenHere) return;
-    raidActionsMenu.innerHTML = '';
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'split-btn__item';
-    item.setAttribute('role', 'menuitem');
-    item.textContent = 'Нагадування в Discord…';
-    item.addEventListener('click', (e) => {
-      e.stopPropagation();
-      closeRaidActionsMenu();
-      openReminderModal(raid);
-    });
-    raidActionsMenu.appendChild(item);
-    raidActionsAnchor = btn;
-    btn.setAttribute('aria-expanded', 'true');
-    raidActionsMenu.hidden = false;
-    raidActionsOpenedAt = performance.now();
-    positionRaidActionsMenu();
-    item.focus();
+    hideBtnTooltip();
+    openReminderModal(raid);
   });
   return btn;
 }
-
-document.addEventListener('click', (event) => {
-  if (!raidActionsMenu.contains(event.target)) closeRaidActionsMenu();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !raidActionsMenu.hidden) {
-    const anchor = raidActionsAnchor;
-    closeRaidActionsMenu();
-    anchor?.focus();
-  }
-});
-window.addEventListener('resize', closeRaidActionsMenu);
-// Прокрутка закриває меню, але не та, що ще догасає після тапу (інерція
-// на телефонах, автопрокрутка до кнопки).
-let raidActionsOpenedAt = 0;
-window.addEventListener('scroll', () => {
-  if (performance.now() - raidActionsOpenedAt > 300) closeRaidActionsMenu();
-}, true);
 
 const reminderModal = document.getElementById('reminderModal');
 const reminderForm = document.getElementById('reminderForm');
