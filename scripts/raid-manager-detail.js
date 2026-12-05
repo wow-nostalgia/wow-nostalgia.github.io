@@ -423,9 +423,10 @@ function renderBanner() {
   hiddenReservesToggle.checked = Boolean(raid.hidden_reserves);
   hiddenReservesNotice.hidden = !(raid.hidden_reserves && !isOfficerMode());
 
-  // Налаштування рейду - лідеру; розіграш призів (вкладка Призи) - офіцерам.
+  // Налаштування рейду - лідеру; розіграш призів (вкладка Призи) - офіцерам,
+  // а гравцям - лише коли є переможці (картка "Переможці").
   settingsTab.hidden = !isLeader();
-  prizesTab.hidden = !isOfficerMode();
+  syncPrizesTab();
   settingsForm.hidden = !isLeader();
   raidGiveaway?.render();
   penaltiesTab.hidden = !isOfficerMode();
@@ -2448,6 +2449,13 @@ const QUEUES_REFRESH_MS = 60000;
 // snapshot, коли вже відомо, чи гравець офіцер.
 let raidGiveaway = null;
 let giveawaySummary = null;
+// Картка "Переможці" (initGiveawayWinners) і скільки в ній рядків.
+let giveawayWinners = null;
+let giveawayWinnersCount = 0;
+
+function syncPrizesTab() {
+  prizesTab.hidden = !(isOfficerMode() || giveawayWinnersCount > 0);
+}
 let queuesLoadedAt = 0;
 
 async function loadSnapshot() {
@@ -2663,6 +2671,7 @@ async function setActiveTab(tab) {
   if (tab === 'penalties') await loadAndRenderPenalties();
   if (tab === 'potions') await loadPotionsTab();
   if (tab === 'signups') await loadSignups();
+  if (tab === 'prizes') await giveawayWinners?.refresh();
   // #signups у URL (посилання з Discord) - лише для цієї вкладки.
   history.replaceState(null, '', tab === 'signups' ? '#signups' : location.pathname + location.search);
 }
@@ -3305,9 +3314,16 @@ async function init() {
     isOfficer: isOfficerMode,
     isRaidCompleted,
     bannerEl: document.getElementById('giveawayBanner'),
-    settingsEl: document.getElementById('giveawaySettings')
+    settingsEl: document.getElementById('giveawaySettings'),
+    onResultsChange: () => giveawayWinners?.refresh()
   });
   raidGiveaway.onSnapshot(giveawaySummary);
+  giveawayWinners = initGiveawayWinners({
+    raidId,
+    containerEl: document.getElementById('giveawayWinners'),
+    onCount: (n) => { giveawayWinnersCount = n; syncPrizesTab(); }
+  });
+  giveawayWinners.refresh();
   renderBenchmarkPanel();
 
   populateBossSelect(softBoss);

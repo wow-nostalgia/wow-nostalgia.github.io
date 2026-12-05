@@ -8009,6 +8009,11 @@ body.raid-manager-detail-page .giveaway-card {
   min-width: 0;
 }
 
+/* Відступ від форми розіграшу (офіцер); гравцю форма прихована - тоді без нього. */
+body.raid-manager-detail-page #giveawaySettings:not([hidden]) ~ .giveaway-winners {
+  margin-top: 0.75rem;
+}
+
 body.raid-manager-detail-page .giveaway-card[hidden] {
   display: none;
 }

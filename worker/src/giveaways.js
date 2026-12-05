@@ -368,6 +368,34 @@ export async function handleGetGiveaway(request, env, raid, session) {
   return jsonResponse(await giveawayState(env.DB, raid, session));
 }
 
+// Переможці всіх розіграшів рейду - вкладка "Призи" (бачать усі гравці, і
+// після завершення рейду). Лише зіграні раунди: приз наосліп тут уже відкритий.
+export async function handleListGiveawayWinners(request, env, raid) {
+  const db = env.DB;
+  await loadCatalog(db);
+  const { results } = await db
+    .prepare(
+      `SELECT r.*, g.id AS giveaway_id, g.created_by AS giveaway_by, g.created_at AS giveaway_at
+       FROM raid_giveaway_rounds r JOIN raid_giveaways g ON g.id = r.giveaway_id
+       WHERE g.raid_id = ? AND r.status IN ('done', 'void', 'rerolled')
+       ORDER BY g.id ASC, r.position ASC`
+    )
+    .bind(raid.id)
+    .all();
+  return jsonResponse({
+    winners: results.map((r) => ({
+      giveawayId: r.giveaway_id,
+      giveawayBy: r.giveaway_by,
+      giveawayAt: r.giveaway_at,
+      prize: prizeView(r),
+      status: r.status,
+      endsAt: r.ends_at,
+      winner: r.winner_discord_id ? { name: r.winner_name, roll: r.winner_roll } : null,
+      delivered: Boolean(r.delivered)
+    }))
+  });
+}
+
 export async function handleListGiveawayPrizes(request, env, raid, session) {
   await requireRaidOfficer(env.DB, raid.id, raid, session);
   return jsonResponse(await catalogResponse(env.DB, session));

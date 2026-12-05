@@ -51,6 +51,7 @@ import {
   getGiveawaySummary,
   handleGetGiveaway,
   handleListGiveawayPrizes,
+  handleListGiveawayWinners,
   handleStartGiveaway,
   handleGiveawayRoll,
   handleCancelGiveaway,
@@ -289,6 +290,7 @@ async function routeRaids(request, env, parts, session) {
     if (!target && method === 'GET') return handleGetGiveaway(request, env, raid, session);
     if (!target && method === 'POST') return handleStartGiveaway(request, env, raid, session);
     if (target === 'prizes' && method === 'GET') return handleListGiveawayPrizes(request, env, raid, session);
+    if (target === 'winners' && method === 'GET') return handleListGiveawayWinners(request, env, raid);
     if (target === 'roll' && method === 'POST') return handleGiveawayRoll(request, env, raid, session);
     if (target === 'cancel' && method === 'POST') return handleCancelGiveaway(request, env, raid, session);
     if (target === 'next' && method === 'POST') return handleNextGiveawayRound(request, env, raid, session);

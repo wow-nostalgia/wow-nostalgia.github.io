@@ -135,7 +135,60 @@ function giveawayConfirm(text, confirmLabel) {
   });
 }
 
-// opts: { raidId, isOfficer(): bool, isRaidCompleted(): bool, bannerEl, settingsEl }
+// Картка "Переможці" на вкладці "Призи": усі зіграні раунди всіх розіграшів
+// рейду (GET /giveaway/winners). Бачать усі гравці, і після завершення рейду.
+// onCount(n) - скільки рядків (вкладку показуємо гравцям, лише коли є що).
+function initGiveawayWinners({ raidId, containerEl, onCount }) {
+  const body = containerEl.querySelector('.giveaway-winners-body');
+
+  function render(list) {
+    containerEl.hidden = !list.length;
+    body.innerHTML = '';
+    const groups = new Map();
+    list.forEach((w) => {
+      if (!groups.has(w.giveawayId)) groups.set(w.giveawayId, []);
+      groups.get(w.giveawayId).push(w);
+    });
+    groups.forEach((rows) => {
+      const head = document.createElement('div');
+      head.className = 'giveaway-results-title';
+      head.textContent = `Розіграш ${formatDateTimeKyiv(rows[0].giveawayAt)} · веде ${rows[0].giveawayBy}`;
+      body.appendChild(head);
+      rows.forEach((r) => {
+        const row = document.createElement('div');
+        row.className = `giveaway-result${r.status === 'rerolled' ? ' giveaway-result--rerolled' : ''}`;
+        row.appendChild(giveawayPrizeNode(r.prize));
+        const who = document.createElement('span');
+        who.className = 'giveaway-result-winner';
+        who.textContent = r.status === 'void' ? 'ніхто не кинув'
+          : r.status === 'rerolled' ? `${r.winner ? r.winner.name : 'ніхто'} - перекинуто`
+            : `${r.winner.name} (${r.winner.roll})`;
+        row.appendChild(who);
+        if (r.status === 'done' && r.delivered) {
+          const chip = document.createElement('span');
+          chip.className = 'raid-chip raid-chip--active';
+          chip.textContent = 'видано';
+          row.appendChild(chip);
+        }
+        body.appendChild(row);
+      });
+    });
+  }
+
+  async function refresh() {
+    try {
+      const { winners } = await apiCall('GET', `/raids/${encodeURIComponent(raidId)}/giveaway/winners`, { token: getSessionToken() });
+      render(winners);
+      onCount?.(winners.length);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  return { refresh };
+}
+
+// opts: { raidId, isOfficer(): bool, isRaidCompleted(): bool, bannerEl, settingsEl, onResultsChange?() }
 function initRaidGiveaway(opts) {
   const { raidId, bannerEl, settingsEl } = opts;
   let state = null; // остання відповідь /giveaway
@@ -246,7 +299,12 @@ function initRaidGiveaway(opts) {
     // раз, поки замірів ще немає.
     if (!bestClock) clockOffset = Date.parse(data.serverNow) - Date.now();
     const prevRounds = new Map((state?.giveaway?.rounds || []).map((r) => [r.id, r.status]));
+    const resultsSig = (s) => (s?.giveaway?.rounds || [])
+      .filter((r) => r.status !== 'active' && r.status !== 'pending')
+      .map((r) => `${r.id}:${r.status}:${r.delivered ? 1 : 0}`).join('|');
+    const prevSig = state ? resultsSig(state) : null;
     state = data;
+    if (prevSig !== null && resultsSig(state) !== prevSig) opts.onResultsChange?.();
     // Рулетка - для раунду, що щойно закрився (на очах у гравця або нещодавно).
     const g = state.giveaway;
     if (g && !spinning) {
