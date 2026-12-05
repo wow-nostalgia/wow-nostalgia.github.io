@@ -13,7 +13,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
   <title>Рейди — Рейд-менеджер</title>
-  <link rel="stylesheet" href="../../style.css?v=271">
+  <link rel="stylesheet" href="../../style.css?v=272">
   <script src="/scripts/background.js?v=4"></script>
 </head>
 
@@ -256,6 +256,7 @@
     <div class="raid-modal-backdrop" id="reminderModalBackdrop"></div>
     <div class="raid-modal-box">
       <h3 class="raid-modal-title" id="reminderModalTitle">Нагадування в Discord</h3>
+      <p class="reminder-preview-pings" id="reminderPreviewPings" hidden></p>
       <p class="reminder-preview" id="reminderModalPreview"></p>
       <p class="raid-modal-text raid-modal-text--small">Автоматичне нагадування за 15 хвилин до старту надсилається окремо, без приписки.</p>
       <form id="reminderForm">
@@ -279,6 +280,10 @@
         <div class="raid-modal-field">
           <label for="reminderNote">Приписка</label>
           <input type="text" id="reminderNote" maxlength="200" placeholder="Напр. фул дпс">
+        </div>
+        <div class="raid-modal-field" id="reminderRolesField" hidden>
+          <span class="reminder-color-label" id="reminderRolesLabel">Пінгувати</span>
+          <div class="reminder-roles" id="reminderRoles" role="group" aria-labelledby="reminderRolesLabel"></div>
         </div>
         <div class="raid-modal-field">
           <span class="reminder-color-label" id="reminderColorLabel">Колір смужки</span>
@@ -304,7 +309,7 @@
   <script src="../../scripts/raid-manager-shared.js?v=12"></script>
   <script src="../../scripts/name-translations.js?v=4"></script>
   <script src="../../scripts/wow-specs.js?v=2"></script>
-  <script src="../../scripts/raid-manager-archive.js?v=35"></script>
+  <script src="../../scripts/raid-manager-archive.js?v=36"></script>
   <script src="../../scripts/wow-class-colors.js?v=2"></script>
   <script src="../../scripts/raid-signups.js?v=15"></script>
   <script src="../../scripts/raid-manager-calendar.js?v=13"></script>

@@ -4068,6 +4068,23 @@ body.raid-manager-page .reminder-color[aria-checked="true"] {
   border-color: var(--color-text-strong);
 }
 
+/* Пінги ролей у прев'ю - як згадки в Discord (над embed, поза ним). */
+body.raid-manager-page .reminder-preview-pings {
+  margin: 0 0 0.35rem;
+  color: var(--color-link);
+  font-weight: 500;
+}
+
+body.raid-manager-page .reminder-preview-pings[hidden] {
+  display: none;
+}
+
+body.raid-manager-page .reminder-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+
 /* Дата й час запланованого нагадування - у рядок, на вузькому екрані стовпцем. */
 body.raid-manager-page .reminder-when-fields {
   display: grid;

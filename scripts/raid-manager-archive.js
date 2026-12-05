@@ -179,6 +179,33 @@ const reminderPendingList = document.getElementById('reminderPendingList');
 let reminderRaid = null;
 let reminderLater = false;
 
+// Ролі для пінгу (список - з сервера, GET /reminders); за замовчуванням жодна.
+const reminderRolesField = document.getElementById('reminderRolesField');
+const reminderRolesBox = document.getElementById('reminderRoles');
+const reminderPreviewPings = document.getElementById('reminderPreviewPings');
+let reminderRoles = []; // [{ id, name }]
+const reminderSelectedRoles = new Set();
+const reminderRoleName = (id) => reminderRoles.find((r) => r.id === id)?.name || id;
+
+function renderReminderRoles() {
+  reminderRolesField.hidden = !reminderRoles.length;
+  reminderRolesBox.innerHTML = '';
+  reminderRoles.forEach((role) => {
+    const label = document.createElement('label');
+    label.className = 'raid-filter-checkbox';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = reminderSelectedRoles.has(role.id);
+    box.addEventListener('change', () => {
+      if (box.checked) reminderSelectedRoles.add(role.id);
+      else reminderSelectedRoles.delete(role.id);
+      updateReminderPreview();
+    });
+    label.append(box, document.createTextNode(`@${role.name}`));
+    reminderRolesBox.appendChild(label);
+  });
+}
+
 // Колір смужки ручного нагадування (автоматичне - завжди перший). Останній
 // обраний пам'ятаємо в браузері.
 const REMINDER_COLORS = [
@@ -237,6 +264,9 @@ function reminderPreviewText(raid, note) {
 
 function updateReminderPreview() {
   if (reminderRaid) reminderPreview.textContent = reminderPreviewText(reminderRaid, reminderNote.value);
+  const pings = reminderRoles.filter((r) => reminderSelectedRoles.has(r.id)).map((r) => `@${r.name}`);
+  reminderPreviewPings.hidden = !pings.length;
+  reminderPreviewPings.textContent = pings.join(' ');
 }
 
 function setReminderLater(later) {
@@ -267,7 +297,8 @@ function renderPendingReminders(reminders) {
     li.style.setProperty('--reminder-color', r.color);
     const text = document.createElement('span');
     text.className = 'reminder-pending-text';
-    text.textContent = `${reminderWhenLabel(r.sendAt)}${r.note ? ` - ${r.note}` : ''}`;
+    const pings = (r.roles || []).map((id) => `@${reminderRoleName(id)}`).join(' ');
+    text.textContent = `${reminderWhenLabel(r.sendAt)}${r.note ? ` - ${r.note}` : ''}${pings ? ` · ${pings}` : ''}`;
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'archive-delete-btn tooltipped tooltipped--w';
@@ -291,8 +322,12 @@ function renderPendingReminders(reminders) {
 async function loadPendingReminders(raid) {
   renderPendingReminders([]);
   try {
-    const { reminders } = await apiCall('GET', `/raids/${encodeURIComponent(raid.id)}/reminders`, { token: getSessionToken() });
-    if (reminderRaid === raid) renderPendingReminders(reminders);
+    const { reminders, roles } = await apiCall('GET', `/raids/${encodeURIComponent(raid.id)}/reminders`, { token: getSessionToken() });
+    if (reminderRaid !== raid) return;
+    reminderRoles = roles || [];
+    renderReminderRoles();
+    updateReminderPreview();
+    renderPendingReminders(reminders);
   } catch (err) {
     console.error(err);
   }
@@ -313,6 +348,8 @@ function openReminderModal(raid) {
   reminderRaid = raid;
   reminderNote.value = '';
   reminderStatus.textContent = '';
+  reminderSelectedRoles.clear();
+  renderReminderRoles();
   const { date, time } = defaultReminderTime(raid);
   reminderDate.value = date;
   reminderDate.min = kyivDateKey(new Date());
@@ -335,7 +372,7 @@ function closeReminderModal() {
 
 async function submitReminder() {
   if (!reminderRaid) return;
-  const body = { note: reminderNote.value, color: reminderColor };
+  const body = { note: reminderNote.value, color: reminderColor, roles: [...reminderSelectedRoles] };
   if (reminderLater) body.sendAt = kyivLocalToIso(reminderDate.value, reminderTime.value);
   reminderSendBtn.disabled = true;
   setModalBusy(reminderModal, true);

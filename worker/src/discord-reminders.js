@@ -2,7 +2,8 @@
 //
 // Секрет воркера DISCORD_REMINDER_WEBHOOK - адреса вебхука каналу (без неї
 // функція вимкнена). Ім'я (NOSTALGIA) й аватарку передаємо в кожному
-// повідомленні. Без пінгів ролей.
+// повідомленні. Ручне нагадування може пінгувати ролі з REMINDER_ROLES
+// (галочки у вікні), автоматичне - без пінгів.
 //
 // Два незалежні види:
 //   - автоматичне: cron раз на 5 хв, за 15 хв до старту, без приписки
@@ -25,6 +26,17 @@ const MAX_NOTE = 200;
 const DEFAULT_COLOR = 0x7baaf5;
 const WEBHOOK_USERNAME = 'NOSTALGIA';
 const WEBHOOK_AVATAR_URL = 'https://i.postimg.cc/02Rx30XD/photo-2026-12-02-14-05-14.jpg';
+// Ролі, які ручне нагадування може пінгувати (ID не секретні - видно в Discord).
+export const REMINDER_ROLES = [
+  { id: '1275474918321946746', name: 'Рейдер' },
+  { id: '1217376628485914684', name: 'Учасники' }
+];
+const REMINDER_ROLE_IDS = new Set(REMINDER_ROLES.map((r) => r.id));
+
+// "id1,id2" з бази -> лише дозволені ID.
+function parseRoles(value) {
+  return String(value || '').split(',').filter((id) => REMINDER_ROLE_IDS.has(id));
+}
 
 const KYIV_TIME = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit', hour12: false });
 const KYIV_DATE = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -51,7 +63,7 @@ function escapeLinkText(text) {
   return text.replace(/([\\[\]()*_~`|])/g, '\\$1');
 }
 
-async function sendRaidReminder(env, raid, { note = null, color = DEFAULT_COLOR } = {}) {
+async function sendRaidReminder(env, raid, { note = null, color = DEFAULT_COLOR, roles = [] } = {}) {
   const url = `${SITE_URL}/raid-manager/raid/?id=${encodeURIComponent(raid.id)}`;
   const res = await fetch(env.DISCORD_REMINDER_WEBHOOK, {
     method: 'POST',
@@ -60,9 +72,11 @@ async function sendRaidReminder(env, raid, { note = null, color = DEFAULT_COLOR 
       // Ім'я й аватарка - на кожне повідомлення (власні налаштування вебхука ігноруються).
       username: WEBHOOK_USERNAME,
       avatar_url: WEBHOOK_AVATAR_URL,
+      // Пінг працює лише з content, не з embed.
+      content: roles.map((id) => `<@&${id}>`).join(' ') || undefined,
       embeds: [{ description: `[${escapeLinkText(reminderText(raid, note))}](${url})`, color }],
-      // Без пінгів: навіть якщо в приписці хтось напише @everyone чи роль.
-      allowed_mentions: { parse: [] }
+      // Лише обрані ролі: @everyone чи роль у приписці не спрацюють.
+      allowed_mentions: { parse: [], roles }
     })
   });
   if (!res.ok) throw new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -106,7 +120,7 @@ async function sendScheduledReminders(env, now) {
   const db = env.DB;
   const { results } = await db
     .prepare(
-      `SELECT m.id AS reminder_id, m.note, m.color, r.*
+      `SELECT m.id AS reminder_id, m.note, m.color, m.roles AS reminder_roles, r.*
        FROM raid_reminders m JOIN raids r ON r.id = m.raid_id
        WHERE m.sent_at IS NULL AND m.send_at <= ?`
     )
@@ -121,7 +135,7 @@ async function sendScheduledReminders(env, now) {
     // Рейд завершено чи вже давно почався - нагадування втратило сенс.
     if (row.status === 'completed' || now.getTime() > Date.parse(raidStart(row)) + LATE_GRACE_MS) continue;
     try {
-      await sendRaidReminder(env, row, { note: row.note, color: row.color });
+      await sendRaidReminder(env, row, { note: row.note, color: row.color, roles: parseRoles(row.reminder_roles) });
     } catch (err) {
       console.error('[reminder] scheduled send failed', row.reminder_id, err);
       await db.prepare('UPDATE raid_reminders SET sent_at = NULL WHERE id = ?').bind(row.reminder_id).run();
@@ -141,23 +155,23 @@ async function loadManagedRaid(env, raidId, session) {
 async function listPending(db, raidId) {
   const { results } = await db
     .prepare(
-      `SELECT id, send_at, note, color, created_by FROM raid_reminders
+      `SELECT id, send_at, note, color, roles, created_by FROM raid_reminders
        WHERE raid_id = ? AND sent_at IS NULL ORDER BY send_at ASC`
     )
     .bind(raidId)
     .all();
   return results.map((r) => ({
-    id: r.id, sendAt: r.send_at, note: r.note, color: `#${r.color.toString(16).padStart(6, '0')}`, createdBy: r.created_by
+    id: r.id, sendAt: r.send_at, note: r.note, color: `#${r.color.toString(16).padStart(6, '0')}`, roles: parseRoles(r.roles), createdBy: r.created_by
   }));
 }
 
-// GET - заплановані (ще не надіслані) нагадування рейду.
+// GET - заплановані (ще не надіслані) нагадування рейду й ролі для пінгу.
 export async function handleListReminders(request, env, raidId, session) {
   await loadManagedRaid(env, raidId, session);
-  return jsonResponse({ reminders: await listPending(env.DB, raidId) });
+  return jsonResponse({ reminders: await listPending(env.DB, raidId), roles: REMINDER_ROLES });
 }
 
-// POST { note?, color?, sendAt? } - без sendAt надіслати зараз, інакше запланувати.
+// POST { note?, color?, roles?: [id], sendAt? } - без sendAt надіслати зараз, інакше запланувати.
 export async function handleCreateReminder(request, env, raidId, session) {
   if (!remindersEnabled(env)) throw new HttpError(503, 'Нагадування в Discord не налаштовані');
   const db = env.DB;
@@ -172,6 +186,11 @@ export async function handleCreateReminder(request, env, raidId, session) {
     if (!/^#[0-9a-f]{6}$/i.test(String(body.color))) throw new HttpError(400, 'Колір - у форматі #RRGGBB');
     color = parseInt(String(body.color).slice(1), 16);
   }
+
+  if (body.roles !== undefined && !Array.isArray(body.roles)) throw new HttpError(400, 'roles - масив ID ролей');
+  const roles = [...new Set((body.roles || []).map(String))];
+  if (roles.some((id) => !REMINDER_ROLE_IDS.has(id))) throw new HttpError(400, 'Невідома роль для пінгу');
+  const rolesValue = roles.length ? roles.join(',') : null;
 
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
@@ -188,10 +207,10 @@ export async function handleCreateReminder(request, env, raidId, session) {
     if (pending.n >= MAX_PENDING) throw new HttpError(400, `Не більше ${MAX_PENDING} запланованих нагадувань на рейд`);
     await db
       .prepare(
-        `INSERT INTO raid_reminders (raid_id, send_at, note, color, created_by, created_by_discord_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO raid_reminders (raid_id, send_at, note, color, roles, created_by, created_by_discord_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
-      .bind(raid.id, sendAt.toISOString(), note, color, session.username, session.discordId, nowIso)
+      .bind(raid.id, sendAt.toISOString(), note, color, rolesValue, session.username, session.discordId, nowIso)
       .run();
     await insertAudit(db, raid.id, session.username, 'reminder_scheduled', { sendAt: sendAt.toISOString(), note });
     return jsonResponse({ reminders: await listPending(db, raid.id) });
@@ -205,13 +224,13 @@ export async function handleCreateReminder(request, env, raidId, session) {
   if (recent) throw new HttpError(429, 'Нагадування щойно надіслано - спробуй за хвилину');
   const { meta } = await db
     .prepare(
-      `INSERT INTO raid_reminders (raid_id, send_at, note, color, created_by, created_by_discord_id, created_at, sent_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO raid_reminders (raid_id, send_at, note, color, roles, created_by, created_by_discord_id, created_at, sent_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .bind(raid.id, nowIso, note, color, session.username, session.discordId, nowIso, nowIso)
+    .bind(raid.id, nowIso, note, color, rolesValue, session.username, session.discordId, nowIso, nowIso)
     .run();
   try {
-    await sendRaidReminder(env, raid, { note, color });
+    await sendRaidReminder(env, raid, { note, color, roles });
   } catch (err) {
     console.error('[reminder] manual send failed', raid.id, err);
     await db.prepare('DELETE FROM raid_reminders WHERE id = ?').bind(meta.last_row_id).run();
