@@ -1,9 +1,8 @@
 // Нагадування про рейд у Discord-канал через вебхук каналу (бот не потрібен).
 //
-// Секрети воркера:
-//   DISCORD_REMINDER_WEBHOOK  - адреса вебхука каналу (без неї функція вимкнена);
-//   DISCORD_REMINDER_ROLE_IDS - ID ролей для пінгу через кому (@Рейдер, @Учасники).
-// Ім'я (NOSTALGIA) й аватарку передаємо в кожному повідомленні.
+// Секрет воркера DISCORD_REMINDER_WEBHOOK - адреса вебхука каналу (без неї
+// функція вимкнена). Ім'я (NOSTALGIA) й аватарку передаємо в кожному
+// повідомленні. Без пінгів ролей.
 //
 // Два незалежні види:
 //   - автоматичне: cron раз на 5 хв, за 15 хв до старту, без приписки
@@ -34,10 +33,6 @@ export function remindersEnabled(env) {
   return Boolean(env.DISCORD_REMINDER_WEBHOOK);
 }
 
-function roleIds(env) {
-  return String(env.DISCORD_REMINDER_ROLE_IDS || '').split(',').map((s) => s.trim()).filter((s) => /^\d+$/.test(s));
-}
-
 function raidStart(raid) {
   return raid.starts_at || raid.created_at;
 }
@@ -57,7 +52,6 @@ function escapeLinkText(text) {
 }
 
 async function sendRaidReminder(env, raid, { note = null, color = DEFAULT_COLOR } = {}) {
-  const roles = roleIds(env);
   const url = `${SITE_URL}/raid-manager/raid/?id=${encodeURIComponent(raid.id)}`;
   const res = await fetch(env.DISCORD_REMINDER_WEBHOOK, {
     method: 'POST',
@@ -66,10 +60,9 @@ async function sendRaidReminder(env, raid, { note = null, color = DEFAULT_COLOR 
       // Ім'я й аватарка - на кожне повідомлення (власні налаштування вебхука ігноруються).
       username: WEBHOOK_USERNAME,
       avatar_url: WEBHOOK_AVATAR_URL,
-      // Пінг працює лише з content, не з embed.
-      content: roles.map((id) => `<@&${id}>`).join(' ') || undefined,
       embeds: [{ description: `[${escapeLinkText(reminderText(raid, note))}](${url})`, color }],
-      allowed_mentions: { parse: [], roles }
+      // Без пінгів: навіть якщо в приписці хтось напише @everyone чи роль.
+      allowed_mentions: { parse: [] }
     })
   });
   if (!res.ok) throw new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 200)}`);
