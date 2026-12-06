@@ -128,11 +128,15 @@ function loadWinterAssets() {
   winterAssetsLoaded = true;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
+  // data-lazy-asset: цих тегів немає в HTML сторінки - checkSiteUpdate
+  // (сторінка рейду) не має вважати їх "новою версією сайту".
+  css.dataset.lazyAsset = '';
   css.href = `/winter.css?v=${WINTER_ASSETS_VERSION}`;
   document.head.appendChild(css);
   const js = document.createElement('script');
   js.src = `/scripts/winter.js?v=${WINTER_ASSETS_VERSION}`;
   js.defer = true;
+  js.dataset.lazyAsset = '';
   document.head.appendChild(js);
 }
 

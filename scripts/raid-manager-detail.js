@@ -3399,7 +3399,9 @@ const SITE_UPDATE_CHECK_MS = 2 * 60 * 1000;
 let siteUpdateChecking = false;
 
 function assetVersions(doc) {
-  return [...doc.querySelectorAll('script[src*="?v="], link[rel="stylesheet"][href*="?v="]')]
+  // [data-lazy-asset] - підвантажені скриптом (зимовий режим, background.js),
+  // у HTML їх нема, тож без винятку сторінка перезавантажувалась би щоразу.
+  return [...doc.querySelectorAll('script[src*="?v="]:not([data-lazy-asset]), link[rel="stylesheet"][href*="?v="]:not([data-lazy-asset])')]
     .map((el) => el.getAttribute('src') || el.getAttribute('href'))
     .sort()
     .join('|');
