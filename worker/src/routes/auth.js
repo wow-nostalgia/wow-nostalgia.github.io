@@ -104,7 +104,9 @@ function publicUser(user) {
     // null - стандартний фон, 'none' - без фону, інакше ім'я файлу.
     background: user.background ?? null,
     // null - стандартна тема, інакше назва з SITE_THEMES.
-    theme: user.theme ?? null
+    theme: user.theme ?? null,
+    // Снігопад зимового режиму (сам режим вмикає адмін - site_settings).
+    snowfall: Boolean(user.snowfall ?? 1)
   };
 }
 
@@ -187,6 +189,11 @@ export async function handleUpdatePreferences(request, env) {
 
   if (body.theme !== undefined) {
     fields.theme = normalizeTheme(body.theme);
+  }
+
+  if (body.snowfall !== undefined) {
+    if (typeof body.snowfall !== 'boolean') throw new HttpError(400, 'snowfall має бути true або false');
+    fields.snowfall = body.snowfall ? 1 : 0;
   }
 
   if (!Object.keys(fields).length) throw new HttpError(400, 'Немає що змінювати');

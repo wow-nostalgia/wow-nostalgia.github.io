@@ -894,6 +894,66 @@ function initThemeToggle(user) {
   render();
 }
 
+// Снігопад - особисте налаштування; блок видно лише в зимовому режимі.
+// setSnowfall/getSnowfall/isWinterMode - з scripts/background.js.
+function initSnowfallToggle(user) {
+  const prefs = document.getElementById('snowfallPrefs');
+  const input = document.getElementById('snowfallInput');
+  const status = document.getElementById('snowfallStatus');
+  const serverValue = user.snowfall ?? true;
+  if (serverValue !== getSnowfall()) setSnowfall(serverValue);
+  const syncVisibility = () => { prefs.hidden = !isWinterMode(); };
+  new MutationObserver(syncVisibility).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'] });
+  syncVisibility();
+  input.checked = getSnowfall();
+  input.addEventListener('change', async () => {
+    const value = input.checked;
+    setSnowfall(value);
+    status.textContent = '';
+    try {
+      await savePreferences({ snowfall: value });
+    } catch (err) {
+      setSnowfall(!value);
+      input.checked = !value;
+      status.textContent = `Не вдалося зберегти: ${err.message}`;
+    }
+  });
+}
+
+// Адмін-панель -> Сезонне оформлення: глобальний зимовий режим.
+async function initWinterModeAdmin() {
+  const input = document.getElementById('winterModeInput');
+  const status = document.getElementById('winterModeStatus');
+  input.checked = isWinterMode();
+  // Кеш у localStorage може відставати на кілька хвилин - звіряємо із сервером.
+  fetch(SITE_SETTINGS_URL)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((settings) => { if (settings && !input.disabled) input.checked = Boolean(settings.winterMode); })
+    .catch(() => {});
+  input.addEventListener('change', async () => {
+    const value = input.checked;
+    input.disabled = true;
+    status.textContent = '';
+    try {
+      const res = await fetch(`${AUTH_API_BASE}/admin/site-settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getSessionToken()}` },
+        body: JSON.stringify({ winterMode: value })
+      });
+      if (!res.ok) throw new Error(await readErrorMessage(res));
+      const settings = await res.json();
+      setWinterMode(Boolean(settings.winterMode));
+      input.checked = Boolean(settings.winterMode);
+      status.textContent = settings.winterMode ? 'Увімкнено.' : 'Вимкнено.';
+    } catch (err) {
+      input.checked = !value;
+      status.textContent = `Не вдалося зберегти: ${err.message}`;
+    } finally {
+      input.disabled = false;
+    }
+  });
+}
+
 async function initBackgrounds(user) {
   currentBackground = user.background ?? null;
 
@@ -1220,6 +1280,7 @@ async function init() {
   applySoundPrefsState();
   initBackgrounds(user);
   initThemeToggle(user);
+  initSnowfallToggle(user);
   profileUsername.textContent = user.username;
   profileDiscordId.textContent = `Discord ID: ${user.discordId}`;
   if (user.avatar) {
@@ -1231,6 +1292,7 @@ async function init() {
   if (user.isAdmin) {
     adminTabBtn.hidden = false;
     initDefaultOfficersAutocomplete();
+    initWinterModeAdmin();
   }
 
   // Дані адмін-панелі тягнемо лише при першому відкритті вкладки.

@@ -94,3 +94,95 @@ function setSiteTheme(value) {
 }
 
 applySiteTheme(getSiteTheme());
+
+// Зимовий режим (Зимовий Покров) - глобальний, вмикає адмін (профіль ->
+// Адмін-панель -> Сезонне оформлення; таблиця site_settings). Атрибут
+// data-season="winter" на <html> вмикає стилі /winter.css; самі winter.css і
+// scripts/winter.js підвантажуються лише коли режим увімкнено, тож поза
+// сезоном сторінки не платять за них нічим.
+// localStorage - кеш для першого рендеру; сервер (публічний GET
+// /site/settings) перепитуємо не частіше ніж раз на SEASON_CHECK_MS.
+const SEASON_STORAGE_KEY = 'winterMode';
+const SEASON_CHECKED_KEY = 'winterModeCheckedAt';
+const SEASON_CHECK_MS = 5 * 60 * 1000;
+const WINTER_ASSETS_VERSION = 1;
+const SITE_SETTINGS_URL = 'https://raid-manager-api.wow-nostalgia.workers.dev/api/v1/site/settings';
+// Снігопад - особисте налаштування гравця (профіль -> Налаштування; колонка
+// users.snowfall). '0' - вимкнено; без значення - увімкнено.
+const SNOWFALL_STORAGE_KEY = 'snowfall';
+
+function readStorage(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function writeStorage(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch { /* без кешу просто перепитаємо сервер наступного разу */ }
+}
+
+let winterAssetsLoaded = false;
+function loadWinterAssets() {
+  if (winterAssetsLoaded) return;
+  winterAssetsLoaded = true;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = `/winter.css?v=${WINTER_ASSETS_VERSION}`;
+  document.head.appendChild(css);
+  const js = document.createElement('script');
+  js.src = `/scripts/winter.js?v=${WINTER_ASSETS_VERSION}`;
+  js.defer = true;
+  document.head.appendChild(js);
+}
+
+function isWinterMode() {
+  return document.documentElement.dataset.season === 'winter';
+}
+
+function applyWinterMode(on) {
+  if (on) {
+    document.documentElement.dataset.season = 'winter';
+    loadWinterAssets();
+  } else {
+    delete document.documentElement.dataset.season;
+  }
+}
+
+// Адмін-панель викликає після збереження - щоб зміна була видна одразу.
+function setWinterMode(on) {
+  writeStorage(SEASON_STORAGE_KEY, on ? '1' : null);
+  writeStorage(SEASON_CHECKED_KEY, String(Date.now()));
+  applyWinterMode(on);
+}
+
+function getSnowfall() {
+  return readStorage(SNOWFALL_STORAGE_KEY) !== '0';
+}
+
+function applySnowfall(on) {
+  if (on) delete document.documentElement.dataset.snowfall;
+  else document.documentElement.dataset.snowfall = 'off';
+}
+
+function setSnowfall(on) {
+  writeStorage(SNOWFALL_STORAGE_KEY, on ? null : '0');
+  applySnowfall(on);
+}
+
+applySnowfall(getSnowfall());
+applyWinterMode(readStorage(SEASON_STORAGE_KEY) === '1');
+
+(function refreshWinterMode() {
+  const checkedAt = Number(readStorage(SEASON_CHECKED_KEY)) || 0;
+  if (Date.now() - checkedAt < SEASON_CHECK_MS) return;
+  fetch(SITE_SETTINGS_URL)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((settings) => {
+      if (!settings) return;
+      writeStorage(SEASON_CHECKED_KEY, String(Date.now()));
+      const on = Boolean(settings.winterMode);
+      if (on !== isWinterMode()) setWinterMode(on);
+    })
+    .catch(() => { /* офлайн / Worker недоступний - лишаємо кеш */ });
+})();

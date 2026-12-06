@@ -1,0 +1,170 @@
+/* =========================================================================
+   ЗИМОВИЙ РЕЖИМ (Зимовий Покров)
+   Підвантажує scripts/background.js лише коли адмін увімкнув режим
+   (профіль -> Адмін-панель -> Сезонне оформлення). Усе - під
+   :root[data-season="winter"], тож вимкнення на льоту прибирає декор миттєво.
+   Персонажі - Fluent Emoji 3D (Microsoft, MIT; /images/winter/*.webp,
+   ліцензія - images/winter/LICENSE-fluentui-emoji.txt); гірлянда й замети -
+   власні SVG. Снігопад і DOM-декор -
+   scripts/winter.js. Принцип "в міру": декор лише по краях, ніколи поверх
+   тексту.
+   ========================================================================= */
+
+:root[data-season="winter"] {
+  --winter-snowcap: url("/images/winter/snowcap.svg") left top / 120px 7px repeat-x;
+}
+
+/* ---- Снігопад (canvas з winter.js): під вмістом, над фоном body::before ---- */
+.winter-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root:not([data-season="winter"]) .winter-snow {
+  display: none;
+}
+
+/* ---- Гірлянда під верхньою панеллю (усі сторінки) ---- */
+:root[data-season="winter"] .topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 16px;
+  background: url("/images/winter/garland.svg") left top / 160px 18px repeat-x;
+  pointer-events: none;
+}
+
+/* ---- Снігові замети на верхньому краї карток і таблиць ---- */
+:root[data-season="winter"] body.index-page .info-tabs .heading,
+:root[data-season="winter"] body.index-page .info-tabs .hider,
+:root[data-season="winter"] .ranking-table-wrap,
+:root[data-season="winter"] body.raid-manager-page .raid-calendar,
+:root[data-season="winter"] body.raid-manager-detail-page .giveaway-card {
+  background-image: url("/images/winter/snowcap.svg");
+  background-position: left top;
+  background-size: 120px 7px;
+  background-repeat: repeat-x;
+}
+
+/* ---- Головна: привітання з ялинками, сніговик ---- */
+.winter-greeting {
+  margin: 0.1rem 0 0.6rem;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-accent-gold);
+}
+
+.winter-greeting::before,
+.winter-greeting::after {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin: 0 0.5rem;
+  vertical-align: -5px;
+  background: url("/images/winter/tree.webp") center / contain no-repeat;
+}
+
+:root:not([data-season="winter"]) .winter-greeting {
+  display: none;
+}
+
+:root[data-season="winter"] body.index-page .info-tabs::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: -50px;
+  width: 52px;
+  height: 52px;
+  background: url("/images/winter/snowman.webp") center bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+/* На вузькому екрані вступний текст займає всю ширину - сніговику треба
+   власне місце над картками, інакше він сідає на текст. */
+@media (max-width: 720px) {
+  :root[data-season="winter"] body.index-page .info-tabs {
+    margin-top: 3.4rem;
+  }
+}
+
+/* ---- Календар рейдів: сніжинка на святкові дні ---- */
+:root[data-season="winter"] body.raid-manager-page .raid-calendar-cell:is([data-day$="-12-24"], [data-day$="-12-25"], [data-day$="-12-31"], [data-day$="-01-01"])::after {
+  content: "";
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.35rem;
+  width: 18px;
+  height: 18px;
+  background: url("/images/winter/snowflake.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* ---- Розіграш: подарунок, Дідусь Зима, сніжинки на переможця ---- */
+:root[data-season="winter"] body.raid-manager-detail-page .giveaway-banner {
+  position: relative;
+  background-image: url("/images/winter/snowcap.svg");
+  background-position: left top;
+  background-size: 120px 7px;
+  background-repeat: repeat-x;
+}
+
+:root[data-season="winter"] body.raid-manager-detail-page .giveaway-banner::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  width: 32px;
+  height: 32px;
+  transform: translateX(-50%);
+  background: url("/images/winter/gift.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Визирає з-за верхнього краю: видно шапку й очі (верхні ~2/3 зображення). */
+:root[data-season="winter"] body.raid-manager-detail-page .giveaway-banner:not(.giveaway-banner--collapsed)::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: -34px;
+  width: 52px;
+  height: 34px;
+  background: url("/images/winter/santa.webp") center top / 52px 52px no-repeat;
+  pointer-events: none;
+}
+
+.winter-burst {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.winter-burst span {
+  position: absolute;
+  top: -16px;
+  width: var(--size, 10px);
+  height: var(--size, 10px);
+  background: url("/images/winter/snowflake.webp") center / contain no-repeat;
+  opacity: 0;
+  animation: winter-burst-fall 2.4s ease-in forwards;
+}
+
+@keyframes winter-burst-fall {
+  0% { top: -16px; opacity: 0; transform: translateX(0) rotate(0); }
+  15% { opacity: 0.95; }
+  100% { top: 100%; opacity: 0; transform: translateX(var(--drift, 0)) rotate(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-burst { display: none; }
+}

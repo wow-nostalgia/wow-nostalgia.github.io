@@ -1,5 +1,6 @@
 import { HttpError, jsonResponse, readJson } from './util.js';
 import { requireSession } from './auth.js';
+import { handleGetSiteSettings, handleUpdateSiteSettings } from './site-settings.js';
 import {
   handleCreateRaid,
   handleListRaids,
@@ -543,6 +544,10 @@ async function routeAdmin(request, env, parts, session) {
     return handlePruneOldRaids(request, env, session);
   }
 
+  if (sub === 'site-settings' && !sub2 && method === 'PUT') {
+    return handleUpdateSiteSettings(request, env, session);
+  }
+
   if (sub === 'theme-stats' && !sub2 && method === 'GET') {
     return jsonResponse(await countUsersByTheme(env.DB));
   }
@@ -584,6 +589,11 @@ async function route(request, env) {
   }
 
   if (parts[2] === 'auth') return routeAuth(request, env, parts.slice(3));
+
+  // Публічний (без логіну) - глобальні налаштування сайту (зимовий режим).
+  if (parts[2] === 'site' && parts[3] === 'settings' && request.method === 'GET') {
+    return handleGetSiteSettings(request, env);
+  }
 
   // Публічний (без логіну) — для тултіпів "ім'я основного персонажа/акаунту"
   // у статичній аналітиці й таблиці гравців рейду.

@@ -135,6 +135,11 @@ function giveawayConfirm(text, confirmLabel) {
   });
 }
 
+// Зимовий режим (html[data-season], scripts/background.js) - святкова назва.
+function giveawayTitleWord() {
+  return document.documentElement.dataset.season === 'winter' ? 'Розіграш Зимового Покрову' : 'Розіграш';
+}
+
 // Картка "Переможці" на вкладці "Призи": усі зіграні раунди всіх розіграшів
 // рейду (GET /giveaway/winners). Бачать усі гравці, і після завершення рейду.
 // onCount(n) - скільки рядків (вкладку показуємо гравцям, лише коли є що).
@@ -430,7 +435,7 @@ function initRaidGiveaway(opts) {
       label.className = 'giveaway-title';
       label.innerHTML = GIVEAWAY_GIFT_ICON;
       const text = document.createElement('span');
-      text.textContent = g.status === 'finished' ? 'Розіграш завершено' : 'Іде розіграш';
+      text.textContent = g.status === 'finished' ? `${giveawayTitleWord()} завершено` : 'Іде розіграш';
       label.appendChild(text);
       const back = document.createElement('button');
       back.type = 'button';
@@ -454,8 +459,9 @@ function initRaidGiveaway(opts) {
     // Поки крутиться рулетка - номер того призу, що розігрувався.
     const shown = spinning ? g.rounds.find((r) => r.id === spinning.roundId) : round;
     const titleText = document.createElement('span');
-    titleText.textContent = g.status === 'finished' ? 'Розіграш завершено'
-      : shown ? `Розіграш · приз ${played.indexOf(shown) + 1} з ${played.length}` : 'Розіграш';
+    const word = giveawayTitleWord();
+    titleText.textContent = g.status === 'finished' ? `${word} завершено`
+      : shown ? `${word} · приз ${played.indexOf(shown) + 1} з ${played.length}` : word;
     title.appendChild(titleText);
     head.appendChild(title);
     let closeBtn = null;
@@ -733,6 +739,8 @@ function initRaidGiveaway(opts) {
       if (runOnce) {
         setTimeout(() => {
           showWinner();
+          // Зимовий режим (scripts/winter.js) сипле сніжинки над банером.
+          bannerEl.dispatchEvent(new CustomEvent('giveaway:winner', { bubbles: true }));
           setTimeout(() => { spinning = null; render(); }, 1500);
         }, GIVEAWAY_SPIN_MS);
       } else {

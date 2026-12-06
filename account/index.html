@@ -14,7 +14,7 @@
   <meta name="color-scheme" content="dark" />
   <title>Профіль — Рейд-менеджер</title>
   <link rel="stylesheet" href="../style.css?v=273">
-  <script src="/scripts/background.js?v=4"></script>
+  <script src="/scripts/background.js?v=5"></script>
 </head>
 
 <body class="account-page">
@@ -146,6 +146,16 @@
             <p id="themeStatus" class="account-chars-hint"></p>
           </div>
 
+          <!-- Видно лише коли адмін увімкнув зимовий режим (scripts/account.js). -->
+          <div class="account-prefs" id="snowfallPrefs" hidden>
+            <h2>Зимове оформлення</h2>
+            <label class="raid-filter-checkbox" for="snowfallInput">
+              <input type="checkbox" id="snowfallInput">
+              Показувати снігопад
+            </label>
+            <p id="snowfallStatus" class="account-chars-hint"></p>
+          </div>
+
           <div class="account-prefs">
             <h2>Фон сайту</h2>
             <div id="backgroundGrid" class="account-bg-grid"></div>
@@ -156,6 +166,18 @@
         </div>
 
         <div id="adminTabPane" hidden>
+          <div class="account-admin-tools account-stats-pair">
+            <div class="account-stats-block">
+              <h2>Сезонне оформлення</h2>
+              <p class="account-admin-hint">Вмикає для всіх відвідувачів зимове оформлення (Зимовий Покров): сніг, гірлянду, святковий розіграш. Гравці бачать зміну протягом кількох хвилин.</p>
+              <label class="raid-filter-checkbox" for="winterModeInput">
+                <input type="checkbox" id="winterModeInput">
+                Зимовий режим
+              </label>
+              <p id="winterModeStatus" class="account-chars-hint"></p>
+            </div>
+          </div>
+
           <!-- Дві колонки - той самий шаблон, що "Фони сайту" / "Теми сайту". -->
           <div class="account-admin-tools account-stats-pair">
           <div class="account-stats-block">
@@ -283,12 +305,12 @@
   </div>
 
   <script src="../scripts/nav.js?v=3"></script>
-  <script src="../scripts/auth-shared.js?v=19"></script>
+  <script src="../scripts/auth-shared.js?v=20"></script>
   <script src="../scripts/wow-class-colors.js?v=2"></script>
   <script src="../scripts/name-translations.js?v=4"></script>
   <script src="../scripts/ui-shared.js?v=23"></script>
   <script src="../scripts/wow-specs.js?v=2"></script>
-  <script src="../scripts/account.js?v=49"></script>
+  <script src="../scripts/account.js?v=50"></script>
   <!-- Cloudflare Web Analytics -->
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js'
     data-cf-beacon='{"token": "60fd199ec615489eaa708683f6fb26e7"}'></script><!-- End Cloudflare Web Analytics -->
