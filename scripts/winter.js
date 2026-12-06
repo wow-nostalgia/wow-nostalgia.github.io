@@ -8,7 +8,7 @@
 // профілі (html[data-snowfall="off"]) або в системі увімкнено "зменшити рух".
 //
 // Режим можуть вимкнути на льоту (адмінка / свіжа відповідь сервера) - тоді
-// teardown() прибирає все, що тут додано в DOM.
+// sync() прибирає снігопад; решта декору - CSS під атрибутом і зникає сама.
 
 (function winterMode() {
   const root = document.documentElement;
@@ -96,23 +96,6 @@
     flakes = [];
   }
 
-  // ---- Головна: привітання під заголовком ----
-  const GREETING = 'Зі святом Зимового Покрову!';
-
-  function decorateIndex() {
-    if (!document.body.classList.contains('index-page')) return;
-    if (!document.querySelector('.winter-greeting')) {
-      const greeting = document.createElement('p');
-      greeting.className = 'winter-greeting';
-      greeting.textContent = GREETING;
-      document.querySelector('.index-heading')?.after(greeting);
-    }
-  }
-
-  function undecorateIndex() {
-    document.querySelector('.winter-greeting')?.remove();
-  }
-
   // ---- Розіграш: сніжинки над банером, коли визначився переможець ----
   // Подію шле scripts/raid-giveaway.js (showWinner).
   function burst(event) {
@@ -136,7 +119,6 @@
 
   // ---- Увімкнення / вимкнення ----
   function sync() {
-    if (isOn()) decorateIndex(); else undecorateIndex();
     if (snowAllowed()) startSnow(); else stopSnow();
   }
 

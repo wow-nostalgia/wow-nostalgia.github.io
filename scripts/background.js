@@ -105,7 +105,7 @@ applySiteTheme(getSiteTheme());
 const SEASON_STORAGE_KEY = 'winterMode';
 const SEASON_CHECKED_KEY = 'winterModeCheckedAt';
 const SEASON_CHECK_MS = 5 * 60 * 1000;
-const WINTER_ASSETS_VERSION = 1;
+const WINTER_ASSETS_VERSION = 2;
 const SITE_SETTINGS_URL = 'https://raid-manager-api.wow-nostalgia.workers.dev/api/v1/site/settings';
 // Снігопад - особисте налаштування гравця (профіль -> Налаштування; колонка
 // users.snowfall). '0' - вимкнено; без значення - увімкнено.
