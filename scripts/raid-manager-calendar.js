@@ -152,6 +152,8 @@ function renderCalendar() {
     num.textContent = String(Number(key.slice(8)));
     cell.appendChild(num);
 
+    appendInstanceBackground(cell, raids);
+
     if (raids.length) {
       const count = document.createElement('span');
       count.className = 'raid-calendar-count';
@@ -167,6 +169,52 @@ function renderCalendar() {
   }
 
   renderDayPanel();
+}
+
+// Фон клітинки - мініатюри інстансів дня (Журнал підземель WoW,
+// images/instances/<CODE>.webp). Однакові рейди (два ЦЛК) - одна картинка;
+// N різних - N рівних діагональних смуг у порядку часу першого рейду.
+const INSTANCE_BG_CODES = new Set(['ICC', 'RS', 'NAXX', 'OS', 'EOE', 'VOA', 'ULD', 'TOC', 'ONY']);
+
+// Смуга {a <= x + y <= b} одиничного квадрата (у %, x + y від 0 до 200) -
+// відсікання Сазерленда-Ходжмана двома півплощинами.
+function diagonalSliceClipPath(index, total) {
+  const a = (200 * index) / total;
+  const b = (200 * (index + 1)) / total;
+  const clip = (points, keep, edge) => {
+    const out = [];
+    points.forEach((p, i) => {
+      const q = points[(i + 1) % points.length];
+      const pIn = keep(p);
+      const qIn = keep(q);
+      if (pIn) out.push(p);
+      if (pIn !== qIn) {
+        const t = (edge - (p[0] + p[1])) / ((q[0] + q[1]) - (p[0] + p[1]));
+        out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    });
+    return out;
+  };
+  let poly = [[0, 0], [100, 0], [100, 100], [0, 100]];
+  if (index > 0) poly = clip(poly, (p) => p[0] + p[1] >= a, a);
+  if (index < total - 1) poly = clip(poly, (p) => p[0] + p[1] <= b, b);
+  return `polygon(${poly.map(([x, y]) => `${+x.toFixed(2)}% ${+y.toFixed(2)}%`).join(', ')})`;
+}
+
+function appendInstanceBackground(cell, raids) {
+  const codes = [...new Set(raids.map((raid) => raid.instance))].filter((code) => INSTANCE_BG_CODES.has(code));
+  if (!codes.length) return;
+  const layer = document.createElement('div');
+  layer.className = 'raid-calendar-bg';
+  layer.setAttribute('aria-hidden', 'true');
+  codes.forEach((code, i) => {
+    const part = document.createElement('span');
+    part.style.backgroundImage = `url("/images/instances/${code}.webp")`;
+    if (codes.length > 1) part.style.clipPath = diagonalSliceClipPath(i, codes.length);
+    layer.appendChild(part);
+  });
+  cell.classList.add('raid-calendar-cell--has-bg');
+  cell.prepend(layer);
 }
 
 function renderDayPanel() {
