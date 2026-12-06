@@ -156,18 +156,6 @@
         </div>
 
         <div id="adminTabPane" hidden>
-          <div class="account-admin-tools account-stats-pair">
-            <div class="account-stats-block">
-              <h2>Сезонне оформлення</h2>
-              <p class="account-admin-hint">Вмикає для всіх відвідувачів зимове оформлення (Зимовий Покров): сніг, гірлянду, святковий розіграш. Гравці бачать зміну протягом кількох хвилин.</p>
-              <label class="raid-filter-checkbox" for="winterModeInput">
-                <input type="checkbox" id="winterModeInput">
-                Зимовий режим
-              </label>
-              <p id="winterModeStatus" class="account-chars-hint"></p>
-            </div>
-          </div>
-
           <!-- Дві колонки - той самий шаблон, що "Фони сайту" / "Теми сайту". -->
           <div class="account-admin-tools account-stats-pair">
           <div class="account-stats-block">
@@ -192,6 +180,14 @@
               <button type="submit" class="compare-btn">Звільнити</button>
             </form>
             <p id="adminCharacterStatus"></p>
+
+            <h2 class="account-stats-subhead">Сезонне оформлення</h2>
+            <p class="account-admin-hint">Вмикає для всіх відвідувачів зимове оформлення (Зимовий Покров): сніг, гірлянду, святковий розіграш. Гравці бачать зміну протягом кількох хвилин.</p>
+            <label class="raid-filter-checkbox" for="winterModeInput">
+              <input type="checkbox" id="winterModeInput">
+              Зимовий режим
+            </label>
+            <p id="winterModeStatus" class="account-chars-hint"></p>
           </div>
           </div>
 
@@ -212,9 +208,8 @@
                 </table>
               </div>
               <p id="backgroundStatsStatus"></p>
-            </div>
-            <div class="account-stats-block">
-              <h2>Теми сайту</h2>
+
+              <h2 class="account-stats-subhead">Теми сайту</h2>
               <p class="account-admin-hint">Скільки гравців обрали кожну тему. «Стандартна» також включає тих, хто ще нічого не обирав.</p>
               <div class="ranking-table-wrap account-bg-stats-table-wrap">
                 <table class="account-bg-stats-table">
@@ -229,8 +224,9 @@
                 </table>
               </div>
               <p id="themeStatsStatus"></p>
-
-              <h2 class="account-stats-subhead">GearScore</h2>
+            </div>
+            <div class="account-stats-block">
+              <h2>GearScore</h2>
               <p class="account-admin-hint">Скільки гравців вказали GS для своїх персонажів (GS спеку, BiS або старий GS одним числом).</p>
               <div class="ranking-table-wrap account-bg-stats-table-wrap">
                 <table class="account-bg-stats-table">
