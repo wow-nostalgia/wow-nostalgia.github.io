@@ -697,6 +697,18 @@ function scheduleSoftsOpen() {
   }, delay);
 }
 
+// Поки софти не відкрились (рейд ще не почався), вкладки "Гравці" й
+// "Предмети" порожні - ховаємо їх (CSS .raid-content--softs-closed), а
+// відкритою лишається "Попередній запис". Із відкриттям софтів (таймер
+// scheduleSoftsOpen / поллінг) вкладки з'являються, поточна не змінюється.
+function syncSoftTabsVisibility() {
+  const closed = raidHasSofts(raid) && isBeforeRaidStart() && !isRaidCompleted();
+  if (raidContent.classList.contains('raid-content--softs-closed') === closed) return;
+  raidContent.classList.toggle('raid-content--softs-closed', closed);
+  if (closed && (activeTab === 'players' || activeTab === 'items')) setActiveTab('signups');
+  else syncTabs(raidTabsList);
+}
+
 function softsOpenText() {
   const start = raidStartIso(raid);
   const [, m, d] = kyivDateKey(start).split('-');
@@ -710,6 +722,7 @@ function applySoftFormLockState() {
   const myTransfer = getMyTransfer();
   const beforeStart = isBeforeRaidStart();
   scheduleSoftsOpen();
+  syncSoftTabsVisibility();
   softsOpenNotice.hidden = !beforeStart || isRaidCompleted();
   if (beforeStart) softsOpenNotice.textContent = softsOpenText();
   const locked = isRaidCompleted() || beforeStart || (raid.is_locked && !isOfficerMode()) || Boolean(myTransfer);
