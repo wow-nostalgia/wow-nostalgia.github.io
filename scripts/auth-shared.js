@@ -65,7 +65,6 @@ async function logoutCurrentUser() {
   // стандартний, щоб наступний користувач за цим браузером не успадкував чужий.
   setBackground(null);
   setSiteTheme('default');
-  setSnowfall(true);
 }
 
 // Джерело істини для фону й теми — колонки users.background / users.theme;
@@ -79,7 +78,6 @@ function syncBackgroundFromUser(user) {
     if (!getSessionToken()) {
       setBackground(null);
       setSiteTheme('default');
-      setSnowfall(true);
     }
     return;
   }
@@ -89,9 +87,6 @@ function syncBackgroundFromUser(user) {
 
   const theme = user.theme ?? 'default';
   if (theme !== getSiteTheme()) setSiteTheme(theme);
-
-  const snowfall = user.snowfall ?? true;
-  if (snowfall !== getSnowfall()) setSnowfall(snowfall);
 }
 
 function renderAuthNav(user) {

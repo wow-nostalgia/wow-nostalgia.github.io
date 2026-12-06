@@ -4,8 +4,8 @@
 //
 // Снігопад - canvas під вмістом сторінки (z-index -1, над фоном body::before):
 // сніг видно в проміжках і крізь напівпрозорі картки, але він ніколи не
-// перекриває текст таблиць. Не показується, якщо гравець вимкнув його в
-// профілі (html[data-snowfall="off"]) або в системі увімкнено "зменшити рух".
+// перекриває текст таблиць. Не показується, якщо в системі увімкнено
+// "зменшити рух".
 //
 // Режим можуть вимкнути на льоту (адмінка / свіжа відповідь сервера) - тоді
 // sync() прибирає снігопад; решта декору - CSS під атрибутом і зникає сама.
@@ -15,7 +15,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const isOn = () => root.dataset.season === 'winter';
-  const snowAllowed = () => isOn() && root.dataset.snowfall !== 'off' && !reducedMotion.matches;
+  const snowAllowed = () => isOn() && !reducedMotion.matches;
 
   // ---- Снігопад ----
   const MAX_FLAKES = 45;
@@ -123,7 +123,7 @@
   }
 
   function init() {
-    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-season', 'data-snowfall'] });
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-season'] });
     reducedMotion.addEventListener('change', sync);
     document.addEventListener('giveaway:winner', burst);
     sync();

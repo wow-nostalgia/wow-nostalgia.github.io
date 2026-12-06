@@ -105,11 +105,8 @@ applySiteTheme(getSiteTheme());
 const SEASON_STORAGE_KEY = 'winterMode';
 const SEASON_CHECKED_KEY = 'winterModeCheckedAt';
 const SEASON_CHECK_MS = 5 * 60 * 1000;
-const WINTER_ASSETS_VERSION = 2;
+const WINTER_ASSETS_VERSION = 3;
 const SITE_SETTINGS_URL = 'https://raid-manager-api.wow-nostalgia.workers.dev/api/v1/site/settings';
-// Снігопад - особисте налаштування гравця (профіль -> Налаштування; колонка
-// users.snowfall). '0' - вимкнено; без значення - увімкнено.
-const SNOWFALL_STORAGE_KEY = 'snowfall';
 
 function readStorage(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -160,21 +157,8 @@ function setWinterMode(on) {
   applyWinterMode(on);
 }
 
-function getSnowfall() {
-  return readStorage(SNOWFALL_STORAGE_KEY) !== '0';
-}
-
-function applySnowfall(on) {
-  if (on) delete document.documentElement.dataset.snowfall;
-  else document.documentElement.dataset.snowfall = 'off';
-}
-
-function setSnowfall(on) {
-  writeStorage(SNOWFALL_STORAGE_KEY, on ? null : '0');
-  applySnowfall(on);
-}
-
-applySnowfall(getSnowfall());
+// Кеш прибраного налаштування "Показувати снігопад" (було в профілі).
+writeStorage('snowfall', null);
 applyWinterMode(readStorage(SEASON_STORAGE_KEY) === '1');
 
 (function refreshWinterMode() {
