@@ -1,6 +1,6 @@
 // Розіграш призів у рейді (сторінка рейду). Логіка й випадковість - на
-// воркері (worker/src/giveaways.js): тут лише показ стану, кнопка "Кинути
-// кубик", рулетка (показує вже визначеного сервером переможця) і форма
+// воркері (worker/src/giveaways.js): тут лише показ стану, кнопка "Крутити
+// барабани" (слот-автомат), рулетка (показує вже визначеного сервером переможця) і форма
 // старту для офіцерів у вкладці "Налаштування".
 //
 // Оновлення: snapshot сторінки (раз на 20 с) приносить id/статус останнього
@@ -40,8 +40,8 @@ const GIVEAWAY_GIFT_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill
 const GIVEAWAY_CLOSE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>';
 // Згорнути банер - риска, як 'Згорнути' у вікнах (Octicons dash-16).
 const GIVEAWAY_MINIMIZE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 7.75A.75.75 0 0 1 2.75 7h10a.75.75 0 0 1 0 1.5h-10A.75.75 0 0 1 2 7.75Z"/></svg>';
-// Кубик - та сама іконка, що в блоці "Правила ролу" на головній.
-const GIVEAWAY_DICE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.25 1c.966 0 1.75.784 1.75 1.75v10.5c0 .464-.184.909-.513 1.237A1.746 1.746 0 0 1 13.25 15H2.75c-.464 0-.909-.184-1.237-.513A1.746 1.746 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1h10.5ZM2.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25H2.75Z"/><path d="M5 12a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm6-6a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM8 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>';
+// Крутити барабани - дві кругові стрілки (Octicons sync-16).
+const GIVEAWAY_SPIN_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"/></svg>';
 const GIVEAWAY_QUALITY_VARS = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary'];
 
 function giveawayReducedMotion() {
@@ -145,6 +145,256 @@ function giveawayConfirm(text, confirmLabel) {
 // Зимовий режим (html[data-season], scripts/background.js) - святкова назва.
 function giveawayTitleWord() {
   return document.documentElement.dataset.season === 'winter' ? 'Розіграш Зимового Покрову' : 'Розіграш';
+}
+
+// ---------- слот-автомат (власний кидок і рулетка переможця) ----------
+// Барабани лише показують результат, який уже визначив сервер: крутяться з
+// моменту кліку, а зупиняються на комірці, що відповідає відповіді воркера.
+
+// Джекпот (кидок 100) - три монети золота.
+const GIVEAWAY_SLOT_JACKPOT_ICON = 'inv_misc_coin_01';
+// Типові призи, щоб стрічка не повторювалась, коли призів у розіграші мало
+// (іконки з каталогу воркера, worker/src/giveaway-prizes.js).
+const GIVEAWAY_SLOT_FILLER_ICONS = ['inv_misc_herb_flamecap', 'inv_alchemy_endlessflask_04', 'inv_misc_fish_52',
+  'inv_jewelcrafting_gem_37', 'inv_jewelcrafting_gem_42', 'inv_misc_enggizmos_32'];
+const GIVEAWAY_SLOT_SYMBOLS = 7;
+const GIVEAWAY_SLOT_MAX_SPEED = 0.022; // комірок за мс
+const GIVEAWAY_SLOT_PAD = 2; // копії комірок на краях стрічки - прокрутка по колу без шва
+
+function giveawayDelay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Розмиття лише по вертикалі (як від руху) - SVG-фільтр, один на сторінку.
+function giveawayEnsureSlotBlur() {
+  if (document.getElementById('giveawaySlotBlur')) return;
+  document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
+    + '<filter id="giveawaySlotBlur" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 5"/></filter></svg>');
+}
+
+function giveawaySlotIconCell(icon) {
+  return () => {
+    const img = document.createElement('img');
+    img.src = giveawayIconUrl(icon, 'large');
+    img.alt = '';
+    img.className = 'giveaway-slot-icon';
+    return img;
+  };
+}
+
+function giveawaySlotTextCell(text) {
+  return () => {
+    const span = document.createElement('span');
+    span.className = 'giveaway-slot-name';
+    span.textContent = text;
+    return span;
+  };
+}
+
+// Комбінація на барабанах за числом кидка: 100 - три джекпоти, 90-99 - три
+// однакові, 70-89 - два однакові, решта - усі різні. seed - щоб той самий
+// кидок після перемальовування показував ту саму комбінацію.
+function giveawaySlotCombo(value, count, jackpot, seed) {
+  let s = (seed >>> 0) || 1;
+  const rnd = (k) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return (s >>> 8) % k; };
+  const all = [...Array(count).keys()];
+  const others = all.filter((i) => i !== jackpot);
+  const pick = (from) => from[rnd(from.length)];
+  if (value >= 100) return { stops: [jackpot, jackpot, jackpot], match: [0, 1, 2], tier: 'jackpot' };
+  if (value >= 90) {
+    const a = pick(others);
+    return { stops: [a, a, a], match: [0, 1, 2], tier: 'triple' };
+  }
+  if (value >= 70) {
+    const a = pick(others);
+    const b = pick(all.filter((i) => i !== a));
+    const odd = rnd(3);
+    const stops = [a, a, a];
+    stops[odd] = b;
+    return { stops, match: [0, 1, 2].filter((i) => i !== odd), tier: 'pair' };
+  }
+  const a = pick(all);
+  const b = pick(all.filter((i) => i !== a));
+  const c = pick(all.filter((i) => i !== a && i !== b));
+  return { stops: [a, b, c], match: [], tier: 'none' };
+}
+
+// reels: [{ cells: [() => Node], wide? }]; lever: 'button' | 'static' | null.
+// Повертає { el, lever, spin(), stop(i, idx, ms), set(i, idx), mark(list, tier), show(value) }.
+function createGiveawaySlot({ reels: reelDefs, lever = null, festive = false }) {
+  giveawayEnsureSlotBlur();
+  const el = document.createElement('div');
+  el.className = `giveaway-slot${festive ? ' giveaway-slot--festive' : ''}${lever ? ' giveaway-slot--lever' : ''}`;
+  const windowEl = document.createElement('div');
+  windowEl.className = 'giveaway-slot-window';
+  const reels = reelDefs.map((def) => {
+    const n = def.cells.length;
+    const reelEl = document.createElement('div');
+    reelEl.className = `giveaway-slot-reel${def.wide ? ' giveaway-slot-reel--wide' : ''}`;
+    const track = document.createElement('div');
+    track.className = 'giveaway-slot-track';
+    const strip = document.createElement('div');
+    strip.className = 'giveaway-slot-strip';
+    for (let i = -GIVEAWAY_SLOT_PAD; i < n + GIVEAWAY_SLOT_PAD; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'giveaway-slot-cell';
+      cell.appendChild(def.cells[((i % n) + n) % n]());
+      strip.appendChild(cell);
+    }
+    track.appendChild(strip);
+    reelEl.appendChild(track);
+    windowEl.appendChild(reelEl);
+    return { el: reelEl, track, strip, n, pos: 0, speed: 0, mode: 'idle', last: 0, done: null };
+  });
+  const payline = document.createElement('div');
+  payline.className = 'giveaway-slot-payline';
+  windowEl.appendChild(payline);
+  const display = document.createElement('div');
+  display.className = 'giveaway-slot-display';
+  display.textContent = '--';
+  el.append(windowEl, display);
+
+  let leverEl = null;
+  if (lever) {
+    leverEl = document.createElement(lever === 'button' ? 'button' : 'div');
+    leverEl.className = 'giveaway-slot-lever';
+    if (lever === 'button') {
+      leverEl.type = 'button';
+      leverEl.setAttribute('aria-label', 'Крутити барабани');
+    } else {
+      leverEl.setAttribute('aria-hidden', 'true');
+    }
+    leverEl.innerHTML = '<span class="giveaway-slot-lever-stick"></span><span class="giveaway-slot-lever-knob"></span>';
+    el.appendChild(leverEl);
+  }
+
+  // Комірка idx - по центру вікна (на лінії виграшу).
+  function paint(r) {
+    const cell = r.strip.firstElementChild;
+    const cellH = cell ? cell.offsetHeight : 0;
+    if (!cellH) return;
+    const p = ((r.pos % r.n) + r.n) % r.n;
+    const y = -(p + GIVEAWAY_SLOT_PAD) * cellH + (r.el.clientHeight - cellH) / 2;
+    r.strip.style.transform = `translateY(${y}px)`;
+    r.el.classList.toggle('is-fast', r.speed > 0.009);
+  }
+
+  let raf = null;
+  function frame(now) {
+    let active = false;
+    reels.forEach((r) => {
+      const dt = Math.min(64, now - (r.last || now));
+      r.last = now;
+      if (r.mode === 'spin') {
+        r.speed = Math.min(GIVEAWAY_SLOT_MAX_SPEED, r.speed + GIVEAWAY_SLOT_MAX_SPEED * dt / 350);
+        r.pos += r.speed * dt;
+        active = true;
+      } else if (r.mode === 'stop') {
+        const t = Math.min(1, (now - r.t0) / r.D);
+        // easeOutCubic: швидкість на старті гальмування = швидкості обертання.
+        r.pos = r.p0 + (r.pf - r.p0) * (1 - (1 - t) ** 3);
+        r.speed = 3 * (1 - t) ** 2 * (r.pf - r.p0) / r.D;
+        if (t >= 1) land(r);
+        else active = true;
+      }
+      paint(r);
+    });
+    raf = active ? requestAnimationFrame(frame) : null;
+  }
+  function loop() {
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  function land(r) {
+    r.mode = 'idle';
+    r.speed = 0;
+    r.pos = r.pf;
+    r.track.classList.remove('is-landed');
+    void r.track.offsetWidth;
+    r.track.classList.add('is-landed');
+    const done = r.done;
+    r.done = null;
+    done?.();
+  }
+
+  function centerCell(r) {
+    const idx = ((Math.round(r.pos) % r.n) + r.n) % r.n;
+    return r.strip.children[idx + GIVEAWAY_SLOT_PAD];
+  }
+
+  return {
+    el,
+    lever: leverEl,
+    pull() {
+      if (!leverEl) return;
+      leverEl.classList.remove('is-pulled');
+      void leverEl.offsetWidth;
+      leverEl.classList.add('is-pulled');
+    },
+    spin() {
+      const now = performance.now();
+      el.classList.remove('is-jackpot');
+      reels.forEach((r) => {
+        r.mode = 'spin';
+        r.last = now;
+        centerCell(r)?.classList.remove('is-match');
+      });
+      display.textContent = '--';
+      loop();
+    },
+    // Гальмування до комірки idx за ~ms (точний час підганяється під
+    // поточну швидкість, щоб барабан не смикнувся).
+    stop(i, idx, ms = 900) {
+      const r = reels[i];
+      if (r.mode !== 'spin') {
+        this.set(i, idx);
+        return Promise.resolve();
+      }
+      const v = Math.max(r.speed, GIVEAWAY_SLOT_MAX_SPEED / 2);
+      const want = r.pos + v * ms / 3;
+      r.p0 = r.pos;
+      r.pf = idx + r.n * Math.ceil((want - idx) / r.n);
+      r.D = 3 * (r.pf - r.p0) / v;
+      r.t0 = performance.now();
+      r.mode = 'stop';
+      loop();
+      return new Promise((resolve) => { r.done = resolve; });
+    },
+    set(i, idx) {
+      const r = reels[i];
+      r.mode = 'idle';
+      r.speed = 0;
+      r.pos = idx;
+      r.pf = idx;
+      paint(r);
+      // До вставки в DOM висоти ще немає - домалюємо в наступному кадрі.
+      requestAnimationFrame(() => paint(r));
+      const done = r.done;
+      r.done = null;
+      done?.();
+    },
+    mark(list, tier) {
+      list.forEach((i) => centerCell(reels[i])?.classList.add('is-match'));
+      el.classList.toggle('is-jackpot', tier === 'jackpot');
+    },
+    // Число на табло; animate - коротке "набігання" цифр.
+    show(value, animate) {
+      if (!animate) {
+        display.textContent = String(value);
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / 450);
+          display.textContent = String(Math.max(1, Math.round(value * t)));
+          if (t < 1) requestAnimationFrame(step);
+          else resolve();
+        };
+        requestAnimationFrame(step);
+      });
+    }
+  };
 }
 
 // Картка "Переможці" на вкладці "Лудоманія": усі зіграні раунди всіх розіграшів
@@ -476,8 +726,8 @@ function initRaidGiveaway(opts) {
 
   function render() {
     // Поки крутиться рулетка, банер не перемальовуємо - інакше оновлення
-    // стану (кожні кілька секунд) обірвало б анімацію.
-    if (!(spinning && spinning.started)) renderBanner();
+    // стану (кожні кілька секунд) обірвало б анімацію. Так само - барабани кидка.
+    if (!(spinning && spinning.started) && !rolling) renderBanner();
     renderSettings();
     renderUpcoming();
   }
@@ -744,10 +994,13 @@ function initRaidGiveaway(opts) {
     const action = document.createElement('div');
     action.className = 'giveaway-action';
     if (me?.roll != null) {
+      const slot = rollSlot(round, 'static');
+      slot.showCombo(me.roll);
       const mine = document.createElement('span');
       mine.className = 'giveaway-my-roll';
       mine.textContent = `Твій рол: ${me.roll}`;
-      action.appendChild(mine);
+      action.classList.add('giveaway-action--slot');
+      action.append(slot.el, mine);
     } else if (me?.excluded) {
       action.textContent = 'Цей приз перекидається без тебе - ти вже його вигравав.';
       action.classList.add('giveaway-action--note');
@@ -763,13 +1016,17 @@ function initRaidGiveaway(opts) {
       });
       action.append(lead, ul);
     } else if (me) {
+      const slot = rollSlot(round, 'button');
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'compare-btn giveaway-roll-btn';
-      btn.innerHTML = `${GIVEAWAY_DICE_ICON}<span class="giveaway-roll-label">Кинути кубик</span>`;
+      btn.innerHTML = `${GIVEAWAY_SPIN_ICON}<span class="giveaway-roll-label">Крутити барабани</span>`;
       btn.disabled = !started || rolling;
-      btn.addEventListener('click', () => roll(btn));
-      action.appendChild(btn);
+      slot.lever.disabled = btn.disabled;
+      btn.addEventListener('click', () => roll(btn, slot));
+      slot.lever.addEventListener('click', () => roll(btn, slot));
+      action.classList.add('giveaway-action--slot');
+      action.append(slot.el, btn);
     }
     box.appendChild(action);
 
@@ -803,38 +1060,77 @@ function initRaidGiveaway(opts) {
     return list;
   }
 
-  async function roll(btn) {
-    rolling = true;
-    btn.disabled = true;
-    try {
-      const data = await apiCall('POST', `/raids/${raidId}/giveaway/roll`, { token: getSessionToken() });
-      const value = data.me?.roll;
-      if (value != null && !giveawayReducedMotion()) await animateDice(btn, value);
-      applyState(data);
-    } catch (err) {
-      showMessageModal(err.message, 'Розіграш');
-      fetchState();
-    } finally {
-      rolling = false;
-    }
+  function slotFestive() {
+    return Boolean(opts.isEvent) || document.documentElement.dataset.season === 'winter';
   }
 
-  // Кубик: швидка зміна чисел і зупинка на тому, що кинув сервер.
-  function animateDice(btn, value) {
-    return new Promise((resolve) => {
-      btn.classList.add('giveaway-roll-btn--rolling');
-      const label = btn.querySelector('.giveaway-roll-label');
-      const started = Date.now();
-      const timer = setInterval(() => {
-        if (Date.now() - started >= 900) {
-          clearInterval(timer);
-          label.textContent = String(value);
-          setTimeout(resolve, 500);
-          return;
-        }
-        label.textContent = String(1 + Math.floor(Math.random() * 100));
-      }, 60);
+  // Символи автомата кидка: джекпот (золото), призи цього розіграшу (крім
+  // тих, що наосліп), далі типові призи.
+  function rollSymbols() {
+    const icons = [GIVEAWAY_SLOT_JACKPOT_ICON];
+    const add = (icon) => { if (icon && !icons.includes(icon) && icons.length < GIVEAWAY_SLOT_SYMBOLS) icons.push(icon); };
+    (state?.giveaway?.rounds || []).forEach((r) => { if (r.prize.type === 'item' && !r.prize.hidden) add(r.prize.icon); });
+    GIVEAWAY_SLOT_FILLER_ICONS.forEach(add);
+    return icons;
+  }
+
+  // Автомат для власного кидка. Кожен барабан - ті самі символи двічі, але
+  // зі зсувом, щоб барабани не крутились синхронно однаковою стрічкою.
+  function rollSlot(round, lever) {
+    const icons = rollSymbols();
+    const k = icons.length;
+    const orders = [0, 1, 2].map((i) => [...icons.keys(), ...icons.keys()].map((_, j, arr) => arr[(j + i * 3) % arr.length]));
+    const slot = createGiveawaySlot({
+      reels: orders.map((order) => ({ cells: order.map((s) => giveawaySlotIconCell(icons[s])) })),
+      lever,
+      festive: slotFestive()
     });
+    const indexOf = (reel, symbol) => orders[reel].indexOf(symbol);
+    const comboFor = (value) => giveawaySlotCombo(value, k, 0, round.id * 131 + value * 7);
+    // Стан до кидка - три різні символи.
+    [0, 1, 2].forEach((i) => slot.set(i, (round.id + i * 2) % orders[i].length));
+    slot.showCombo = (value) => {
+      const combo = comboFor(value);
+      combo.stops.forEach((s, i) => slot.set(i, indexOf(i, s)));
+      requestAnimationFrame(() => slot.mark(combo.match, combo.tier));
+      slot.show(value, false);
+    };
+    slot.playCombo = async (value) => {
+      const combo = comboFor(value);
+      await Promise.all(combo.stops.map((s, i) => giveawayDelay(250 + i * 450).then(() => slot.stop(i, indexOf(i, s), 800 + i * 150))));
+      slot.mark(combo.match, combo.tier);
+      if (combo.tier === 'jackpot') bannerEl.dispatchEvent(new CustomEvent('giveaway:winner', { bubbles: true }));
+      await slot.show(value, true);
+      await giveawayDelay(combo.tier === 'none' ? 700 : 1300);
+    };
+    return slot;
+  }
+
+  async function roll(btn, slot) {
+    if (rolling) return;
+    rolling = true;
+    btn.disabled = true;
+    btn.classList.add('giveaway-roll-btn--spinning');
+    slot.lever.disabled = true;
+    // Барабани крутяться одразу - очікування відповіді сховане в анімації.
+    const animate = !giveawayReducedMotion();
+    if (animate) {
+      slot.pull();
+      slot.spin();
+    }
+    let data;
+    try {
+      data = await apiCall('POST', `/raids/${raidId}/giveaway/roll`, { token: getSessionToken() });
+    } catch (err) {
+      rolling = false;
+      showMessageModal(err.message, 'Розіграш');
+      fetchState();
+      return;
+    }
+    const value = data.me?.roll;
+    if (animate && value != null) await slot.playCombo(value);
+    rolling = false;
+    applyState(data);
   }
 
   // Рулетка: стрічка з іменами тих, хто кинув, зупиняється на переможці,
@@ -850,59 +1146,60 @@ function initRaidGiveaway(opts) {
     prizeRow.appendChild(giveawayPrizeNode(revealLater ? { type: 'hidden' } : round.prize, 'medium'));
     box.appendChild(prizeRow);
 
-    const viewport = document.createElement('div');
-    viewport.className = 'giveaway-spin';
-    const strip = document.createElement('div');
-    strip.className = 'giveaway-spin-strip';
-    const names = round.rolls.map((r) => r.name);
-    const cells = [];
-    const WIN_INDEX = 30;
-    for (let i = 0; i < WIN_INDEX + 4; i++) {
-      cells.push(i === WIN_INDEX ? round.winner.name : names[(i * 7 + 3) % names.length]);
-    }
-    cells.forEach((text, i) => {
-      const cell = document.createElement('span');
-      cell.className = `giveaway-spin-cell${i === WIN_INDEX ? ' giveaway-spin-cell--win' : ''}`;
-      cell.textContent = text;
-      strip.appendChild(cell);
+    // Автомат: по краях - барабани з призом раунду (зупиняються на ньому,
+    // так відкривається й приз наосліп), у центрі - широкий барабан з іменами.
+    const prizeIcon = giveawayPrizeLook(round.prize).icon;
+    const icons = [prizeIcon, ...GIVEAWAY_SLOT_FILLER_ICONS.filter((ic) => ic !== prizeIcon).slice(0, 5)];
+    const sideOrders = [[0, 3, 1, 5, 2, 4], [0, 4, 2, 5, 1, 3]];
+    const names = [...new Set(round.rolls.map((r) => r.name))];
+    const nameCells = [];
+    while (nameCells.length < 8) nameCells.push(...names);
+    const slot = createGiveawaySlot({
+      reels: [
+        { cells: sideOrders[0].map((s) => giveawaySlotIconCell(icons[s])) },
+        { cells: nameCells.map((n) => giveawaySlotTextCell(n)), wide: true },
+        { cells: sideOrders[1].map((s) => giveawaySlotIconCell(icons[s])) }
+      ],
+      lever: 'static',
+      festive: slotFestive()
     });
-    const marker = document.createElement('div');
-    marker.className = 'giveaway-spin-marker';
-    viewport.append(strip, marker);
-    box.appendChild(viewport);
+    slot.el.classList.add('giveaway-slot--spin');
+    const winIdx = nameCells.indexOf(round.winner.name);
+    box.appendChild(slot.el);
     const result = document.createElement('div');
     result.className = 'giveaway-spin-result';
     box.appendChild(result);
     bannerEl.appendChild(box);
 
+    const showWinner = () => {
+      if (revealLater) prizeRow.replaceChildren(giveawayPrizeNode(round.prize, 'medium'));
+      slot.mark([0, 1, 2], 'win');
+      result.textContent = `Виграв ${round.winner.name} (${round.winner.roll})`;
+    };
     const runOnce = !spinning.started;
     spinning.started = true;
-    requestAnimationFrame(() => {
-      const win = strip.children[WIN_INDEX];
-      const offset = win.offsetLeft + win.offsetWidth / 2 - viewport.clientWidth / 2;
-      if (runOnce) {
-        strip.style.transform = 'translateX(0)';
-        void strip.offsetWidth;
-        strip.style.transition = `transform ${GIVEAWAY_SPIN_MS}ms cubic-bezier(0.12, 0.75, 0.1, 1)`;
-      } else {
-        strip.style.transition = 'none';
-      }
-      strip.style.transform = `translateX(${-offset}px)`;
-      const showWinner = () => {
-        if (revealLater) prizeRow.replaceChildren(giveawayPrizeNode(round.prize, 'medium'));
-        win.classList.add('giveaway-spin-cell--won');
-        result.textContent = `Виграв ${round.winner.name} (${round.winner.roll})`;
-      };
-      if (runOnce) {
-        setTimeout(() => {
-          showWinner();
-          // Зимовий режим (scripts/winter.js) сипле сніжинки над банером.
-          bannerEl.dispatchEvent(new CustomEvent('giveaway:winner', { bubbles: true }));
-          setTimeout(() => { spinning = null; render(); }, 1500);
-        }, GIVEAWAY_SPIN_MS);
-      } else {
-        showWinner();
-      }
+    if (!runOnce || giveawayReducedMotion()) {
+      [0, 2].forEach((i) => slot.set(i, 0));
+      slot.set(1, winIdx);
+      slot.show(round.winner.roll, false);
+      showWinner();
+      if (runOnce) setTimeout(() => { spinning = null; render(); }, 1500);
+      return;
+    }
+    // Призові барабани зупиняються першими, ім'я - останнім і найдовше.
+    [0, 1, 2].forEach((i) => slot.set(i, (round.id + i * 3) % 6));
+    slot.pull();
+    slot.spin();
+    Promise.all([
+      giveawayDelay(1300).then(() => slot.stop(0, 0, 900)),
+      giveawayDelay(1900).then(() => slot.stop(2, 0, 900)),
+      giveawayDelay(2400).then(() => slot.stop(1, winIdx, 1700))
+    ]).then(async () => {
+      showWinner();
+      // Зимовий режим (scripts/winter.js) сипле сніжинки над банером.
+      bannerEl.dispatchEvent(new CustomEvent('giveaway:winner', { bubbles: true }));
+      await slot.show(round.winner.roll, true);
+      setTimeout(() => { spinning = null; render(); }, 1500);
     });
   }
 
