@@ -3,8 +3,7 @@
 // computeGiveawayStats; кеш 5 хв). Нема розіграшів або збій мережі - картка
 // лишається прихованою, решта аналітики від неї не залежить.
 //
-// Залежить від: auth-shared.js (AUTH_API_BASE), wow-class-colors.js
-// (WOW_CLASS_COLORS), ui-shared.js (applyAutoTooltip).
+// Залежить від: auth-shared.js (AUTH_API_BASE), ui-shared.js (applyAutoTooltip).
 
 (() => {
   const card = document.getElementById('giveawayStats');
@@ -113,8 +112,6 @@
       cell(String(index + 1), true);
       const name = cell(p.name);
       name.className = 'giveaway-stats-name';
-      const color = WOW_CLASS_COLORS[p.className];
-      if (color) name.style.color = color;
       cell(String(p.wins), true);
       cell(p.gold ? goldText(p.gold) : '—', true);
       const prizes = document.createElement('div');

@@ -945,16 +945,16 @@ export async function handleNextGiveawayRound(request, env, raid, session) {
 // Публічна (без логіну) статистика розіграшів за весь час: GET /giveaways/stats.
 // Рахуються лише справді зіграні раунди (PLAYED_ROUND_SQL); перекинуті
 // ("rerolled") - ні, їх замінив новий раунд. Гравець - Discord-акаунт: виграші
-// різними персонажами одного гравця сходяться в один рядок, ім'я - основного
-// персонажа. Відповідь кешується (Cache API) - сторінку аналітики дивляться
+// різними персонажами одного гравця сходяться в один рядок, ім'я - як у
+// профілі: основний персонаж, а якщо не обрано - нік Discord (без кольору класу). Відповідь кешується (Cache API) - сторінку аналітики дивляться
 // часто, а дані змінюються лише під час розіграшів.
 const STATS_CACHE_TTL_S = 300;
-const STATS_CACHE_KEY = 'https://giveaway-stats.cache/v1';
+const STATS_CACHE_KEY = 'https://giveaway-stats.cache/v2';
 const STATS_TOP_PRIZES = 10;
 
 async function computeGiveawayStats(db) {
   await loadCatalog(db);
-  const [{ results: rounds }, { results: rolls }, { results: chars }] = await Promise.all([
+  const [{ results: rounds }, { results: rolls }, { results: chars }, { results: users }] = await Promise.all([
     db.prepare(
       `SELECT r.id, r.giveaway_id, r.status, r.item_id, r.gold, r.quantity, r.winner_discord_id, r.winner_name
        FROM raid_giveaway_rounds r JOIN raid_giveaways g ON g.id = r.giveaway_id
@@ -969,15 +969,12 @@ async function computeGiveawayStats(db) {
        WHERE r.status IN ('done', 'void') AND ${PLAYED_ROUND_SQL}
        ORDER BY x.created_at ASC`
     ).all(),
-    db.prepare('SELECT discord_id, character_name, class_name, is_primary FROM user_characters').all()
+    db.prepare('SELECT discord_id, character_name, is_primary FROM user_characters WHERE is_primary = 1').all(),
+    db.prepare('SELECT discord_id, username FROM users').all()
   ]);
 
-  const primaryByUser = new Map();
-  const classByName = new Map();
-  for (const c of chars) {
-    if (c.is_primary) primaryByUser.set(c.discord_id, c.character_name);
-    if (c.class_name) classByName.set(lower(c.character_name), c.class_name);
-  }
+  const primaryByUser = new Map(chars.map((c) => [c.discord_id, c.character_name]));
+  const usernameByUser = new Map(users.map((u) => [u.discord_id, u.username]));
 
   const players = new Map();
   const player = (discordId, name) => {
@@ -1032,10 +1029,9 @@ async function computeGiveawayStats(db) {
   }
 
   const playerList = [...players.values()].map((p) => {
-    const name = primaryByUser.get(p.discordId) || p.lastName;
+    const name = primaryByUser.get(p.discordId) || usernameByUser.get(p.discordId) || p.lastName;
     return {
       name,
-      className: classByName.get(lower(name)) || null,
       wins: p.wins,
       gold: p.gold,
       prizes: [...p.prizes.values()].sort((a, b) => b.quantity - a.quantity),
