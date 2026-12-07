@@ -1100,6 +1100,12 @@ function renderBossOverTimeCharts(allPersonalStats) {
 
   renderBossSumOverTimeChart(personalStats, boss, selectedDays, splineMode);
   renderBossDurationOverTimeChart(personalStats, boss, selectedDays, splineMode);
+
+  // Кількість рейдів (логів) на графіку - з урахуванням боса, днів тижня й року.
+  const logs = new Set(computeBossSumOverTime(personalStats, boss)
+    .filter((p) => !selectedDays.length || selectedDays.includes(dayOfWeek(p.date)))
+    .map((p) => String(p.raidUrl || '').trim().replace(/\/+$/, '').toLowerCase()));
+  document.getElementById('bossOverTimeRaidCount').textContent = `Рейдів: ${logs.size}`;
 }
 
 async function init() {

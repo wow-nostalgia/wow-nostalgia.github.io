@@ -2144,6 +2144,19 @@ body.analytics-page .analytics-card-header {
   margin: 0 0 0.2rem;
 }
 
+body.analytics-page .analytics-card-header-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Як "Рейдів: N" на "Персональній аналітиці". */
+body.analytics-page .analytics-raid-count {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-base);
+  white-space: nowrap;
+}
+
 body.analytics-page .analytics-card h2 {
   margin: 0;
   font-size: var(--font-title-sm);
