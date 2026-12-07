@@ -380,6 +380,7 @@ async function giveawayState(db, raid, session) {
       roundSeconds: giveaway.round_seconds,
       waitingForOfficer: isWaitingForOfficer(giveaway, rounds),
       createdBy: giveaway.created_by,
+      finishedAt: giveaway.finished_at,
       createdAt: giveaway.created_at,
       rounds: rounds.map((r) => ({
         id: r.id,
@@ -417,6 +418,10 @@ export async function handleListGiveawayWinners(request, env, raid) {
       `SELECT r.*, g.id AS giveaway_id, g.created_by AS giveaway_by, g.created_at AS giveaway_at
        FROM raid_giveaway_rounds r JOIN raid_giveaways g ON g.id = r.giveaway_id
        WHERE g.raid_id = ? AND r.status IN ('done', 'void', 'rerolled')
+         -- Розіграш зупинили достроково: лоти, які так і не розіграли (раунд
+         -- не почався або його перервало скасування), - не результат.
+         AND NOT (r.status = 'void' AND (r.starts_at IS NULL
+           OR (g.status = 'cancelled' AND g.finished_at IS NOT NULL AND r.ends_at > g.finished_at)))
        ORDER BY g.id ASC, r.position ASC`
     )
     .bind(raid.id)

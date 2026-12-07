@@ -8030,6 +8030,44 @@ body.raid-manager-detail-page .giveaway-result-winner {
   color: var(--color-text-strong);
 }
 
+/* Картка "Переможці": колонки приз | кількість | наосліп | переможець |
+   видано. Рядки - display: contents, комірки стають елементами сітки картки;
+   кожна має свою колонку, тож відсутня (немає кількості) не зсуває інші. */
+@media (min-width: 640px) {
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) repeat(4, max-content);
+    justify-content: start;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-results-title {
+    grid-column: 1 / -1;
+  }
+
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-result {
+    display: contents;
+  }
+
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-prize { grid-column: 1; }
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-prize-qty { grid-column: 2; }
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-hidden-chip { grid-column: 3; justify-self: start; }
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-result-winner { grid-column: 4; }
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-delivered-chip { grid-column: 5; justify-self: start; }
+
+  /* display: contents не малює рядок - напівпрозорість перекинутого
+     раунду переносимо на його комірки. */
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-result--rerolled > * {
+    opacity: 0.6;
+  }
+}
+
+/* Порожня комірка кількості (на вузькому екрані рядок - flex) не займає місця. */
+body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-prize-qty:empty {
+  display: none;
+}
+
 body.raid-manager-detail-page .giveaway-delivered {
   font-size: 0.85rem;
 }

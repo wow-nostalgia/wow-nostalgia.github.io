@@ -162,7 +162,19 @@ function initGiveawayWinners({ raidId, containerEl, onCount }) {
       rows.forEach((r) => {
         const row = document.createElement('div');
         row.className = `giveaway-result${r.status === 'rerolled' ? ' giveaway-result--rerolled' : ''}`;
-        row.appendChild(giveawayPrizeNode(r.prize));
+        // Колонки (CSS-сітка картки): приз | кількість | наосліп | переможець |
+        // видано - тож кількість і "наосліп" окремими комірками, не в вузлі призу.
+        row.appendChild(giveawayPrizeNode({ ...r.prize, quantity: 1, hidden: false }));
+        const qty = document.createElement('span');
+        qty.className = 'giveaway-prize-qty';
+        if (r.prize.type !== 'hidden' && r.prize.quantity > 1) qty.textContent = `×${r.prize.quantity}`;
+        row.appendChild(qty);
+        if (r.prize.hidden && r.prize.type !== 'hidden') {
+          const tag = document.createElement('span');
+          tag.className = 'raid-chip giveaway-hidden-chip';
+          tag.textContent = 'наосліп';
+          row.appendChild(tag);
+        }
         const who = document.createElement('span');
         who.className = 'giveaway-result-winner';
         who.textContent = r.status === 'void' ? 'ніхто не кинув'
@@ -171,7 +183,7 @@ function initGiveawayWinners({ raidId, containerEl, onCount }) {
         row.appendChild(who);
         if (r.status === 'done' && r.delivered) {
           const chip = document.createElement('span');
-          chip.className = 'raid-chip raid-chip--active';
+          chip.className = 'raid-chip raid-chip--active giveaway-delivered-chip';
           chip.textContent = 'видано';
           row.appendChild(chip);
         }
@@ -871,7 +883,12 @@ function initRaidGiveaway(opts) {
   }
 
   function renderResults(g) {
+    // Розіграш зупинили достроково - лоти, які так і не розіграли (раунд не
+    // почався або його перервало скасування), не показуємо (як і воркер у /winners).
+    const unplayed = (r) => r.status === 'void' && (!r.startsAt
+      || (g.status === 'cancelled' && g.finishedAt && Date.parse(r.endsAt) > Date.parse(g.finishedAt)));
     const finished = g.rounds.filter((r) => ['done', 'void', 'rerolled'].includes(r.status)
+      && !unplayed(r)
       && !(spinning && r.id === spinning.roundId));
     if (!finished.length) return;
     const wrap = document.createElement('div');
