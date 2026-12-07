@@ -173,6 +173,8 @@ function computeTopPlayersBySpec(rows, role, topN) {
   return flat;
 }
 
+const RAID_ATTENDANCE_TOP = 20;
+
 function computeRaidAttendance(potionStats, isIncluded) {
   const counts = new Map();
 
@@ -186,7 +188,7 @@ function computeRaidAttendance(potionStats, isIncluded) {
   return [...counts.entries()]
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count)
-    .slice(0, 15);
+    .slice(0, RAID_ATTENDANCE_TOP);
 }
 
 // Рейд рахується акаунту один раз, навіть якщо в лозі кілька його
@@ -225,7 +227,7 @@ function computeRaidAttendanceByAccount(potionStats, characterOwnerNames) {
         .sort((a, b) => b.count - a.count)
     }))
     .sort((a, b) => b.count - a.count)
-    .slice(0, 15);
+    .slice(0, RAID_ATTENDANCE_TOP);
 }
 
 function getRaidRolesByPlayer(personalStats) {
@@ -539,7 +541,44 @@ function renderTopByClassChart(rows, role, canvasId) {
   });
 }
 
+// "Відвідуваність рейдів": один фільтр періоду на всі три графіки - пункти як
+// у вкладці "Мої рейди" профілю ("Пів року" - ті самі 182 дні, що й в умові
+// розіграшу для легіонера; роки; "Весь час").
+const RAID_ATTENDANCE_HALF_YEAR_DAYS = 182;
+
+function filterRaidsByPeriod(potionStats, period) {
+  if (period === 'all') return potionStats;
+  if (period === 'half') {
+    const since = Date.now() - RAID_ATTENDANCE_HALF_YEAR_DAYS * 864e5;
+    return potionStats.filter((r) => r.date && Date.parse(`${r.date}T00:00:00Z`) >= since);
+  }
+  return potionStats.filter((r) => String(r.date || '').startsWith(period));
+}
+
+function initRaidAttendance(potionStats, guildNames, characterOwnerNames) {
+  const select = document.getElementById('raidAttendancePeriod');
+  const years = new Set([currentKyivYear()]);
+  potionStats.forEach((r) => { if (/^\d{4}/.test(r.date || '')) years.add(r.date.slice(0, 4)); });
+  [['half', 'Пів року'], ...[...years].sort((a, b) => b.localeCompare(a)).map((y) => [y, y]), ['all', 'Весь час']]
+    .forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    });
+  select.value = 'half';
+  const render = () => {
+    const stats = filterRaidsByPeriod(potionStats, select.value);
+    renderRaidAttendanceChart('chartRaidAttendanceGuild', computeRaidAttendance(stats, (name) => guildNames.has(name)), cssVar('--color-success'));
+    renderRaidAttendanceChart('chartRaidAttendanceLegion', computeRaidAttendance(stats, (name) => !guildNames.has(name)), cssVar('--color-accent-orange'));
+    renderRaidAttendanceChart('chartRaidAttendanceAccount', computeRaidAttendanceByAccount(stats, characterOwnerNames), cssVar('--color-accent-purple'));
+  };
+  select.addEventListener('change', render);
+  render();
+}
+
 function renderRaidAttendanceChart(canvasId, stats, color) {
+  Chart.getChart(canvasId)?.destroy();
   new Chart(document.getElementById(canvasId), {
     type: 'bar',
     data: {
@@ -1133,9 +1172,7 @@ async function init() {
     renderScoreHistogramChart(guildDpsRows);
     renderTopByClassChart(guildDpsRows, 'DPS', 'chartTopByClassDps');
     renderTopHealersChart(healerRankings, guildNames);
-    renderRaidAttendanceChart('chartRaidAttendanceGuild', computeRaidAttendance(potionStats, (name) => guildNames.has(name)), cssVar('--color-success'));
-    renderRaidAttendanceChart('chartRaidAttendanceLegion', computeRaidAttendance(potionStats, (name) => !guildNames.has(name)), cssVar('--color-accent-orange'));
-    renderRaidAttendanceChart('chartRaidAttendanceAccount', computeRaidAttendanceByAccount(potionStats, characterOwnerNames), cssVar('--color-accent-purple'));
+    initRaidAttendance(potionStats, guildNames, characterOwnerNames);
     renderPotionScoreChart(potionStats, dpsRows, personalStats, guildNames);
 
     renderLastUpdated(data);
