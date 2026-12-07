@@ -142,6 +142,26 @@ function giveawayConfirm(text, confirmLabel) {
   });
 }
 
+// Нічия на першому місці: воркер сам перекидає між тими, хто зрівнявся
+// (tie_roll). tie - [{ name, tieRoll }]; повертає " - нічия з X, перекидання
+// 54 : 31" (число переможця першим) або '' без нічиї.
+function giveawayTieNote(tie, winnerName) {
+  if (!tie || tie.length < 2) return '';
+  const sorted = [...tie].sort((a, b) => (a.name === winnerName ? -1 : b.name === winnerName ? 1 : b.tieRoll - a.tieRoll));
+  const others = sorted.slice(1).map((t) => t.name).join(', ');
+  return ` - нічия з ${others}, перекидання ${sorted.map((t) => t.tieRoll).join(' : ')}`;
+}
+
+// Учасники нічиї раунду зі стану /giveaway (у кидках є tieRoll).
+function roundTie(round) {
+  return (round.rolls || []).filter((x) => x.tieRoll != null).map((x) => ({ name: x.name, tieRoll: x.tieRoll }));
+}
+
+// Рядок переможця раунду: "Boro (97)" + пояснення нічиї.
+function giveawayWinnerText(winner, tie) {
+  return `${winner.name} (${winner.roll})${giveawayTieNote(tie, winner.name)}`;
+}
+
 // Зимовий режим (html[data-season], scripts/background.js) - святкова назва.
 function giveawayTitleWord() {
   return document.documentElement.dataset.season === 'winter' ? 'Розіграш Зимового Покрову' : 'Розіграш';
@@ -438,7 +458,7 @@ function initGiveawayWinners({ raidId, containerEl, onCount }) {
         who.className = 'giveaway-result-winner';
         who.textContent = r.status === 'void' ? 'ніхто не кинув'
           : r.status === 'rerolled' ? `${r.winner ? r.winner.name : 'ніхто'} - перекинуто`
-            : `${r.winner.name} (${r.winner.roll})`;
+            : giveawayWinnerText(r.winner, r.tie);
         row.appendChild(who);
         if (r.status === 'done' && r.delivered) {
           const chip = document.createElement('span');
@@ -792,15 +812,20 @@ function initRaidGiveaway(opts) {
       }
       list.appendChild(li);
     });
-    // Правило для всіх розіграшів, не умова: без ✓/✗, з іконкою "інфо".
-    const rule = document.createElement('li');
-    rule.className = 'giveaway-upcoming-item giveaway-upcoming-item--rule';
-    rule.insertAdjacentHTML('beforeend', INFO_ICON);
-    const ruleText = document.createElement('span');
-    ruleText.className = 'giveaway-upcoming-text';
-    ruleText.textContent = `Один гравець виграє не більше ${GIVEAWAY_MAX_WINS} лотів за розіграш - далі призи розігрують без нього.`;
-    rule.appendChild(ruleText);
-    list.appendChild(rule);
+    // Правила для всіх розіграшів, не умови: без ✓/✗, з іконкою "інфо".
+    [
+      `Один гравець виграє не більше ${GIVEAWAY_MAX_WINS} лотів за розіграш - далі призи розігрують без нього.`,
+      'Однакові найвищі роли - сервер сам перекидає кубик між ними, доки не лишиться один переможець.'
+    ].forEach((textValue) => {
+      const rule = document.createElement('li');
+      rule.className = 'giveaway-upcoming-item giveaway-upcoming-item--rule';
+      rule.insertAdjacentHTML('beforeend', INFO_ICON);
+      const ruleText = document.createElement('span');
+      ruleText.className = 'giveaway-upcoming-text';
+      ruleText.textContent = textValue;
+      rule.appendChild(ruleText);
+      list.appendChild(rule);
+    });
   }
 
   // Режим фокусу: поки банер розгорнутий, решта сторінки розмита й
@@ -1068,7 +1093,11 @@ function initRaidGiveaway(opts) {
       name.textContent = r.name;
       const value = document.createElement('span');
       value.className = 'giveaway-rolls-value';
-      value.textContent = r.tieRoll != null ? `${r.roll} (${r.tieRoll})` : String(r.roll);
+      value.textContent = r.tieRoll != null ? `${r.roll} · перекидання ${r.tieRoll}` : String(r.roll);
+      if (r.tieRoll != null) {
+        value.setAttribute('aria-label', 'Нічия на першому місці - сервер перекинув кубик між тими, хто зрівнявся');
+        applyAutoTooltip(value);
+      }
       li.append(name, value);
       list.appendChild(li);
     });
@@ -1189,7 +1218,7 @@ function initRaidGiveaway(opts) {
     const showWinner = () => {
       if (revealLater) prizeRow.replaceChildren(giveawayPrizeNode(round.prize, 'medium'));
       slot.mark([0, 1, 2], 'win');
-      result.textContent = `Виграв ${round.winner.name} (${round.winner.roll})`;
+      result.textContent = `Виграв ${giveawayWinnerText(round.winner, roundTie(round))}`;
     };
     const runOnce = !spinning.started;
     spinning.started = true;
@@ -1242,7 +1271,7 @@ function initRaidGiveaway(opts) {
       who.className = 'giveaway-result-winner';
       who.textContent = r.status === 'void' ? 'ніхто не кинув'
         : r.status === 'rerolled' ? `${r.winner ? r.winner.name : 'ніхто'} - перекинуто`
-          : `${r.winner.name} (${r.winner.roll})`;
+          : giveawayWinnerText(r.winner, roundTie(r));
       row.appendChild(who);
       if (officer && r.status === 'done') {
         const label = document.createElement('label');

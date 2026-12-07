@@ -517,8 +517,25 @@ export async function handleListGiveawayWinners(request, env, raid) {
     )
     .bind(raid.id)
     .all();
+  // Нічия на першому місці - хто перекидав і з яким числом (пояснення в картці).
+  const { results: tieRows } = await db
+    .prepare(
+      `SELECT l.round_id, l.player_name, l.tie_roll
+       FROM raid_giveaway_rolls l
+       JOIN raid_giveaway_rounds r ON r.id = l.round_id
+       JOIN raid_giveaways g ON g.id = r.giveaway_id
+       WHERE g.raid_id = ? AND l.tie_roll IS NOT NULL`
+    )
+    .bind(raid.id)
+    .all();
+  const ties = new Map();
+  tieRows.forEach((t) => {
+    if (!ties.has(t.round_id)) ties.set(t.round_id, []);
+    ties.get(t.round_id).push({ name: t.player_name, tieRoll: t.tie_roll });
+  });
   return jsonResponse({
     winners: results.map((r) => ({
+      tie: ties.get(r.id) || null,
       giveawayId: r.giveaway_id,
       giveawayBy: r.giveaway_by,
       giveawayAt: r.giveaway_at,
