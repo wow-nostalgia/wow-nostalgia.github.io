@@ -6193,7 +6193,7 @@ body.shard-queue-page .account-delete-btn:hover {
   background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
 }
 
-/* Кнопка ⋯ одразу за іменем персонажа. База - як у .account-delete-btn,
+/* Кнопка-шестерня (налаштування) одразу за іменем персонажа. База - як у .account-delete-btn,
    але наведення звичайне, не червоне; відступ менший, щоб не відсувалась. */
 body.account-page .account-char-menu-btn {
   background: none;
@@ -6206,13 +6206,11 @@ body.account-page .account-char-menu-btn {
   align-items: center;
 }
 
-/* Вузька колонка таблиці інакше стискає іконку до кількох пікселів.
-   Вертикальних крапок в Octicons немає - повертаємо kebab-horizontal. */
+/* Вузька колонка таблиці інакше стискає іконку до кількох пікселів. */
 body.account-page .account-char-menu-btn svg {
   flex: none;
   width: 16px;
   height: 16px;
-  transform: rotate(90deg);
 }
 
 body.account-page .account-char-menu-btn:hover,
