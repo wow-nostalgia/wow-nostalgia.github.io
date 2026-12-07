@@ -38,27 +38,6 @@ function renderLastUpdated(data) {
   lastUpdatedText.textContent = formatted ? `Останнє оновлення: ${formatted}` : '';
 }
 
-function computeTopRanks(rows) {
-  const groups = new Map();
-
-  for (const row of rows) {
-    const key = specKey(row);
-    if (!groups.has(key)) groups.set(key, { top50: 0, top100: 0, top200: 0, className: row.class });
-
-    const rank = Number(row.overallRank);
-    if (!Number.isFinite(rank)) continue;
-
-    const group = groups.get(key);
-    if (rank <= 50) group.top50 += 1;
-    if (rank <= 100) group.top100 += 1;
-    if (rank <= 200) group.top200 += 1;
-  }
-
-  return [...groups.entries()]
-    .map(([key, value]) => ({ key, ...value }))
-    .sort((a, b) => b.top200 - a.top200 || b.top100 - a.top100 || b.top50 - a.top50);
-}
-
 function computePopularity(rows) {
   const counts = new Map();
 
@@ -71,23 +50,6 @@ function computePopularity(rows) {
   return [...counts.entries()]
     .map(([key, { count, className }]) => ({ key, count, className }))
     .sort((a, b) => b.count - a.count);
-}
-
-function computeAvgScore(rows) {
-  const sums = new Map();
-
-  for (const row of rows) {
-    const key = specKey(row);
-    if (!sums.has(key)) sums.set(key, { total: 0, count: 0, className: row.class });
-
-    const sum = sums.get(key);
-    sum.total += Number.isFinite(Number(row.overallScore)) ? Number(row.overallScore) : 0;
-    sum.count += 1;
-  }
-
-  return [...sums.entries()]
-    .map(([key, { total, count, className }]) => ({ key, avg: count ? total / count : 0, className }))
-    .sort((a, b) => b.avg - a.avg);
 }
 
 function roleOf(spec) {
@@ -324,46 +286,6 @@ function computePotionScoreCorrelation(potionStats, rows, personalStats, guildNa
   return points;
 }
 
-function renderTopRanksChart(canvasId, rows) {
-  const stats = computeTopRanks(rows);
-
-  const canvas = document.getElementById(canvasId);
-  canvas.parentElement.style.height = `${Math.max(320, stats.length * 30)}px`;
-
-  new Chart(canvas, {
-    type: 'bar',
-    data: {
-      labels: stats.map((s) => translateSpecKey(s.key)),
-      datasets: [
-        {
-          label: 'Топ-200',
-          data: stats.map((s) => s.top200),
-          backgroundColor: cssVar('--color-brand')
-        },
-        {
-          label: 'Топ-100',
-          data: stats.map((s) => s.top100),
-          backgroundColor: cssVar('--color-accent-gold')
-        },
-        {
-          label: 'Топ-50',
-          data: stats.map((s) => s.top50),
-          backgroundColor: cssVar('--color-danger')
-        }
-      ]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        x: { beginAtZero: true, ticks: { precision: 0 } },
-        y: { ticks: { color: classTickColor(stats) } }
-      }
-    }
-  });
-}
-
 function renderPopularityChart(canvasId, rows) {
   const stats = computePopularity(rows);
 
@@ -389,37 +311,6 @@ function renderPopularityChart(canvasId, rows) {
       plugins: { legend: { display: false } },
       scales: {
         x: { beginAtZero: true, ticks: { precision: 0 } },
-        y: { ticks: { color: classTickColor(stats) } }
-      }
-    }
-  });
-}
-
-function renderAvgScoreChart(canvasId, rows) {
-  const stats = computeAvgScore(rows);
-
-  const canvas = document.getElementById(canvasId);
-  canvas.parentElement.style.height = `${Math.max(320, stats.length * 26)}px`;
-
-  new Chart(canvas, {
-    type: 'bar',
-    data: {
-      labels: stats.map((s) => translateSpecKey(s.key)),
-      datasets: [
-        {
-          label: 'Середній Score',
-          data: stats.map((s) => Number(s.avg.toFixed(1))),
-          backgroundColor: stats.map((s) => getClassColor(s.className))
-        }
-      ]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { beginAtZero: true },
         y: { ticks: { color: classTickColor(stats) } }
       }
     }
@@ -1199,8 +1090,6 @@ async function init() {
     const dpsRows = rows.filter((row) => roleOf(row.spec) === 'DPS');
     const guildDpsRows = dpsRows.filter((row) => guildNames.has(row.name));
 
-    renderTopRanksChart('chartTopRanksGuild', guildDpsRows);
-    renderTopRanksChart('chartTopRanksLegion', dpsRows.filter((row) => !guildNames.has(row.name)));
     renderPopularityChart('chartSpecPopularityGuild', rows.filter((row) => guildNames.has(row.name)));
     renderPopularityChart('chartSpecPopularityLegion', rows.filter((row) => !guildNames.has(row.name)));
     renderBossAveragesChart(dpsRows, data.bossOrder);
@@ -1228,8 +1117,6 @@ async function init() {
       control.addEventListener('change', () => renderBossOverTimeCharts(personalStats));
     }
 
-    renderAvgScoreChart('chartAvgScoreGuild', guildDpsRows);
-    renderAvgScoreChart('chartAvgScoreLegion', dpsRows.filter((row) => !guildNames.has(row.name)));
     renderGuildVsLegionChart(dpsRows, legionNames, players.length);
     renderScoreHistogramChart(guildDpsRows);
     renderTopByClassChart(guildDpsRows, 'DPS', 'chartTopByClassDps');
