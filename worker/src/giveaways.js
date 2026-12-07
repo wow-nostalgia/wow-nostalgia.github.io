@@ -874,7 +874,7 @@ async function computeGiveawayStats(db) {
       gold: p.gold,
       prizes: [...p.prizes.values()].sort((a, b) => b.quantity - a.quantity),
       rounds: p.rounds.size,
-      avgRoll: p.rollCount ? Math.round((p.rollSum / p.rollCount) * 10) / 10 : null
+      avgRoll: p.rollCount ? Math.round(p.rollSum / p.rollCount) : null
     };
   }).sort((a, b) => b.wins - a.wins || b.gold - a.gold || b.rounds - a.rounds || a.name.localeCompare(b.name, 'uk'));
 
