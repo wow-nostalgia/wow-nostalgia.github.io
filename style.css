@@ -4474,6 +4474,19 @@ body.raid-manager-detail-page .raid-benchmark-note a {
   text-decoration: underline;
 }
 
+/* Анонс розіграшу на місці інфо-панелі (raid-manager-detail.js,
+   renderGiveawayAnnounce): золотий подарунок перед заголовком. */
+body.raid-manager-detail-page .giveaway-announce-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+body.raid-manager-detail-page .giveaway-announce-title svg {
+  flex: none;
+  color: var(--color-accent-gold);
+}
+
 body.raid-manager-detail-page .raid-benchmark-list {
   margin: 0.35rem 0 0;
   padding-left: 1.25rem;

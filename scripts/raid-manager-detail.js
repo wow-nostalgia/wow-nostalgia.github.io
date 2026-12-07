@@ -495,27 +495,67 @@ function officerPrefersInfo() {
   try { return localStorage.getItem(OFFICER_INFO_VIEW_KEY) === '1'; } catch { return false; }
 }
 
-function panelSwitchButton(label, toInfo) {
+function panelSwitchButton(label, toInfo, onSwitch) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'raid-icon-btn tooltipped tooltipped--sw raid-panel-switch';
   btn.setAttribute('aria-label', label);
   btn.innerHTML = PANEL_SWITCH_ICON;
   btn.addEventListener('click', () => {
-    try { localStorage.setItem(OFFICER_INFO_VIEW_KEY, toInfo ? '1' : '0'); } catch { /* лише до перезавантаження */ }
-    officerInfoView = toInfo;
+    if (onSwitch) {
+      onSwitch();
+    } else {
+      try { localStorage.setItem(OFFICER_INFO_VIEW_KEY, toInfo ? '1' : '0'); } catch { /* лише до перезавантаження */ }
+      officerInfoView = toInfo;
+    }
     renderBenchmarkPanel();
   });
   return btn;
 }
 
 let officerInfoView = officerPrefersInfo();
+// Поки офіцери формують призи, інфо-панель підміняє анонс розіграшу - і для
+// гравців, і для офіцерів (замість офіцерської панелі; повернути її можна
+// перемикачем, до перезавантаження сторінки).
+let officerAnnounceView = true;
+
+function renderGiveawayAnnounce(up, officer) {
+  benchmarkPanel.innerHTML = '';
+  if (officer) {
+    benchmarkPanel.appendChild(panelSwitchButton('Повернути офіцерську панель', false, () => { officerAnnounceView = false; }));
+  }
+  const title = document.createElement('h2');
+  title.className = 'giveaway-announce-title';
+  title.insertAdjacentHTML('beforeend', GIVEAWAY_GIFT_ICON);
+  title.appendChild(document.createTextNode('Розіграш скоро почнеться'));
+  benchmarkPanel.appendChild(title);
+  const lead = document.createElement('p');
+  lead.className = 'giveaway-upcoming-lead';
+  lead.textContent = 'Офіцери вже готують призи. Щоб узяти участь, виконай умови до старту розіграшу:';
+  benchmarkPanel.appendChild(lead);
+  const ul = document.createElement('ul');
+  ul.className = 'giveaway-upcoming-list';
+  raidGiveaway.fillUpcomingList(ul, up);
+  benchmarkPanel.appendChild(ul);
+}
 
 // Яку панель показати праворуч від "Мій софт": гравцям - інфо-панель (якщо
 // для рейду є опис), офіцерам - офіцерську або, на їхній вибір, інфо-панель.
 function renderBenchmarkPanel() {
-  const data = raid.difficulty === '25H' ? BENCHMARK_CONTENT[raid.instance] : null;
   const officer = isOfficerMode();
+  const up = raidGiveaway?.upcoming() || null;
+  if (up) {
+    const showAnnounce = !officer || officerAnnounceView;
+    officerPanel.hidden = !officer || showAnnounce;
+    officerPanel.querySelector('.raid-panel-switch')?.remove();
+    if (officer && !showAnnounce) {
+      officerPanel.prepend(panelSwitchButton('Показати анонс розіграшу', true, () => { officerAnnounceView = true; }));
+    }
+    benchmarkPanel.hidden = !showAnnounce;
+    if (showAnnounce) renderGiveawayAnnounce(up, officer);
+    return;
+  }
+  const data = raid.difficulty === '25H' ? BENCHMARK_CONTENT[raid.instance] : null;
   const show = Boolean(data) && (!officer || officerInfoView);
   officerPanel.hidden = !officer || show;
   officerPanel.querySelector('.raid-panel-switch')?.remove();
@@ -3343,7 +3383,8 @@ async function init() {
     bannerEl: document.getElementById('giveawayBanner'),
     settingsEl: document.getElementById('giveawaySettings'),
     upcomingEl: document.getElementById('giveawayUpcoming'),
-    onResultsChange: () => giveawayWinners?.refresh()
+    onResultsChange: () => giveawayWinners?.refresh(),
+    onUpcomingChange: () => renderBenchmarkPanel()
   });
   raidGiveaway.onSnapshot(giveawaySummary);
   raidGiveaway.onDraftStamp(giveawayDraftAt);

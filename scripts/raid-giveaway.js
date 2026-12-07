@@ -193,7 +193,8 @@ function initGiveawayWinners({ raidId, containerEl, onCount }) {
   return { refresh };
 }
 
-// opts: { raidId, isOfficer(): bool, isRaidCompleted(): bool, bannerEl, settingsEl, upcomingEl?, onResultsChange?() }
+// opts: { raidId, isOfficer(): bool, isRaidCompleted(): bool, bannerEl, settingsEl, upcomingEl?,
+//         onResultsChange?(), onUpcomingChange?() }
 function initRaidGiveaway(opts) {
   const { raidId, bannerEl, settingsEl, upcomingEl } = opts;
   let state = null; // остання відповідь /giveaway
@@ -264,6 +265,8 @@ function initRaidGiveaway(opts) {
       try {
         await apiCall('PUT', `/raids/${raidId}/giveaway/draft`, { token: getSessionToken(), body: { prizes, criteria } });
         serverDraftSig = sig;
+        // Анонс у власній інфо-панелі офіцера - одразу, а не з наступним snapshot.
+        fetchState();
       } catch (err) {
         console.error(err);
       }
@@ -448,13 +451,29 @@ function initRaidGiveaway(opts) {
   // Octicons check-16 / x-16.
   const CHECK_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>';
 
+  // Анонс зараз актуальний: є чернетка, розіграш не йде, рейд не завершено.
+  function currentUpcoming() {
+    return state?.upcoming && !opts.isRaidCompleted() ? state.upcoming : null;
+  }
+
+  // Картка на вкладці - лише гравцям (офіцер там бачить саму форму); ту саму
+  // інформацію всім показує інфо-панель сторінки (fillUpcomingList).
+  let upcomingSig = 'null';
   function renderUpcoming() {
+    const up = currentUpcoming();
+    const sig = JSON.stringify(up);
+    if (sig !== upcomingSig) {
+      upcomingSig = sig;
+      opts.onUpcomingChange?.();
+    }
     if (!upcomingEl) return;
-    const up = state?.upcoming;
-    const show = Boolean(up) && !opts.isOfficer() && !opts.isRaidCompleted();
+    const show = Boolean(up) && !opts.isOfficer();
     upcomingEl.hidden = !show;
-    if (!show) return;
-    const list = upcomingEl.querySelector('.giveaway-upcoming-list');
+    if (show) fillUpcomingList(upcomingEl.querySelector('.giveaway-upcoming-list'), up);
+  }
+
+  // Умови участі зі статусом гравця (✓/✗) - у список ul.
+  function fillUpcomingList(list, up) {
     list.innerHTML = '';
     const enabled = GIVEAWAY_CRITERIA.filter((c) => up.criteria?.[c.key]);
     if (!enabled.length) {
@@ -1185,6 +1204,9 @@ function initRaidGiveaway(opts) {
       if (summary && (!known || known.id !== summary.id || known.status !== summary.status)) fetchState();
     },
     refresh: fetchState,
+    // Анонс "розіграш скоро" для інфо-панелі сторінки: null або { criteria, checks }.
+    upcoming: currentUpcoming,
+    fillUpcomingList,
     // З snapshot: час останньої зміни чернетки (або null). Змінився -
     // перечитуємо стан (умови й особистий статус гравця).
     onDraftStamp(stamp) {
