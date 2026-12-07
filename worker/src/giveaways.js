@@ -83,6 +83,17 @@ export async function getGiveawaySummary(db, raidId) {
   return row ? { id: row.id, status: row.status } : null;
 }
 
+async function getDraftRow(db, raidId) {
+  return db.prepare('SELECT * FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raidId).first();
+}
+
+// Для snapshot: час останньої зміни чернетки або null - сторінка показує
+// позначку "розіграш скоро" і перечитує умови, коли час змінився.
+export async function getGiveawayDraftStamp(db, raidId) {
+  const row = await db.prepare('SELECT updated_at FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raidId).first();
+  return row ? row.updated_at : null;
+}
+
 // ---------- перехід раундів ----------
 
 // Закриває раунд, що вже скінчився: переможець - найвищий рол; нічия на
@@ -204,9 +215,13 @@ async function raidCharacterName(db, raidId, discordId) {
   return row?.name || null;
 }
 
-// { eligible, missing: [текст для гравця] } - чого бракує, щоб узяти участь.
+// { eligible, missing: [текст для гравця], checks: { ключ умови: { ok, note } } } -
+// чого бракує, щоб узяти участь; checks - лише для увімкнених умов (note -
+// той самий текст, що в missing).
 export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
   const missing = [];
+  const checks = {};
+  const fail = (key, note) => { checks[key] = { ok: false, note }; missing.push(note); };
   const needChars = criteria.gearScore || criteria.softs || criteria.noPenalties;
   const characters = needChars
     ? (await db
@@ -230,15 +245,17 @@ export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
     // Raid-Helper сам закриває запис на старті рейду - тож час не звіряємо.
     const inTime = signup && (signup.source === 'discord' || !raid.starts_at
       || Date.parse(signup.created_at) <= Date.parse(raid.starts_at));
-    if (!signup || signup.status === 'absent' || !inTime) missing.push('Не записаний у рейд до його початку');
+    if (!signup || signup.status === 'absent' || !inTime) fail('signup', 'Не записаний у рейд до його початку');
+    else checks.signup = { ok: true };
   }
 
   if (criteria.gearScore) {
     if (!characters.length) {
-      missing.push('Немає персонажів у профілі');
+      fail('gearScore', 'Немає персонажів у профілі');
     } else {
       const noGs = characters.filter((c) => !c.has_spec_gs && c.gear_score == null).map((c) => c.character_name);
-      if (noGs.length) missing.push(`Не вказано GS: ${noGs.join(', ')}`);
+      if (noGs.length) fail('gearScore', `Не вказано GS: ${noGs.join(', ')}`);
+      else checks.gearScore = { ok: true };
     }
   }
 
@@ -256,7 +273,8 @@ export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
         .all();
       has = transfers.some((t) => ownNames.has(lower(t.from_player)));
     }
-    if (!has) missing.push('Немає софтів у цьому рейді');
+    if (!has) fail('softs', 'Немає софтів у цьому рейді');
+    else checks.softs = { ok: true };
   }
 
   if (criteria.noPenalties) {
@@ -265,10 +283,11 @@ export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
       .bind(raid.id)
       .all();
     const fined = results.map((r) => r.player_name).filter((n) => ownNames.has(lower(n)));
-    if (fined.length) missing.push(`Є штраф у рейді: ${fined.join(', ')}`);
+    if (fined.length) fail('noPenalties', `Є штраф у рейді: ${fined.join(', ')}`);
+    else checks.noPenalties = { ok: true };
   }
 
-  return { eligible: !missing.length, missing };
+  return { eligible: !missing.length, missing, checks };
 }
 
 // ---------- відповідь ----------
@@ -308,14 +327,33 @@ async function requireGiveawayOwner(db, raid, session, giveaway) {
   }
 }
 
+// Чернетка, поки розіграш не йде: умови й особистий статус гравця (щоб
+// встиг підготуватись); офіцерам - ще й самі призи (підхопити чернетку з
+// іншого пристрою). null - чернетки немає або розіграш уже триває.
+async function upcomingView(db, raid, session, isOfficer, giveaway) {
+  if (giveaway && giveaway.status === 'active') return null;
+  const draft = await getDraftRow(db, raid.id);
+  if (!draft) return null;
+  const criteria = parseCriteria(draft.criteria);
+  const { checks, missing } = await checkGiveawayEligibility(db, raid, criteria, session.discordId);
+  const view = { criteria, checks, missing, updatedAt: draft.updated_at };
+  if (isOfficer) {
+    try { view.prizes = JSON.parse(draft.prizes); } catch { view.prizes = []; }
+  }
+  return view;
+}
+
 async function giveawayState(db, raid, session) {
   await loadCatalog(db);
   const giveaway = await getLatestGiveaway(db, raid.id);
   const isOfficer = await isRaidOfficer(db, raid.id, raid, session.discordId);
-  if (!giveaway) return { serverNow: nowIso(), canManage: isOfficer, giveaway: null, me: null };
+  if (!giveaway) {
+    return { serverNow: nowIso(), canManage: isOfficer, giveaway: null, me: null, upcoming: await upcomingView(db, raid, session, isOfficer, null) };
+  }
   const canManage = isOfficer && isGiveawayOwner(giveaway, session);
 
   const rounds = await advanceGiveaway(db, giveaway);
+  const upcoming = await upcomingView(db, raid, session, isOfficer, giveaway);
   const rolls = await listRolls(db, giveaway.id);
   const criteria = parseCriteria(giveaway.criteria);
   const active = rounds.find((r) => r.status === 'active');
@@ -358,7 +396,8 @@ async function giveawayState(db, raid, session) {
           .sort((a, b) => b.roll - a.roll || (b.tieRoll ?? 0) - (a.tieRoll ?? 0))
       }))
     },
-    me
+    me,
+    upcoming
   };
 }
 
@@ -368,7 +407,7 @@ export async function handleGetGiveaway(request, env, raid, session) {
   return jsonResponse(await giveawayState(env.DB, raid, session));
 }
 
-// Переможці всіх розіграшів рейду - вкладка "Призи" (бачать усі гравці, і
+// Переможці всіх розіграшів рейду - вкладка "Лудоманія" (бачать усі гравці, і
 // після завершення рейду). Лише зіграні раунди: приз наосліп тут уже відкритий.
 export async function handleListGiveawayWinners(request, env, raid) {
   const db = env.DB;
@@ -544,8 +583,42 @@ export async function handleStartGiveaway(request, env, raid, session) {
         : { gold: Number(p.gold), count: Number(p.count ?? 1) })),
     criteria
   });
+  // Розіграш почався - анонс "скоро" більше не потрібен.
+  await db.prepare('DELETE FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raid.id).run();
 
   return jsonResponse(await giveawayState(db, raid, session), 201);
+}
+
+// Чернетка розіграшу (офіцер формує призи). body: { prizes: [{ itemId?, gold?,
+// count, hidden }], criteria: {...} }. Порожній список призів - видаляє
+// чернетку. Призи лише зберігаються (для іншого пристрою офіцера) - перевіряє
+// їх старт розіграшу, тож тут достатньо обрізати до допустимої форми.
+export async function handleSaveGiveawayDraft(request, env, raid, session) {
+  const db = env.DB;
+  await requireRaidOfficer(db, raid.id, raid, session);
+  const body = await readJson(request);
+  const prizes = (Array.isArray(body.prizes) ? body.prizes : []).slice(0, MAX_ROUNDS).map((p) => {
+    const count = Math.max(1, Math.min(MAX_QUANTITY, Math.floor(Number(p?.count)) || 1));
+    if (p?.itemId != null) return { itemId: Math.floor(Number(p.itemId)) || 0, count, hidden: Boolean(p.hidden) };
+    return { gold: Math.max(1, Math.min(MAX_GOLD, Math.floor(Number(p?.gold)) || 1)), count: 1, hidden: Boolean(p?.hidden) };
+  }).filter((p) => p.gold != null || p.itemId > 0);
+
+  if (!prizes.length || raid.status === 'completed') {
+    await db.prepare('DELETE FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raid.id).run();
+    return jsonResponse({ ok: true, draft: false });
+  }
+  const source = body.criteria && typeof body.criteria === 'object' ? body.criteria : {};
+  const criteria = Object.fromEntries(CRITERIA_KEYS.map((k) => [k, typeof source[k] === 'boolean' ? source[k] : true]));
+  await db
+    .prepare(
+      `INSERT INTO raid_giveaway_drafts (raid_id, prizes, criteria, updated_by, updated_by_discord_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(raid_id) DO UPDATE SET prizes = excluded.prizes, criteria = excluded.criteria,
+         updated_by = excluded.updated_by, updated_by_discord_id = excluded.updated_by_discord_id, updated_at = excluded.updated_at`
+    )
+    .bind(raid.id, JSON.stringify(prizes), JSON.stringify(criteria), session.username, session.discordId, nowIso())
+    .run();
+  return jsonResponse({ ok: true, draft: true });
 }
 
 export async function handleGiveawayRoll(request, env, raid, session) {

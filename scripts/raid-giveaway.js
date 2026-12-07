@@ -140,7 +140,7 @@ function giveawayTitleWord() {
   return document.documentElement.dataset.season === 'winter' ? 'Розіграш Зимового Покрову' : 'Розіграш';
 }
 
-// Картка "Переможці" на вкладці "Призи": усі зіграні раунди всіх розіграшів
+// Картка "Переможці" на вкладці "Лудоманія": усі зіграні раунди всіх розіграшів
 // рейду (GET /giveaway/winners). Бачать усі гравці, і після завершення рейду.
 // onCount(n) - скільки рядків (вкладку показуємо гравцям, лише коли є що).
 function initGiveawayWinners({ raidId, containerEl, onCount }) {
@@ -193,9 +193,9 @@ function initGiveawayWinners({ raidId, containerEl, onCount }) {
   return { refresh };
 }
 
-// opts: { raidId, isOfficer(): bool, isRaidCompleted(): bool, bannerEl, settingsEl, onResultsChange?() }
+// opts: { raidId, isOfficer(): bool, isRaidCompleted(): bool, bannerEl, settingsEl, upcomingEl?, onResultsChange?() }
 function initRaidGiveaway(opts) {
-  const { raidId, bannerEl, settingsEl } = opts;
+  const { raidId, bannerEl, settingsEl, upcomingEl } = opts;
   let state = null; // остання відповідь /giveaway
   let clockOffset = 0; // серверний час - локальний
   let pollTimer = null;
@@ -224,13 +224,66 @@ function initRaidGiveaway(opts) {
         localStorage.removeItem(draftKey);
       }
     } catch { /* без сховища - чернетка живе до перезавантаження */ }
+    scheduleDraftPush();
+  }
+
+  // Чернетка й на сервері: поки вона є, гравці бачать позначку "розіграш
+  // скоро" і умови участі. Відправляємо лише те, що відрізняється від уже
+  // збереженого на сервері (state.upcoming), з паузою - щоб не слати запит
+  // на кожну цифру в полі кількості.
+  const DRAFT_PUSH_DELAY_MS = 800;
+  let draftPushTimer = null;
+  let serverDraftSig = null; // null - ще не знаємо, що на сервері
+
+  function currentCriteria() {
+    const boxes = settingsEl?.querySelectorAll('.giveaway-criteria input') || [];
+    return Object.fromEntries(GIVEAWAY_CRITERIA.map((c) => {
+      const box = [...boxes].find((b) => b.dataset.criterion === c.key);
+      return [c.key, box ? box.checked : true];
+    }));
+  }
+
+  function draftSig(prizes, criteria) {
+    return prizes.length ? JSON.stringify({ prizes, criteria }) : '';
+  }
+
+  function localDraftPrizes() {
+    return selected.map((s) => (s.itemId != null
+      ? { itemId: s.itemId, count: s.count, hidden: s.hidden }
+      : { gold: s.gold, count: 1, hidden: s.hidden }));
+  }
+
+  function scheduleDraftPush() {
+    if (!opts.isOfficer() || !catalog?.prizes) return;
+    clearTimeout(draftPushTimer);
+    draftPushTimer = setTimeout(async () => {
+      const prizes = localDraftPrizes();
+      const criteria = currentCriteria();
+      const sig = draftSig(prizes, criteria);
+      if (serverDraftSig !== null && sig === serverDraftSig) return;
+      try {
+        await apiCall('PUT', `/raids/${raidId}/giveaway/draft`, { token: getSessionToken(), body: { prizes, criteria } });
+        serverDraftSig = sig;
+      } catch (err) {
+        console.error(err);
+      }
+    }, DRAFT_PUSH_DELAY_MS);
   }
 
   // Після завантаження каталогу: лише призи, що є в ньому (каталог міг змінитись).
   function loadDraft() {
     let draft = [];
     try { draft = JSON.parse(localStorage.getItem(draftKey) || '[]'); } catch { draft = []; }
-    if (!Array.isArray(draft)) return;
+    if (!Array.isArray(draft)) draft = [];
+    // Локально порожньо - підхоплюємо чернетку з сервера (інший пристрій чи
+    // інший офіцер) разом з її умовами.
+    if (!draft.length && Array.isArray(state?.upcoming?.prizes)) {
+      draft = state.upcoming.prizes;
+      settingsEl.querySelectorAll('.giveaway-criteria input').forEach((box) => {
+        const value = state.upcoming.criteria?.[box.dataset.criterion];
+        if (typeof value === 'boolean') box.checked = value;
+      });
+    }
     draft.forEach((d) => {
       const count = Math.max(1, Math.min(20, Number(d.count) || 1));
       if (d.itemId != null) {
@@ -248,6 +301,7 @@ function initRaidGiveaway(opts) {
   let collapsedFallback = null;
 
   const serverNow = () => Date.now() + clockOffset;
+  let draftStamp = null;
 
   // Синхронізація годинника за Крістіаном (як NTP): серверний час відповідає
   // середині запиту, похибка - до половини його тривалості. Беремо замір із
@@ -309,6 +363,10 @@ function initRaidGiveaway(opts) {
       .map((r) => `${r.id}:${r.status}:${r.delivered ? 1 : 0}`).join('|');
     const prevSig = state ? resultsSig(state) : null;
     state = data;
+    if (opts.isOfficer()) {
+      const up = data.upcoming;
+      serverDraftSig = up && Array.isArray(up.prizes) ? draftSig(up.prizes, up.criteria) : '';
+    }
     if (prevSig !== null && resultsSig(state) !== prevSig) opts.onResultsChange?.();
     // Рулетка - для раунду, що щойно закрився (на очах у гравця або нещодавно).
     const g = state.giveaway;
@@ -382,6 +440,50 @@ function initRaidGiveaway(opts) {
     // стану (кожні кілька секунд) обірвало б анімацію.
     if (!(spinning && spinning.started)) renderBanner();
     renderSettings();
+    renderUpcoming();
+  }
+
+  // ---------- анонс "розіграш скоро" (вкладка "Лудоманія", гравцям) ----------
+
+  // Octicons check-16 / x-16.
+  const CHECK_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>';
+
+  function renderUpcoming() {
+    if (!upcomingEl) return;
+    const up = state?.upcoming;
+    const show = Boolean(up) && !opts.isOfficer() && !opts.isRaidCompleted();
+    upcomingEl.hidden = !show;
+    if (!show) return;
+    const list = upcomingEl.querySelector('.giveaway-upcoming-list');
+    list.innerHTML = '';
+    const enabled = GIVEAWAY_CRITERIA.filter((c) => up.criteria?.[c.key]);
+    if (!enabled.length) {
+      const li = document.createElement('li');
+      li.className = 'giveaway-upcoming-item giveaway-upcoming-item--ok';
+      li.textContent = 'Умов немає - беруть участь усі.';
+      list.appendChild(li);
+      return;
+    }
+    enabled.forEach((c) => {
+      const check = up.checks?.[c.key];
+      const ok = Boolean(check?.ok);
+      const li = document.createElement('li');
+      li.className = `giveaway-upcoming-item giveaway-upcoming-item--${ok ? 'ok' : 'fail'}`;
+      li.insertAdjacentHTML('beforeend', ok ? CHECK_ICON : GIVEAWAY_CLOSE_ICON);
+      const text = document.createElement('span');
+      text.className = 'giveaway-upcoming-text';
+      text.textContent = c.label;
+      li.appendChild(text);
+      // Пояснення - лише коли воно конкретніше за саму умову (які персонажі
+      // без GS, на кому штраф); "не записаний"/"немає софтів" лише повторили б її.
+      if (!ok && check?.note && (c.key === 'gearScore' || c.key === 'noPenalties')) {
+        const note = document.createElement('span');
+        note.className = 'giveaway-upcoming-note';
+        note.textContent = check.note;
+        li.appendChild(note);
+      }
+      list.appendChild(li);
+    });
   }
 
   // Режим фокусу: поки банер розгорнутий, решта сторінки розмита й
@@ -959,6 +1061,7 @@ function initRaidGiveaway(opts) {
     const saveCriteria = () => {
       const value = Object.fromEntries([...criteriaBox.querySelectorAll('input')].map((i) => [i.dataset.criterion, i.checked]));
       try { localStorage.setItem(criteriaKey, JSON.stringify(value)); } catch { /* без сховища */ }
+      scheduleDraftPush();
     };
     const criteriaBox = form.querySelector('.giveaway-criteria');
     criteriaBox.innerHTML = '';
@@ -1070,7 +1173,8 @@ function initRaidGiveaway(opts) {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state?.giveaway?.status === 'active') fetchState();
+    // Анонс: гравець міг щойно вказати GS у профілі в іншій вкладці.
+    if (!document.hidden && (state?.giveaway?.status === 'active' || (state?.upcoming && !opts.isOfficer()))) fetchState();
   });
 
   return {
@@ -1081,6 +1185,14 @@ function initRaidGiveaway(opts) {
       if (summary && (!known || known.id !== summary.id || known.status !== summary.status)) fetchState();
     },
     refresh: fetchState,
+    // З snapshot: час останньої зміни чернетки (або null). Змінився -
+    // перечитуємо стан (умови й особистий статус гравця).
+    onDraftStamp(stamp) {
+      if (stamp === draftStamp) return;
+      const had = draftStamp;
+      draftStamp = stamp;
+      if (stamp || had || state?.upcoming) fetchState();
+    },
     render,
     // Йде розіграш або крутиться рулетка - сторінку не перезавантажуємо.
     isBusy: () => state?.giveaway?.status === 'active' || Boolean(spinning)

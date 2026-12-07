@@ -8054,9 +8054,74 @@ body.raid-manager-detail-page .giveaway-card {
   min-width: 0;
 }
 
-/* Відступ від форми розіграшу (офіцер); гравцю форма прихована - тоді без нього. */
-body.raid-manager-detail-page #giveawaySettings:not([hidden]) ~ .giveaway-winners {
+/* Відступ від форми розіграшу (офіцер) чи анонсу (гравець); без них - без відступу. */
+body.raid-manager-detail-page #giveawaySettings:not([hidden]) ~ .giveaway-winners,
+body.raid-manager-detail-page #giveawayUpcoming:not([hidden]) ~ .giveaway-winners {
   margin-top: 0.75rem;
+}
+
+/* Позначка "розіграш скоро" на вкладці "Лудоманія" - золотий подарунок. */
+body.raid-manager-detail-page .giveaway-tab-soon {
+  display: inline-flex;
+  margin-left: 0.35rem;
+  vertical-align: -0.15em;
+  color: var(--color-accent-gold);
+}
+
+body.raid-manager-detail-page .giveaway-tab-soon[hidden] {
+  display: none;
+}
+
+body.raid-manager-detail-page .giveaway-tab-soon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Анонс розіграшу для гравця: умови участі з його статусом. */
+body.raid-manager-detail-page .giveaway-upcoming .giveaway-card-body {
+  padding: 0.6rem;
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-lead {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-soft);
+  font-size: 0.85rem;
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.45rem;
+  font-size: 0.85rem;
+  color: var(--color-text-strong);
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-item svg {
+  flex: none;
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-item--ok svg {
+  color: var(--color-success);
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-item--fail svg {
+  color: var(--color-danger);
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-note {
+  flex-basis: 100%;
+  padding-left: calc(16px + 0.45rem);
+  color: var(--color-danger);
+  font-size: 0.8rem;
 }
 
 body.raid-manager-detail-page .giveaway-card[hidden] {

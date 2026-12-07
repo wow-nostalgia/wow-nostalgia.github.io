@@ -423,7 +423,7 @@ function renderBanner() {
   hiddenReservesToggle.checked = Boolean(raid.hidden_reserves);
   hiddenReservesNotice.hidden = !(raid.hidden_reserves && !isOfficerMode());
 
-  // Налаштування рейду - лідеру; розіграш призів (вкладка Призи) - офіцерам,
+  // Налаштування рейду - лідеру; розіграш призів (вкладка "Лудоманія") - офіцерам,
   // а гравцям - лише коли є переможці (картка "Переможці").
   settingsTab.hidden = !isLeader();
   syncPrizesTab();
@@ -2466,8 +2466,15 @@ let giveawaySummary = null;
 let giveawayWinners = null;
 let giveawayWinnersCount = 0;
 
+// Чернетка розіграшу (snapshot.giveawayDraftAt): офіцер формує призи -
+// гравці бачать вкладку "Лудоманія" з позначкою-подарунком і умовами участі.
+let giveawayDraftAt = null;
+const prizesTabSoon = prizesTab.querySelector('.giveaway-tab-soon');
+
 function syncPrizesTab() {
-  prizesTab.hidden = !(isOfficerMode() || giveawayWinnersCount > 0);
+  const upcoming = Boolean(giveawayDraftAt) && giveawaySummary?.status !== 'active' && !isRaidCompleted();
+  prizesTab.hidden = !(isOfficerMode() || giveawayWinnersCount > 0 || upcoming);
+  prizesTabSoon.hidden = !upcoming;
 }
 let queuesLoadedAt = 0;
 
@@ -2484,7 +2491,10 @@ async function loadSnapshot() {
   applyShardQueueRaw(snapshot.shardQueue);
   applyBuffQueueRaw(snapshot.buffQueue);
   giveawaySummary = snapshot.giveaway ?? null;
+  giveawayDraftAt = snapshot.giveawayDraftAt ?? null;
   raidGiveaway?.onSnapshot(giveawaySummary);
+  raidGiveaway?.onDraftStamp(giveawayDraftAt);
+  syncPrizesTab();
   return snapshot.officers;
 }
 
@@ -2684,7 +2694,11 @@ async function setActiveTab(tab) {
   if (tab === 'penalties') await loadAndRenderPenalties();
   if (tab === 'potions') await loadPotionsTab();
   if (tab === 'signups') await loadSignups();
-  if (tab === 'prizes') await giveawayWinners?.refresh();
+  if (tab === 'prizes') {
+    // Анонс: статус умов гравця міг змінитись (вказав GS, засофтив).
+    if (giveawayDraftAt && !isOfficerMode()) raidGiveaway?.refresh();
+    await giveawayWinners?.refresh();
+  }
   // #signups у URL (посилання з Discord) - лише для цієї вкладки.
   history.replaceState(null, '', tab === 'signups' ? '#signups' : location.pathname + location.search);
 }
@@ -3328,9 +3342,11 @@ async function init() {
     isRaidCompleted,
     bannerEl: document.getElementById('giveawayBanner'),
     settingsEl: document.getElementById('giveawaySettings'),
+    upcomingEl: document.getElementById('giveawayUpcoming'),
     onResultsChange: () => giveawayWinners?.refresh()
   });
   raidGiveaway.onSnapshot(giveawaySummary);
+  raidGiveaway.onDraftStamp(giveawayDraftAt);
   giveawayWinners = initGiveawayWinners({
     raidId,
     containerEl: document.getElementById('giveawayWinners'),

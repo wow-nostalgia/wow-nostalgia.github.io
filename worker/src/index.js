@@ -50,6 +50,8 @@ import { syncUpcomingRaids, importRaidHelperEvents } from './raid-helper.js';
 import { sendDueReminders, handleListReminders, handleCreateReminder, handleDeleteReminder } from './discord-reminders.js';
 import {
   getGiveawaySummary,
+  getGiveawayDraftStamp,
+  handleSaveGiveawayDraft,
   handleGetGiveaway,
   handleListGiveawayPrizes,
   handleListGiveawayWinners,
@@ -215,7 +217,7 @@ async function handleRaidSnapshot(request, env, raidId, session) {
   const withQueues = new URL(request.url).searchParams.get('queues') === '1';
   const db = env.DB;
 
-  const [reserves, officers, transfers, bonusGrants, shardQueue, buffQueue, giveaway] = await Promise.all([
+  const [reserves, officers, transfers, bonusGrants, shardQueue, buffQueue, giveaway, giveawayDraftAt] = await Promise.all([
     listVisibleReserves(env, raid, session),
     listRaidOfficers(db, raidId),
     listWeightTransfers(db, raidId).catch(() => []),
@@ -229,7 +231,9 @@ async function handleRaidSnapshot(request, env, raidId, session) {
         .then(([days, types, entries]) => ({ days, types, entries })).catch(() => null)
       : undefined,
     // Лише id і статус останнього розіграшу - деталі сторінка бере окремо.
-    getGiveawaySummary(db, raidId).catch(() => null)
+    getGiveawaySummary(db, raidId).catch(() => null),
+    // Чернетка розіграшу (офіцер формує призи) - позначка "скоро" на вкладці.
+    getGiveawayDraftStamp(db, raidId).catch(() => null)
   ]);
 
   // Офіцери (з персонажами) і персонажі лідера — лише лідеру й офіцерам рейду.
@@ -245,7 +249,8 @@ async function handleRaidSnapshot(request, env, raidId, session) {
     bonusGrants,
     shardQueue,
     buffQueue,
-    giveaway
+    giveaway,
+    giveawayDraftAt
   });
 }
 
@@ -283,7 +288,7 @@ async function routeRaids(request, env, parts, session) {
   }
 
   // Розіграш призів: /giveaway (GET стан, POST старт), /giveaway/prizes,
-  // /giveaway/roll, /giveaway/cancel, /giveaway/next,
+  // /giveaway/roll, /giveaway/cancel, /giveaway/next, /giveaway/draft (PUT),
   // /giveaway/rounds/{id}/reroll|delivered.
   if (sub === 'giveaway') {
     const raid = await loadRaidOr404(env, raidId);
@@ -295,6 +300,7 @@ async function routeRaids(request, env, parts, session) {
     if (target === 'roll' && method === 'POST') return handleGiveawayRoll(request, env, raid, session);
     if (target === 'cancel' && method === 'POST') return handleCancelGiveaway(request, env, raid, session);
     if (target === 'next' && method === 'POST') return handleNextGiveawayRound(request, env, raid, session);
+    if (target === 'draft' && method === 'PUT') return handleSaveGiveawayDraft(request, env, raid, session);
     // Каталог призів (спільний для всіх рейдів; офіцери гільдії): POST додати, DELETE /catalog/{itemId}.
     if (target === 'catalog' && !parts[3] && method === 'POST') return handleAddCatalogPrize(request, env, raid, session);
     if (target === 'catalog' && parts[3] && method === 'DELETE') {
