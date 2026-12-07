@@ -30,6 +30,7 @@ import {
 import { requireOwnCharacter, requireRaidOfficer } from '../auth.js';
 import { loadRaidOr404 } from './raids.js';
 import { isValidClassSpec, SIGNUP_STATUSES } from '../signup-specs.js';
+import { isEventRaid } from '../instances.js';
 import {
   isRaidHelperEventId,
   fetchRaidHelperEvent,
@@ -83,6 +84,11 @@ export async function handleUpsertOwnSignup(request, env, raidId, session) {
   requireSignupsOpen(raid);
 
   const body = await readJson(request);
+  // Подія: простий запис - лише статус, без персонажа й класу (Discord немає).
+  if (isEventRaid(raid)) {
+    await upsertOwnSignup(env.DB, raidId, session.discordId, { characterName: null, cls: null, spec: null, status: parseStatus(body.status) });
+    return jsonResponse(await listRaidSignups(env.DB, raidId));
+  }
   const characterName = capitalizeName(String(body.characterName || '').trim());
   const cls = String(body.class || '');
   const spec = String(body.spec || '');
@@ -159,6 +165,7 @@ export async function handleOfficerDeleteSignup(request, env, raidId, signupId, 
 export async function handleSetRaidHelperLink(request, env, raidId, session) {
   const raid = await loadRaidOr404(env, raidId);
   await requireRaidOfficer(env.DB, raidId, raid, session);
+  if (isEventRaid(raid)) throw new HttpError(400, "Подію не можна прив'язати до Discord");
   const body = await readJson(request);
   const eventId = String(body.eventId ?? '').trim();
 
@@ -190,6 +197,7 @@ export async function handleSetRaidHelperLink(request, env, raidId, session) {
 export async function handlePublishRaidToDiscord(request, env, raidId, session) {
   const raid = await loadRaidOr404(env, raidId);
   await requireRaidOfficer(env.DB, raidId, raid, session);
+  if (isEventRaid(raid)) throw new HttpError(400, 'Подія в Discord не публікується');
   if (raid.rh_event_id) throw new HttpError(409, "Рейд уже прив'язаний до Discord");
   if (raid.status === 'completed') throw new HttpError(423, 'Рейд завершено');
   await publishRaidToRaidHelper(env, raid, { throwOnError: true });

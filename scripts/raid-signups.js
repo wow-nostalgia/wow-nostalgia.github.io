@@ -18,10 +18,21 @@
 // signupSpecInfo, signupIconUrl, GS-чіпи). Опційно: name-translations.js
 // (translateClass, translateSpec), wow-class-colors.js (WOW_CLASS_COLORS).
 
-// Ліміт основи - розмір рейду з його складності ("10N", "25H"...).
+// Ліміт основи - розмір рейду з його складності ("10N", "25H"...). Подія
+// (isEventRaid) - без ліміту: null.
 function signupLimit(raid) {
+  if (isEventRaid(raid)) return null;
   return parseInt(raid?.difficulty, 10) === 10 ? 10 : 25;
 }
+
+// "N/25 (+M)" - чи "N (+M)" для події без ліміту.
+function signupCountText(raid, signed, extra) {
+  const limit = signupLimit(raid);
+  return `${signed}${limit ? `/${limit}` : ''}${extra ? ` (+${extra})` : ''}`;
+}
+
+// Статуси в записі на подію: без лавки й запізнення - там немає складу.
+const EVENT_SIGNUP_STATUSES = ['signed', 'tentative', 'absent'];
 
 // Порядок колонок - як у шаблоні WoW Raid-Helper (танки окремою колонкою).
 const SIGNUP_COLUMN_ORDER = ['Tank', 'Death Knight', 'Warrior', 'Druid', 'Paladin', 'Rogue', 'Hunter', 'Mage', 'Warlock', 'Priest', 'Shaman'];
@@ -56,7 +67,7 @@ function signupClassLabel(cls) {
 
 // Ім'я запису: персонаж, а для запису з Discord без обраного персонажа - нік.
 function signupDisplayName(signup) {
-  return signup.character_name || signup.discord_name || '—';
+  return signup.character_name || signup.owner_display_name || signup.discord_name || '—';
 }
 
 function signupClassColor(cls) {
@@ -141,7 +152,7 @@ function createSplitButton({ label, onClick, items, disabled = false, toggleLabe
 // Рядок стану синхронізації з Raid-Helper + (офіцерам) прив'язка/оновлення.
 // Лише офіцерам; унизу вкладки - другорядне для гравців.
 function renderRaidHelperBar(root, { raid, officer, onChange, onRaidChange }) {
-  if (!officer) return;
+  if (!officer || isEventRaid(raid)) return;
   const bar = document.createElement('div');
   bar.className = 'signup-rh';
   const text = document.createElement('span');
@@ -342,14 +353,15 @@ function renderSignupRoster(root, opts) {
   const extraCount = signups.filter((s) => ['late', 'tentative', 'bench'].includes(s.status)).length;
   // Понад ліміт - основа після перших 10/25 за номером запису.
   const limit = signupLimit(raid);
-  const overLimitIds = new Set(main.slice(limit).map((s) => s.id));
+  const event = isEventRaid(raid);
+  const overLimitIds = new Set(limit ? main.slice(limit).map((s) => s.id) : []);
 
   // Шапка.
   const head = document.createElement('div');
   head.className = 'signup-head';
   // Лідер, дата й час - уже в чипах угорі сторінки рейду, тут не дублюємо.
   const metaItems = [
-    ['Записано', `${main.length}/${limit}${extraCount ? ` (+${extraCount})` : ''}`],
+    ['Записано', signupCountText(raid, main.length, extraCount)],
     ['Початок', signupCountdownText(raid)]
   ];
   metaItems.forEach(([label, value]) => {
@@ -361,7 +373,7 @@ function renderSignupRoster(root, opts) {
     const v = document.createElement('span');
     v.className = 'signup-meta-value';
     v.textContent = value;
-    if (label === 'Записано' && main.length > limit) v.classList.add('signup-meta-value--over');
+    if (label === 'Записано' && limit && main.length > limit) v.classList.add('signup-meta-value--over');
     item.append(l, v);
     head.appendChild(item);
   });
@@ -380,7 +392,9 @@ function renderSignupRoster(root, opts) {
   if (mine) {
     const my = document.createElement('span');
     my.className = 'signup-my';
-    my.textContent = `Твій запис: ${mine.character_name || 'персонаж не обраний'} · ${signupSpecLabel(mine.spec)} · ${SIGNUP_STATUS_LABELS[mine.status]}`;
+    my.textContent = event
+      ? `Твій запис: ${SIGNUP_STATUS_LABELS[mine.status]}`
+      : `Твій запис: ${mine.character_name || 'персонаж не обраний'} · ${signupSpecLabel(mine.spec)} · ${SIGNUP_STATUS_LABELS[mine.status]}`;
     actions.appendChild(my);
   }
   const openModalForMe = () => openSignupModal({ raid, signups, myDiscordId, onSaved: onChange });
@@ -420,7 +434,8 @@ function renderSignupRoster(root, opts) {
     const note = document.createElement('span');
     note.className = 'signup-closed-note';
     // Коротко (вміщається праворуч від шапки); пояснення - у підказці.
-    note.textContent = raid.status === 'completed' ? 'Рейд завершено - запис закрито' : 'Рейд почався - запис закрито';
+    const what = event ? 'Подія' : 'Рейд';
+    note.textContent = raid.status === 'completed' ? `${what} завершено - запис закрито` : (event ? 'Подія почалась - запис закрито' : 'Рейд почався - запис закрито');
     if (raid.status !== 'completed') {
       note.setAttribute('aria-label', 'Зміни в записі тепер вносить лідер або офіцер рейду');
       applyAutoTooltip(note);
@@ -428,6 +443,11 @@ function renderSignupRoster(root, opts) {
     actions.appendChild(note);
   }
   top.appendChild(actions);
+
+  if (event) {
+    renderEventSignupList(root, { signups, officer, myDiscordId, raid, onChange });
+    return;
+  }
 
   // Лічильники ролей (лише основа).
   const roles = document.createElement('div');
@@ -526,6 +546,103 @@ function renderSignupRoster(root, opts) {
   renderRaidHelperBar(root, { raid, officer, onChange, onRaidChange });
 }
 
+// Подія: записані - один список за номером запису (ім'я з профілю сайту),
+// нижче - "Під питанням" / "Відсутні". Офіцер клікає запис, щоб змінити.
+function renderEventSignupList(root, { signups, officer, myDiscordId, raid, onChange }) {
+  const entry = (s) => {
+    const el = document.createElement(officer ? 'button' : 'span');
+    if (officer) {
+      el.type = 'button';
+      el.addEventListener('click', () => openOfficerSignupModal({ raid, signup: s, onSaved: onChange }));
+    }
+    el.className = 'signup-entry';
+    if (s.discord_id === myDiscordId) el.classList.add('signup-entry--mine');
+    const pos = document.createElement('span');
+    pos.className = 'signup-pos';
+    pos.textContent = String(s.position);
+    const name = document.createElement('span');
+    name.className = 'signup-name';
+    name.textContent = signupDisplayName(s);
+    el.append(pos, name);
+    if (officer) {
+      el.setAttribute('aria-label', 'Клікни, щоб змінити');
+      applyAutoTooltip(el);
+    }
+    return el;
+  };
+  const main = signups.filter((s) => s.status === 'signed');
+  const list = document.createElement('div');
+  list.className = 'signup-event-list';
+  main.forEach((s) => list.appendChild(entry(s)));
+  if (!main.length) {
+    const empty = document.createElement('p');
+    empty.className = 'signup-empty';
+    empty.textContent = 'Ще ніхто не записався.';
+    list.appendChild(empty);
+  }
+  root.appendChild(list);
+  SIGNUP_EXTRA_GROUPS.forEach(({ status, label }) => {
+    const group = signups.filter((s) => s.status === status);
+    if (!group.length) return;
+    const row = document.createElement('div');
+    row.className = 'signup-extra';
+    const l = document.createElement('span');
+    l.className = 'signup-extra-label';
+    l.textContent = `${label} (${group.length}):`;
+    row.appendChild(l);
+    group.forEach((s) => row.appendChild(entry(s)));
+    root.appendChild(row);
+  });
+}
+
+// Подія: запис без персонажа - лише статус.
+function openEventSignupModal({ raid, mine, onSaved }) {
+  const { dialog, body, close } = buildSignupDialog(mine ? 'Змінити запис' : 'Записатись на подію');
+  const raidLine = document.createElement('p');
+  raidLine.className = 'raid-modal-text';
+  const start = raidStartIso(raid);
+  const [, m, d] = kyivDateKey(start).split('-');
+  raidLine.textContent = `${raid.title} · ${d}.${m} о ${kyivTimeKey(start)}`;
+  body.appendChild(raidLine);
+
+  const form = document.createElement('form');
+  form.className = 'signup-form';
+  const statusF = selectField('Статус', 'signupStatus');
+  EVENT_SIGNUP_STATUSES.forEach((key) => statusF.select.add(new Option(SIGNUP_STATUS_LABELS[key], key)));
+  statusF.select.value = mine && EVENT_SIGNUP_STATUSES.includes(mine.status) ? mine.status : 'signed';
+  const actionsRow = document.createElement('div');
+  actionsRow.className = 'raid-modal-actions';
+  const save = document.createElement('button');
+  save.type = 'submit';
+  save.className = 'compare-btn';
+  save.textContent = mine ? 'Зберегти' : 'Записатись';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'link-button-std';
+  cancel.textContent = 'Скасувати';
+  cancel.addEventListener('click', close);
+  actionsRow.append(save, cancel);
+  form.append(statusF.wrap, actionsRow);
+  body.appendChild(form);
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    setModalBusy(dialog, true);
+    try {
+      const result = await apiCall('PUT', `/raids/${raid.id}/signups/me`, { token: getSessionToken(), body: { status: statusF.select.value } });
+      setModalBusy(dialog, false);
+      close();
+      onSaved(result);
+    } catch (err) {
+      setModalBusy(dialog, false);
+      save.disabled = false;
+      showMessageModal(err.message);
+    }
+  });
+  openModal(dialog);
+}
+
 // --- Вікна ---
 
 function buildSignupDialog(titleText) {
@@ -602,6 +719,10 @@ async function openSignupModal(opts) {
   signups = list;
   const myDiscordId = opts.myDiscordId ?? (typeof currentUser !== 'undefined' && currentUser ? currentUser.discordId : null);
   const mine = myDiscordId ? signups.find((s) => s.discord_id === myDiscordId) : null;
+  if (isEventRaid(raid)) {
+    openEventSignupModal({ raid, mine, onSaved });
+    return;
+  }
 
   const { dialog, body, close } = buildSignupDialog(mine ? 'Змінити запис' : 'Записатись на рейд');
   const raidLine = document.createElement('p');
@@ -761,6 +882,7 @@ function openOfficerSignupModal({ raid, signup, onSaved }) {
   const group = document.createElement('div');
   group.className = 'signup-status-buttons';
   Object.entries(SIGNUP_STATUS_LABELS).forEach(([status, label]) => {
+    if (isEventRaid(raid) && !EVENT_SIGNUP_STATUSES.includes(status)) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'raid-toggle-btn';

@@ -494,6 +494,8 @@ function generateTitle() {
   const difficulty = document.getElementById('raidDifficulty').value;
   const startIso = selectedStartIso();
   const [yyyy, mm, dd] = kyivDateKey(startIso).split('-');
+  // Подія - без складності й номера тижня.
+  if (instance === 'XMAS') return `${INSTANCE_LABELS.XMAS} - ${dd}.${mm}.${yyyy}`;
   const { from, to } = getResetWeekRange(startIso);
   const weekRaids = recentRaids.filter((r) => {
     const iso = new Date(raidStartIso(r)).toISOString();
@@ -542,13 +544,18 @@ function setupToggleGroup(toggleEl, hiddenInput, datasetKey, onChange) {
 // "Інші" - рейди без софтів (OTHER_INSTANCES, raid-manager-shared.js): сам
 // рейд обирається зі списку, а поля софтів ховаються.
 function applyInstanceChoice() {
-  const other = raidInstanceInput.value === 'OTHER' || !SOFT_INSTANCES.has(raidInstanceInput.value);
+  const event = EVENT_INSTANCES.has(raidInstanceInput.value);
+  const other = !event && (raidInstanceInput.value === 'OTHER' || !SOFT_INSTANCES.has(raidInstanceInput.value));
   raidOtherInstanceField.hidden = !other;
   if (other) raidInstanceInput.value = raidOtherInstanceSelect.value;
   // Лише складності, що є в цьому рейді (героїк - ЦЛК, РС, ВХ).
   const allowed = INSTANCE_DIFFICULTIES[raidInstanceInput.value] || [];
   [...raidDifficultySelect.options].forEach((opt) => { opt.hidden = !allowed.includes(opt.value); opt.disabled = opt.hidden; });
   if (!allowed.includes(raidDifficultySelect.value)) raidDifficultySelect.value = allowed[0];
+  // Подія (лише адмін): складність технічна, у Discord не публікується.
+  document.getElementById('raidDifficultyLabel').hidden = event;
+  raidDifficultySelect.hidden = event;
+  syncPublishDiscordVisibility();
   const withSofts = SOFT_INSTANCES.has(raidInstanceInput.value);
   document.getElementById('raidSoftLimitField').hidden = !withSofts;
   document.getElementById('raidHiddenReservesLabel').hidden = !withSofts;
@@ -611,14 +618,22 @@ function applyNameLanguageToCreateForm() {
 // Рейд з Discord, для якого створюється рейд на сайті (календар ->
 // "Нерозпізнані рейди з Discord"): prefill { title, time, rhEventId }.
 let createRhEventId = null;
+let createPrefill = false;
+
+function syncPublishDiscordVisibility() {
+  const hide = createPrefill || !isGuildOfficer || EVENT_INSTANCES.has(raidInstanceInput.value);
+  document.getElementById('raidPublishDiscordLabel').hidden = hide;
+  if (hide) document.getElementById('raidPublishDiscord').checked = false;
+}
 
 async function openCreateRaidModal(dateKey, prefill = null) {
   titleAutoFilled = !prefill;
   createRhEventId = prefill ? prefill.rhEventId : null;
   // Публікувати в Discord можуть лише гільдійські офіцери (перевіряє й
   // воркер); рейд з Discord уже там є - галочка не потрібна.
-  document.getElementById('raidPublishDiscordLabel').hidden = Boolean(prefill) || !isGuildOfficer;
+  createPrefill = Boolean(prefill);
   document.getElementById('raidPublishDiscord').checked = false;
+  syncPublishDiscordVisibility();
   const today = kyivDateKey(new Date());
   raidDateInput.min = today;
   raidDateInput.value = typeof dateKey === 'string' && dateKey >= today ? dateKey : today;
@@ -725,6 +740,8 @@ async function init() {
 
   isAdmin = !!user.isAdmin;
   isGuildOfficer = !!user.isGuildOfficer;
+  // Подію "Різдвяна Лудоманія" створює лише адмін (перевіряє й воркер).
+  document.getElementById('raidEventBtn').hidden = !isAdmin;
   canDeleteRaids = isAdmin || isGuildOfficer;
   myDiscordId = user.discordId || null;
 

@@ -6,10 +6,20 @@
 
 export const SOFT_INSTANCES = new Set(['ICC', 'RS']);
 
+// Гільдійська подія (не рейд): створює лише адмін; запис - просто "Буду"
+// без персонажа, без Discord (Raid-Helper приймає запис лише з класом/спеком).
+// Складність технічна (25N) - ніде не показується.
+export const EVENT_INSTANCES = new Set(['XMAS']);
+
+export function isEventRaid(raid) {
+  return EVENT_INSTANCES.has(raid.instance);
+}
+
 // Складності, можливі в кожному рейді (героїк є лише в ЦЛК, РС і ВХ).
 const ALL = ['10N', '10H', '25N', '25H'];
 const NORMAL_ONLY = ['10N', '25N'];
 export const INSTANCE_DIFFICULTIES = {
+  XMAS: ['25N'],
   ICC: ALL,
   RS: ALL,
   TOC: ALL,
@@ -30,7 +40,8 @@ export const INSTANCE_LABELS = {
   VOA: 'Склеп Аркавона',
   ULD: 'Ульдуар',
   TOC: 'Випробування хрестоносця',
-  ONY: 'Лігво Оніксії'
+  ONY: 'Лігво Оніксії',
+  XMAS: 'Різдвяна Лудоманія'
 };
 
 export function isKnownInstance(instance) {

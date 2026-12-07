@@ -395,7 +395,8 @@ function renderBanner() {
 
   const chips = [
     translateInstance(raid.instance, INSTANCE_LABELS),
-    translateDifficulty(raid.difficulty, DIFFICULTY_LABELS),
+    // У події складність технічна - не показуємо.
+    isEventRaid(raid) ? null : translateDifficulty(raid.difficulty, DIFFICULTY_LABELS),
     // Спрощені рейди (не ЦЛК/РС) софтів не мають.
     raidHasSofts(raid) ? `Ліміт софтів: ${raid.soft_limit_total}` : null,
     `Лідер: ${raid.leader_display_name || '—'}`,
@@ -527,11 +528,15 @@ function renderGiveawayAnnounce(up, officer) {
   const title = document.createElement('h2');
   title.className = 'giveaway-announce-title';
   title.insertAdjacentHTML('beforeend', GIVEAWAY_GIFT_ICON);
-  title.appendChild(document.createTextNode('Розіграш скоро почнеться'));
+  // Подія - сама і є розіграшем: умови стоять тут з її створення, ще до призів.
+  const event = isEventRaid(raid);
+  title.appendChild(document.createTextNode(event ? 'Умови участі в розіграші' : 'Розіграш скоро почнеться'));
   benchmarkPanel.appendChild(title);
   const lead = document.createElement('p');
   lead.className = 'giveaway-upcoming-lead';
-  lead.textContent = 'Офіцери вже готують призи. Щоб узяти участь, виконай умови до старту розіграшу:';
+  lead.textContent = event
+    ? 'Щоб узяти участь у розіграші, виконай умови до його старту:'
+    : 'Офіцери вже готують призи. Щоб узяти участь, виконай умови до старту розіграшу:';
   benchmarkPanel.appendChild(lead);
   const ul = document.createElement('ul');
   ul.className = 'giveaway-upcoming-list';
@@ -3380,6 +3385,8 @@ async function init() {
     raidId,
     isOfficer: isOfficerMode,
     isRaidCompleted,
+    withSofts: raidHasSofts(raid),
+    isEvent: isEventRaid(raid),
     bannerEl: document.getElementById('giveawayBanner'),
     settingsEl: document.getElementById('giveawaySettings'),
     upcomingEl: document.getElementById('giveawayUpcoming'),
@@ -3412,6 +3419,9 @@ async function init() {
   // Спрощений рейд (не ЦЛК/РС): без софтів, передачі, штрафів і логу - усе це
   // ховає CSS за класом .raid-content--simple (style.css).
   raidContent.classList.toggle('raid-content--simple', !raidHasSofts(raid));
+  // Подія (Різдвяна Лудоманія): як спрощений рейд, але інфо-панель з
+  // умовами розіграшу лишається (style.css: .raid-content--event).
+  raidContent.classList.toggle('raid-content--event', isEventRaid(raid));
   setStatus('');
   initialRenderDone = true;
 

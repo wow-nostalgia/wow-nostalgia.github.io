@@ -15,6 +15,7 @@ import { HttpError, jsonResponse, readJson } from './util.js';
 import { insertAudit, getUserDisplayName } from './db.js';
 import { isRaidOfficer, requireRaidOfficer } from './auth.js';
 import { GIVEAWAY_PRIZE_CATEGORIES, GIVEAWAY_PRIZES_BY_ID } from './giveaway-prizes.js';
+import { isEventRaid } from './instances.js';
 
 export const GIVEAWAY_ROUND_SECONDS = [20, 30, 60];
 // Відлік до старту раунду (анонс). Про новий розіграш сторінка дізнається
@@ -25,7 +26,14 @@ const NEXT_ROUND_LEAD_MS = 10000;
 const MAX_ROUNDS = 50;
 const MAX_QUANTITY = 20;
 const MAX_GOLD = 10000;
-const CRITERIA_KEYS = ['signup', 'gearScore', 'softs', 'noPenalties'];
+const CRITERIA_KEYS = ['signup', 'gearScore', 'softs', 'noPenalties', 'guildMember'];
+// Умова guildMember: персонаж профілю в гільдії, або легіонер із
+// LEGION_MIN_RAIDS+ рейдами (логи гільдії) за LEGION_PERIOD_DAYS днів.
+const LEGION_MIN_RAIDS = 10;
+const LEGION_PERIOD_DAYS = 182;
+// Список гільдії й склади рейдів - статичні дані сайту (оновлює скрапер).
+const SITE_DATA_URL = 'https://wow-nostalgia.github.io/data';
+const GUILD_DATA_TTL_MS = 3600 * 1000;
 // Раунд справді розігрували (для r - raid_giveaway_rounds, g - raid_giveaways):
 // не "void" лота, до якого черга не дійшла (раунд не почався) чи який
 // перервало дострокове скасування розіграшу.
@@ -88,14 +96,23 @@ export async function getGiveawaySummary(db, raidId) {
   return row ? { id: row.id, status: row.status } : null;
 }
 
-async function getDraftRow(db, raidId) {
-  return db.prepare('SELECT * FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raidId).first();
+// Умови події (isEventRaid), поки офіцер ще не почав формувати призи.
+const EVENT_DEFAULT_CRITERIA = { signup: true, gearScore: false, softs: false, noPenalties: false, guildMember: true };
+
+// Чернетка розіграшу. Подія, де розіграшу ще не було, без чернетки має
+// "віртуальну" - умови за замовчуванням без призів: її анонс з умовами
+// стоїть на сторінці події з моменту створення (замість інфо-картки).
+async function getDraftRow(db, raid) {
+  const row = await db.prepare('SELECT * FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raid.id).first();
+  if (row || !isEventRaid(raid) || raid.status === 'completed') return row;
+  if (await getGiveawaySummary(db, raid.id)) return null;
+  return { prizes: '[]', criteria: JSON.stringify(EVENT_DEFAULT_CRITERIA), updated_at: raid.created_at };
 }
 
 // Для snapshot: час останньої зміни чернетки або null - сторінка показує
 // позначку "розіграш скоро" і перечитує умови, коли час змінився.
-export async function getGiveawayDraftStamp(db, raidId) {
-  const row = await db.prepare('SELECT updated_at FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raidId).first();
+export async function getGiveawayDraftStamp(db, raid) {
+  const row = await getDraftRow(db, raid);
   return row ? row.updated_at : null;
 }
 
@@ -220,6 +237,60 @@ async function raidCharacterName(db, raidId, discordId) {
   return row?.name || null;
 }
 
+// Гільдія з даних сайту: members - імена гільдійців, raids - [{ time, names }]
+// зі складів рейдів (data/raid-rosters.json; дата - з адреси логу uwu-logs
+// .../reports/YY-MM-DD--...), canon - ім'я з урахуванням перейменувань
+// (data/character-aliases.json). Імена - у нижньому регістрі. Кеш у пам'яті
+// ізоляту на годину: дані оновлюються раз на добу.
+let guildDataCache = null;
+
+async function fetchSiteJson(name) {
+  const res = await fetch(`${SITE_DATA_URL}/${name}`);
+  if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function loadGuildData() {
+  if (guildDataCache && Date.now() - guildDataCache.at < GUILD_DATA_TTL_MS) return guildDataCache;
+  const [players, rosters, aliases] = await Promise.all([
+    fetchSiteJson('players.json'),
+    fetchSiteJson('raid-rosters.json'),
+    fetchSiteJson('character-aliases.json').catch(() => ({}))
+  ]);
+  const aliasMap = new Map(Object.entries(aliases || {})
+    .filter(([, v]) => v && v.canonical)
+    .map(([from, v]) => [lower(from), lower(v.canonical)]));
+  const canon = (name) => aliasMap.get(lower(name)) || lower(name);
+  const raids = [];
+  const seen = new Set();
+  for (const r of rosters || []) {
+    const m = /\/reports\/(\d{2})-(\d{2})-(\d{2})--/.exec(r.raidUrl || '');
+    if (!m || seen.has(r.raidUrl)) continue;
+    seen.add(r.raidUrl);
+    raids.push({ time: Date.UTC(2000 + Number(m[1]), Number(m[2]) - 1, Number(m[3])), names: new Set((r.players || []).map((p) => canon(p.name))) });
+  }
+  guildDataCache = { at: Date.now(), members: new Set((players || []).map((p) => canon(p.name))), raids, canon };
+  return guildDataCache;
+}
+
+// { ok, note } для умови guildMember за іменами персонажів профілю.
+async function checkGuildMember(characterNames) {
+  if (!characterNames.length) return { ok: false, note: 'Немає персонажів у профілі' };
+  let data;
+  try {
+    data = await loadGuildData();
+  } catch (err) {
+    console.error('[giveaway] guild data', err.message);
+    return { ok: false, note: 'Не вдалося перевірити гільдію - спробуй пізніше' };
+  }
+  const own = new Set(characterNames.map(data.canon));
+  if ([...own].some((n) => data.members.has(n))) return { ok: true };
+  const since = Date.now() - LEGION_PERIOD_DAYS * 864e5;
+  const count = data.raids.filter((r) => r.time >= since && [...own].some((n) => r.names.has(n))).length;
+  if (count >= LEGION_MIN_RAIDS) return { ok: true };
+  return { ok: false, note: `Легіонер: ${count}/${LEGION_MIN_RAIDS} рейдів за пів року` };
+}
+
 // { eligible, missing: [текст для гравця], checks: { ключ умови: { ok, note } } } -
 // чого бракує, щоб узяти участь; checks - лише для увімкнених умов (note -
 // той самий текст, що в missing).
@@ -227,7 +298,7 @@ export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
   const missing = [];
   const checks = {};
   const fail = (key, note) => { checks[key] = { ok: false, note }; missing.push(note); };
-  const needChars = criteria.gearScore || criteria.softs || criteria.noPenalties;
+  const needChars = criteria.gearScore || criteria.softs || criteria.noPenalties || criteria.guildMember;
   const characters = needChars
     ? (await db
       .prepare(
@@ -292,6 +363,12 @@ export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
     else checks.noPenalties = { ok: true };
   }
 
+  if (criteria.guildMember) {
+    const result = await checkGuildMember(characters.map((c) => c.character_name));
+    if (result.ok) checks.guildMember = { ok: true };
+    else fail('guildMember', result.note);
+  }
+
   return { eligible: !missing.length, missing, checks };
 }
 
@@ -337,7 +414,7 @@ async function requireGiveawayOwner(db, raid, session, giveaway) {
 // іншого пристрою). null - чернетки немає або розіграш уже триває.
 async function upcomingView(db, raid, session, isOfficer, giveaway) {
   if (giveaway && giveaway.status === 'active') return null;
-  const draft = await getDraftRow(db, raid.id);
+  const draft = await getDraftRow(db, raid);
   if (!draft) return null;
   const criteria = parseCriteria(draft.criteria);
   const { checks, missing } = await checkGiveawayEligibility(db, raid, criteria, session.discordId);
@@ -616,7 +693,9 @@ export async function handleSaveGiveawayDraft(request, env, raid, session) {
     return jsonResponse({ ok: true, draft: false });
   }
   const source = body.criteria && typeof body.criteria === 'object' ? body.criteria : {};
-  const criteria = Object.fromEntries(CRITERIA_KEYS.map((k) => [k, typeof source[k] === 'boolean' ? source[k] : true]));
+  // Чого клієнт не надіслав - вимкнено (умови, яких немає в цьому рейді:
+  // софти/штрафи в спрощеному рейді чи події).
+  const criteria = Object.fromEntries(CRITERIA_KEYS.map((k) => [k, source[k] === true]));
   await db
     .prepare(
       `INSERT INTO raid_giveaway_drafts (raid_id, prizes, criteria, updated_by, updated_by_discord_id, updated_at)

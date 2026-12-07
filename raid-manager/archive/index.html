@@ -13,7 +13,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
   <title>Рейди — Рейд-менеджер</title>
-  <link rel="stylesheet" href="../../style.css?v=280">
+  <link rel="stylesheet" href="../../style.css?v=281">
   <script src="/scripts/background.js?v=9"></script>
 </head>
 
@@ -158,6 +158,7 @@
           <button type="button" class="raid-toggle-btn raid-toggle-btn--active" data-instance="ICC">Льодяна Цитадель</button>
           <button type="button" class="raid-toggle-btn" data-instance="RS">Рубінове Святилище</button>
           <button type="button" class="raid-toggle-btn" data-instance="OTHER">Інші</button>
+          <button type="button" class="raid-toggle-btn" data-instance="XMAS" id="raidEventBtn" hidden>Різдвяна Лудоманія</button>
         </div>
         <input type="hidden" id="raidInstance" value="ICC">
 
@@ -177,7 +178,7 @@
           </div>
         </div>
 
-        <label for="raidDifficulty">Складність</label>
+        <label for="raidDifficulty" id="raidDifficultyLabel">Складність</label>
         <select id="raidDifficulty">
           <option value="25H">25 Героїчний</option>
           <option value="25N">25 Звичайний</option>
@@ -306,13 +307,13 @@
   <script src="../../scripts/nav.js?v=3"></script>
   <script src="../../scripts/auth-shared.js?v=21"></script>
   <script src="../../scripts/ui-shared.js?v=23"></script>
-  <script src="../../scripts/raid-manager-shared.js?v=12"></script>
-  <script src="../../scripts/name-translations.js?v=4"></script>
+  <script src="../../scripts/raid-manager-shared.js?v=13"></script>
+  <script src="../../scripts/name-translations.js?v=5"></script>
   <script src="../../scripts/wow-specs.js?v=2"></script>
-  <script src="../../scripts/raid-manager-archive.js?v=36"></script>
+  <script src="../../scripts/raid-manager-archive.js?v=37"></script>
   <script src="../../scripts/wow-class-colors.js?v=2"></script>
-  <script src="../../scripts/raid-signups.js?v=15"></script>
-  <script src="../../scripts/raid-manager-calendar.js?v=14"></script>
+  <script src="../../scripts/raid-signups.js?v=16"></script>
+  <script src="../../scripts/raid-manager-calendar.js?v=15"></script>
   <!-- Cloudflare Web Analytics -->
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js'
     data-cf-beacon='{"token": "60fd199ec615489eaa708683f6fb26e7"}'></script><!-- End Cloudflare Web Analytics -->

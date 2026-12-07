@@ -39,7 +39,7 @@ import {
   fetchRaidHelperEvent,
   syncRaidFromRaidHelper
 } from '../raid-helper.js';
-import { SOFT_INSTANCES, isKnownInstance, isValidDifficulty } from '../instances.js';
+import { SOFT_INSTANCES, EVENT_INSTANCES, isKnownInstance, isValidDifficulty } from '../instances.js';
 
 function publicRaid(raid) {
   const { officer_token, ...rest } = raid;
@@ -61,6 +61,10 @@ export async function handleCreateRaid(request, env, session) {
   if (!title) throw new HttpError(400, 'Потрібна назва рейду');
   if (!isKnownInstance(instance)) throw new HttpError(400, 'Невідомий рейд');
   if (!isValidDifficulty(instance, difficulty)) throw new HttpError(400, 'Ця складність недоступна для цього рейду');
+  const isEvent = EVENT_INSTANCES.has(instance);
+  if (isEvent && session.discordId !== env.ADMIN_DISCORD_ID) throw new HttpError(403, 'Подію може створити лише адмін');
+  // Подія живе лише на сайті - прив'язки до Raid-Helper не буває.
+  if (isEvent && body.rhEventId) throw new HttpError(400, "Подію не можна прив'язати до Discord");
   // Спрощений рейд (не ЦЛК/РС) - без софтів: софт-налаштування ігноруються.
   const withSofts = SOFT_INSTANCES.has(instance);
 
@@ -112,7 +116,7 @@ export async function handleCreateRaid(request, env, session) {
     await setRaidHelperLink(env.DB, id, rhEventId);
     await deleteUnmatchedEvent(env.DB, rhEventId);
     await syncRaidFromRaidHelper(env, await getRaid(env.DB, id), { throwOnError: false });
-  } else if (body.publishToDiscord === true && await isDefaultOfficer(env.DB, session.discordId)) {
+  } else if (!isEvent && body.publishToDiscord === true && await isDefaultOfficer(env.DB, session.discordId)) {
     // Галочка "Опублікувати в Discord" у формі - лише гільдійським офіцерам.
     await publishRaidToRaidHelper(env, await getRaid(env.DB, id));
   }

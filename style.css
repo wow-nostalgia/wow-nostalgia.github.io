@@ -3660,6 +3660,13 @@ body.raid-manager-detail-page .raid-content--simple #settingsLkOnlyLabel {
   display: none !important;
 }
 
+/* Подія "Різдвяна Лудоманія" (.raid-content--simple + --event): інфо-панель
+   не ховається - у ній умови участі в розіграші (renderGiveawayAnnounce).
+   Видимістю, як і в рейді, керує JS через hidden. */
+body.raid-manager-detail-page .raid-content--simple.raid-content--event #benchmarkPanel:not([hidden]) {
+  display: block !important;
+}
+
 body.raid-manager-detail-page .signup-roster {
   display: flex;
   flex-direction: column;
@@ -3838,6 +3845,14 @@ body.raid-manager-detail-page .signup-columns {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: 1rem 1.25rem;
+}
+
+/* Подія: записані одним списком (без колонок класів). */
+body.raid-manager-detail-page .signup-event-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
 }
 
 /* Телефон: дві колонки класів замість однієї довгої. */

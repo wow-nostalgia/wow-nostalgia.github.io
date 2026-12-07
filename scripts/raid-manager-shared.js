@@ -17,8 +17,16 @@ const INSTANCE_LABELS = {
   VOA: 'Склеп Аркавона',
   ULD: 'Ульдуар',
   TOC: 'Випробування хрестоносця',
-  ONY: 'Лігво Оніксії'
+  ONY: 'Лігво Оніксії',
+  XMAS: 'Різдвяна Лудоманія'
 };
+
+// Гільдійська подія (не рейд): створює лише адмін, запис - просто "Буду"
+// без персонажа й без Discord. Має збігатися з worker/src/instances.js.
+const EVENT_INSTANCES = new Set(['XMAS']);
+function isEventRaid(raid) {
+  return EVENT_INSTANCES.has(raid?.instance);
+}
 
 // Рейди з софт-резервами - ЦЛК і РС; решта WotLK (кнопка "Інші" у формі
 // створення) - спрощені: без софтів, передачі, бонусів, штрафів і логу.
@@ -35,7 +43,8 @@ const INSTANCE_DIFFICULTIES = {
   EOE: ['25N', '10N'],
   VOA: ['25N', '10N'],
   ULD: ['25N', '10N'],
-  ONY: ['25N', '10N']
+  ONY: ['25N', '10N'],
+  XMAS: ['25N']
 };
 
 function raidHasSofts(raid) {

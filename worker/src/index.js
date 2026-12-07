@@ -234,7 +234,7 @@ async function handleRaidSnapshot(request, env, raidId, session) {
     // Лише id і статус останнього розіграшу - деталі сторінка бере окремо.
     getGiveawaySummary(db, raidId).catch(() => null),
     // Чернетка розіграшу (офіцер формує призи) - позначка "скоро" на вкладці.
-    getGiveawayDraftStamp(db, raidId).catch(() => null)
+    getGiveawayDraftStamp(db, raid).catch(() => null)
   ]);
 
   // Офіцери (з персонажами) і персонажі лідера — лише лідеру й офіцерам рейду.

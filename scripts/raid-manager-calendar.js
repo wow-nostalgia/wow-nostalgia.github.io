@@ -174,7 +174,7 @@ function renderCalendar() {
 // Фон клітинки - мініатюри інстансів дня (Журнал підземель WoW,
 // images/instances/<CODE>.webp). Однакові рейди (два ЦЛК) - одна картинка;
 // N різних - N рівних діагональних смуг у порядку часу першого рейду.
-const INSTANCE_BG_CODES = new Set(['ICC', 'RS', 'NAXX', 'OS', 'EOE', 'VOA', 'ULD', 'TOC', 'ONY']);
+const INSTANCE_BG_CODES = new Set(['ICC', 'RS', 'NAXX', 'OS', 'EOE', 'VOA', 'ULD', 'TOC', 'ONY', 'XMAS']);
 
 // Смуга {a <= x + y <= b} одиничного квадрата (у %, x + y від 0 до 200) -
 // відсікання Сазерленда-Ходжмана двома півплощинами.
@@ -255,7 +255,7 @@ function renderDayPanel() {
     const count = document.createElement('span');
     count.className = 'raid-calendar-chip-signups';
     const extra = Number(raid.extra_count || 0);
-    count.textContent = `${Number(raid.signed_count || 0)}/${signupLimit(raid)}${extra ? ` (+${extra})` : ''}`;
+    count.textContent = signupCountText(raid, Number(raid.signed_count || 0), extra);
     count.setAttribute('aria-label', 'Записано');
     count.classList.add('tooltipped', 'tooltipped--n');
     chip.append(count, leader, status);

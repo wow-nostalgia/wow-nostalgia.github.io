@@ -396,7 +396,9 @@ const INSTANCE_LABELS_EN = {
   VOA: "Vault of Archavon",
   ULD: "Ulduar",
   TOC: "Trial of the Crusader",
-  ONY: "Onyxia's Lair"
+  ONY: "Onyxia's Lair",
+  // Гільдійська подія, а не назва з гри - однаково в обох мовах.
+  XMAS: "Різдвяна Лудоманія"
 };
 const DIFFICULTY_LABELS_EN = { "10N": "10 Normal", "10H": "10 Heroic", "25N": "25 Normal", "25H": "25 Heroic" };
 
