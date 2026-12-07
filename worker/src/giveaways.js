@@ -241,7 +241,9 @@ async function raidCharacterName(db, raidId, discordId) {
 // з логів потів (data/potion-stats.json - там усі учасники рейду, а в
 // raid-rosters.json склади неповні, частина порожня; дата - з адреси логу
 // uwu-logs .../reports/YY-MM-DD--...; кожен лог один раз, навіть якщо адреса
-// записана з / і без), canon - ім'я з урахуванням перейменувань
+// записана з / і без; рейд, який uwu-logs розбив на кілька логів, уже злитий
+// у potion-stats.json за data/raid-log-merges.json, тож лог = рейд; кілька
+// логів за одну дату - різні рейди), canon - ім'я з урахуванням перейменувань
 // (data/character-aliases.json). Імена - у нижньому регістрі. Кеш у пам'яті
 // ізоляту на годину: дані оновлюються раз на добу.
 let guildDataCache = null;
@@ -278,24 +280,16 @@ async function loadGuildData() {
   return guildDataCache;
 }
 
-// Рейди, де був хоч один персонаж профілю, і чи профіль у гільдії. Рейд -
-// це вечір (дата логу): вечір, розбитий на кілька логів, рахується один раз.
-// Спільне для умови guildMember і вкладки "Мої рейди" в профілі - щоб числа
-// там і там збігалися (і з "Відвідуваністю рейдів" в аналітиці).
-// { time, characters: імена з профілю, urls: логи вечора }.
+// Рейди (логи гільдії), де був хоч один персонаж профілю, і чи профіль у
+// гільдії. Спільне для умови guildMember і вкладки "Мої рейди" в профілі -
+// щоб числа там і там збігалися. characters - імена з профілю, що були в рейді.
 async function findProfileRaids(characterNames) {
   const data = await loadGuildData();
   const own = new Map(characterNames.map((n) => [data.canon(n), n]));
-  const byDay = new Map();
-  for (const r of data.raids) {
-    const chars = [...own].filter(([c]) => r.names.has(c)).map(([, n]) => n);
-    if (!chars.length) continue;
-    const day = byDay.get(r.time) || { time: r.time, characters: [], urls: [] };
-    chars.forEach((n) => { if (!day.characters.includes(n)) day.characters.push(n); });
-    day.urls.push(r.url);
-    byDay.set(r.time, day);
-  }
-  return { isMember: [...own.keys()].some((n) => data.members.has(n)), raids: [...byDay.values()] };
+  const raids = data.raids
+    .map((r) => ({ url: r.url, time: r.time, characters: [...own].filter(([c]) => r.names.has(c)).map(([, n]) => n) }))
+    .filter((r) => r.characters.length);
+  return { isMember: [...own.keys()].some((n) => data.members.has(n)), raids };
 }
 
 const legionSince = () => Date.now() - LEGION_PERIOD_DAYS * 864e5;
@@ -318,8 +312,8 @@ async function checkGuildMember(characterNames) {
 }
 
 // GET /auth/me/raids - рейди гравця для вкладки "Мої рейди" в профілі:
-// той самий підрахунок, що й умова розіграшу guildMember. Рядок - вечір;
-// logs - його логи, siteRaid - рейд на сайті, до якого офіцер прив'язав лог.
+// той самий підрахунок, що й умова розіграшу guildMember. siteRaid - рейд
+// на сайті, до якого офіцер прив'язав цей лог (якщо є).
 export async function handleListMyRaids(env, session) {
   const { results: chars } = await env.DB
     .prepare('SELECT character_name FROM user_characters WHERE discord_id = ? ORDER BY is_primary DESC, character_name')
@@ -341,11 +335,7 @@ export async function handleListMyRaids(env, session) {
   const byUrl = new Map(siteRaids.map((r) => [normLogUrl(r.potion_log_url), { id: r.id, title: r.title }]));
   const raids = found.raids
     .sort((a, b) => b.time - a.time)
-    .map((r) => ({
-      time: r.time,
-      characters: r.characters,
-      logs: r.urls.map((url) => ({ raidUrl: url, siteRaid: byUrl.get(normLogUrl(url)) || null }))
-    }));
+    .map((r) => ({ time: r.time, raidUrl: r.url, characters: r.characters, siteRaid: byUrl.get(normLogUrl(r.url)) || null }));
   return jsonResponse({
     raids,
     hasCharacters: names.length > 0,

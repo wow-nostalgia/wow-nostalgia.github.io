@@ -1306,23 +1306,17 @@ function renderMyRaids() {
     const charTd = document.createElement('td');
     charTd.textContent = r.characters.join(', ');
     const raidTd = document.createElement('td');
-    raidTd.className = 'account-my-raids-logs';
-    // Рядок - вечір; розбитий на кілька логів вечір має кілька посилань.
-    // Старий формат відповіді (лог на рядок) - поки деплой воркера не дійшов.
-    const logs = r.logs || [{ raidUrl: r.raidUrl, siteRaid: r.siteRaid }];
-    logs.forEach((log) => {
-      const link = document.createElement('a');
-      if (log.siteRaid) {
-        link.href = `../raid-manager/raid/?id=${encodeURIComponent(log.siteRaid.id)}`;
-        link.textContent = log.siteRaid.title;
-      } else {
-        link.href = log.raidUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'Лог uwu-logs';
-      }
-      raidTd.appendChild(link);
-    });
+    const link = document.createElement('a');
+    if (r.siteRaid) {
+      link.href = `../raid-manager/raid/?id=${encodeURIComponent(r.siteRaid.id)}`;
+      link.textContent = r.siteRaid.title;
+    } else {
+      link.href = r.raidUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Лог uwu-logs';
+    }
+    raidTd.appendChild(link);
     tr.append(dateTd, charTd, raidTd);
     myRaidsList.appendChild(tr);
   });

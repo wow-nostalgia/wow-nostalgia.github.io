@@ -175,53 +175,55 @@ function computeTopPlayersBySpec(rows, role, topN) {
 
 const RAID_ATTENDANCE_TOP = 20;
 
-// Рейд - вечір (дата логу): вечір, розбитий на кілька логів, рахується один
-// раз - так само, як умова розіграшу й "Мої рейди" в профілі (воркер).
-function addRaidDay(map, key, date) {
-  if (!map.has(key)) map.set(key, new Set());
-  map.get(key).add(date);
-}
-
 function computeRaidAttendance(potionStats, isIncluded) {
-  const days = new Map();
+  const counts = new Map();
 
   for (const raid of potionStats || []) {
-    if (raid.error || !raid.date) continue;
     for (const player of raid.players || []) {
-      if (isIncluded(player.name)) addRaidDay(days, player.name, raid.date);
+      if (!isIncluded(player.name)) continue;
+      counts.set(player.name, (counts.get(player.name) || 0) + 1);
     }
   }
 
-  return [...days.entries()]
-    .map(([name, set]) => ({ name, count: set.size }))
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count)
     .slice(0, RAID_ATTENDANCE_TOP);
 }
 
-// Акаунту вечір рахується один раз, навіть якщо в ньому були кілька його
-// персонажів (заміна персонажа посеред вечора). Розбивка по персонажах у
-// підказці - вечори кожного персонажа окремо, тож їхня сума може бути більшою.
+// Рейд рахується акаунту один раз, навіть якщо в лозі кілька його
+// персонажів (заміна персонажа посеред вечора) - так само, як умова розіграшу
+// й "Мої рейди" в профілі. Розбивка по персонажах у підказці - відвідування
+// кожного персонажа окремо, тож їхня сума може бути більшою за число рейдів.
 function computeRaidAttendanceByAccount(potionStats, characterOwnerNames) {
-  const days = new Map();
-  const charDays = new Map();
+  const counts = new Map();
+  const charCounts = new Map();
+  const seenLogs = new Set();
 
   for (const raid of potionStats || []) {
-    if (raid.error || !raid.date) continue;
+    const logKey = String(raid.raidUrl || '').trim().replace(/\/+$/, '').toLowerCase();
+    if (seenLogs.has(logKey)) continue;
+    seenLogs.add(logKey);
+    const counted = new Set();
     for (const player of raid.players || []) {
       const accountName = characterOwnerNames.get(player.name);
       if (!accountName) continue;
-      addRaidDay(days, accountName, raid.date);
-      if (!charDays.has(accountName)) charDays.set(accountName, new Map());
-      addRaidDay(charDays.get(accountName), player.name, raid.date);
+      if (!counted.has(accountName)) {
+        counted.add(accountName);
+        counts.set(accountName, (counts.get(accountName) || 0) + 1);
+      }
+      if (!charCounts.has(accountName)) charCounts.set(accountName, new Map());
+      const chars = charCounts.get(accountName);
+      chars.set(player.name, (chars.get(player.name) || 0) + 1);
     }
   }
 
-  return [...days.entries()]
-    .map(([name, set]) => ({
+  return [...counts.entries()]
+    .map(([name, count]) => ({
       name,
-      count: set.size,
-      characters: [...charDays.get(name).entries()]
-        .map(([charName, charSet]) => ({ name: charName, count: charSet.size }))
+      count,
+      characters: [...charCounts.get(name).entries()]
+        .map(([charName, charCount]) => ({ name: charName, count: charCount }))
         .sort((a, b) => b.count - a.count)
     }))
     .sort((a, b) => b.count - a.count)

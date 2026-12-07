@@ -6311,10 +6311,6 @@ body.account-page #raidsTabPane .account-chars-hint {
   max-width: 40rem;
 }
 
-body.account-page .account-my-raids-logs a + a {
-  margin-left: var(--space-5);
-}
-
 body.account-page .account-my-raids-table td:first-child {
   white-space: nowrap;
   width: 1%;
