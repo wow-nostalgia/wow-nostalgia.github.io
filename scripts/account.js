@@ -1258,8 +1258,7 @@ function fillMyRaidsPeriods(data) {
   const years = new Set([currentKyivYear()]);
   data.raids.forEach((r) => years.add(String(new Date(r.time).getUTCFullYear())));
   const options = [
-    ['half', 'Пів року (як у розіграші)'],
-    ['3m', '3 місяці'],
+    ['half', 'Пів року'],
     ...[...years].sort((a, b) => b.localeCompare(a)).map((y) => [y, y]),
     ['all', 'Весь час']
   ];
@@ -1279,7 +1278,6 @@ function renderMyRaids() {
   const period = myRaidsPeriod.value;
   let raids = data.raids;
   if (period === 'half') raids = raids.filter((r) => r.time >= data.legion.since);
-  else if (period === '3m') raids = raids.filter((r) => r.time >= Date.now() - 91 * 864e5);
   else if (/^\d{4}$/.test(period)) raids = raids.filter((r) => String(new Date(r.time).getUTCFullYear()) === period);
 
   if (!data.hasCharacters) {
