@@ -688,7 +688,10 @@ export async function handleSaveGiveawayDraft(request, env, raid, session) {
     return { gold: Math.max(1, Math.min(MAX_GOLD, Math.floor(Number(p?.gold)) || 1)), count: 1, hidden: Boolean(p?.hidden) };
   }).filter((p) => p.gold != null || p.itemId > 0);
 
-  if (!prizes.length || raid.status === 'completed') {
+  // Подія до першого розіграшу: анонс з умовами видно з її створення, тож
+  // умови зберігаються й без призів (інакше гравці бачили б не ті умови).
+  const keepEmpty = isEventRaid(raid) && !(await getGiveawaySummary(db, raid.id));
+  if ((!prizes.length && !keepEmpty) || raid.status === 'completed') {
     await db.prepare('DELETE FROM raid_giveaway_drafts WHERE raid_id = ?').bind(raid.id).run();
     return jsonResponse({ ok: true, draft: false });
   }

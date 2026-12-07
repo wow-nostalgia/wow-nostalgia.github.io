@@ -263,8 +263,10 @@ function initRaidGiveaway(opts) {
     }));
   }
 
+  // '' - чернетки немає. У події умови зберігаються й без призів (анонс з
+  // умовами там видно з самого створення).
   function draftSig(prizes, criteria) {
-    return prizes.length ? JSON.stringify({ prizes, criteria }) : '';
+    return prizes.length || opts.isEvent ? JSON.stringify({ prizes, criteria }) : '';
   }
 
   function localDraftPrizes() {
@@ -280,7 +282,9 @@ function initRaidGiveaway(opts) {
       const prizes = localDraftPrizes();
       const criteria = currentCriteria();
       const sig = draftSig(prizes, criteria);
-      if (serverDraftSig !== null && sig === serverDraftSig) return;
+      // Що на сервері, ще невідомо - не перезаписуємо його локальними
+      // галочками за замовчуванням; applyState сам вирішить, коли дізнається.
+      if (serverDraftSig === null || sig === serverDraftSig) return;
       try {
         await apiCall('PUT', `/raids/${raidId}/giveaway/draft`, { token: getSessionToken(), body: { prizes, criteria } });
         serverDraftSig = sig;
@@ -385,9 +389,22 @@ function initRaidGiveaway(opts) {
       .map((r) => `${r.id}:${r.status}:${r.delivered ? 1 : 0}`).join('|');
     const prevSig = state ? resultsSig(state) : null;
     state = data;
-    if (opts.isOfficer()) {
+    // Заглушка зі snapshot (розіграшів ще не було) поля upcoming не має - що
+    // в чернетці на сервері, з неї невідомо.
+    if (opts.isOfficer() && 'upcoming' in data) {
       const up = data.upcoming;
+      const firstSync = serverDraftSig === null;
       serverDraftSig = up && Array.isArray(up.prizes) ? draftSig(up.prizes, up.criteria) : '';
+      if (firstSync && catalog?.prizes) {
+        // Каталог (і форма) готові раніше за стан сервера: локальних призів
+        // немає - беремо умови із сервера; є - досилаємо їх на сервер.
+        if (!selected.length && up && Array.isArray(up.prizes)) {
+          loadDraft(); // призи й умови серверної чернетки
+          renderSelected();
+        } else if (selected.length) {
+          scheduleDraftPush();
+        }
+      }
     }
     if (prevSig !== null && resultsSig(state) !== prevSig) opts.onResultsChange?.();
     // Рулетка - для раунду, що щойно закрився (на очах у гравця або нещодавно).
