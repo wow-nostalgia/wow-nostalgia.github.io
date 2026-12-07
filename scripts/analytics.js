@@ -189,15 +189,27 @@ function computeRaidAttendance(potionStats, isIncluded) {
     .slice(0, 15);
 }
 
+// Рейд рахується акаунту один раз, навіть якщо в лозі кілька його
+// персонажів (заміна персонажа посеред вечора) - так само, як умова розіграшу
+// й "Мої рейди" в профілі. Розбивка по персонажах у підказці - відвідування
+// кожного персонажа окремо, тож їхня сума може бути більшою за число рейдів.
 function computeRaidAttendanceByAccount(potionStats, characterOwnerNames) {
   const counts = new Map();
   const charCounts = new Map();
+  const seenLogs = new Set();
 
   for (const raid of potionStats || []) {
+    const logKey = String(raid.raidUrl || '').trim().replace(/\/+$/, '').toLowerCase();
+    if (seenLogs.has(logKey)) continue;
+    seenLogs.add(logKey);
+    const counted = new Set();
     for (const player of raid.players || []) {
       const accountName = characterOwnerNames.get(player.name);
       if (!accountName) continue;
-      counts.set(accountName, (counts.get(accountName) || 0) + 1);
+      if (!counted.has(accountName)) {
+        counted.add(accountName);
+        counts.set(accountName, (counts.get(accountName) || 0) + 1);
+      }
       if (!charCounts.has(accountName)) charCounts.set(accountName, new Map());
       const chars = charCounts.get(accountName);
       chars.set(player.name, (chars.get(player.name) || 0) + 1);

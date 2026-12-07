@@ -238,11 +238,15 @@ async function raidCharacterName(db, raidId, discordId) {
 }
 
 // Гільдія з даних сайту: members - імена гільдійців, raids - [{ time, names }]
-// зі складів рейдів (data/raid-rosters.json; дата - з адреси логу uwu-logs
-// .../reports/YY-MM-DD--...), canon - ім'я з урахуванням перейменувань
+// з логів потів (data/potion-stats.json - там усі учасники рейду, а в
+// raid-rosters.json склади неповні, частина порожня; дата - з адреси логу
+// uwu-logs .../reports/YY-MM-DD--...; кожен лог один раз, навіть якщо адреса
+// записана з / і без), canon - ім'я з урахуванням перейменувань
 // (data/character-aliases.json). Імена - у нижньому регістрі. Кеш у пам'яті
 // ізоляту на годину: дані оновлюються раз на добу.
 let guildDataCache = null;
+
+const normLogUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
 
 async function fetchSiteJson(name) {
   const res = await fetch(`${SITE_DATA_URL}/${name}`);
@@ -252,9 +256,9 @@ async function fetchSiteJson(name) {
 
 async function loadGuildData() {
   if (guildDataCache && Date.now() - guildDataCache.at < GUILD_DATA_TTL_MS) return guildDataCache;
-  const [players, rosters, aliases] = await Promise.all([
+  const [players, logs, aliases] = await Promise.all([
     fetchSiteJson('players.json'),
-    fetchSiteJson('raid-rosters.json'),
+    fetchSiteJson('potion-stats.json'),
     fetchSiteJson('character-aliases.json').catch(() => ({}))
   ]);
   const aliasMap = new Map(Object.entries(aliases || {})
@@ -263,10 +267,11 @@ async function loadGuildData() {
   const canon = (name) => aliasMap.get(lower(name)) || lower(name);
   const raids = [];
   const seen = new Set();
-  for (const r of rosters || []) {
+  for (const r of logs || []) {
     const m = /\/reports\/(\d{2})-(\d{2})-(\d{2})--/.exec(r.raidUrl || '');
-    if (!m || seen.has(r.raidUrl)) continue;
-    seen.add(r.raidUrl);
+    const key = normLogUrl(r.raidUrl);
+    if (r.error || !m || seen.has(key)) continue;
+    seen.add(key);
     raids.push({ url: r.raidUrl, time: Date.UTC(2000 + Number(m[1]), Number(m[2]) - 1, Number(m[3])), names: new Set((r.players || []).map((p) => canon(p.name))) });
   }
   guildDataCache = { at: Date.now(), members: new Set((players || []).map((p) => canon(p.name))), raids, canon };
@@ -303,8 +308,6 @@ async function checkGuildMember(characterNames) {
   if (count >= LEGION_MIN_RAIDS) return { ok: true };
   return { ok: false, note: `Легіонер: ${count}/${LEGION_MIN_RAIDS} рейдів за пів року` };
 }
-
-const normLogUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
 
 // GET /auth/me/raids - рейди гравця для вкладки "Мої рейди" в профілі:
 // той самий підрахунок, що й умова розіграшу guildMember. siteRaid - рейд
