@@ -50,6 +50,7 @@ import { syncUpcomingRaids, importRaidHelperEvents } from './raid-helper.js';
 import { sendDueReminders, handleListReminders, handleCreateReminder, handleDeleteReminder } from './discord-reminders.js';
 import {
   getGiveawaySummary,
+  handleGiveawayStats,
   getGiveawayDraftStamp,
   handleSaveGiveawayDraft,
   handleGetGiveaway,
@@ -599,6 +600,11 @@ async function route(request, env) {
   // Публічний (без логіну) - глобальні налаштування сайту (зимовий режим).
   if (parts[2] === 'site' && parts[3] === 'settings' && request.method === 'GET') {
     return handleGetSiteSettings(request, env);
+  }
+
+  // Публічна статистика розіграшів (сторінка "Гільдійська аналітика").
+  if (parts[2] === 'giveaways' && parts[3] === 'stats' && request.method === 'GET') {
+    return handleGiveawayStats(request, env);
   }
 
   // Публічний (без логіну) — для тултіпів "ім'я основного персонажа/акаунту"

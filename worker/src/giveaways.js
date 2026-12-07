@@ -26,6 +26,11 @@ const MAX_ROUNDS = 50;
 const MAX_QUANTITY = 20;
 const MAX_GOLD = 10000;
 const CRITERIA_KEYS = ['signup', 'gearScore', 'softs', 'noPenalties'];
+// Раунд справді розігрували (для r - raid_giveaway_rounds, g - raid_giveaways):
+// не "void" лота, до якого черга не дійшла (раунд не почався) чи який
+// перервало дострокове скасування розіграшу.
+const PLAYED_ROUND_SQL = `NOT (r.status = 'void' AND (r.starts_at IS NULL
+  OR (g.status = 'cancelled' AND g.finished_at IS NOT NULL AND r.ends_at > g.finished_at)))`;
 
 function nowIso(ms = Date.now()) {
   return new Date(ms).toISOString();
@@ -418,10 +423,8 @@ export async function handleListGiveawayWinners(request, env, raid) {
       `SELECT r.*, g.id AS giveaway_id, g.created_by AS giveaway_by, g.created_at AS giveaway_at
        FROM raid_giveaway_rounds r JOIN raid_giveaways g ON g.id = r.giveaway_id
        WHERE g.raid_id = ? AND r.status IN ('done', 'void', 'rerolled')
-         -- Розіграш зупинили достроково: лоти, які так і не розіграли (раунд
-         -- не почався або його перервало скасування), - не результат.
-         AND NOT (r.status = 'void' AND (r.starts_at IS NULL
-           OR (g.status = 'cancelled' AND g.finished_at IS NOT NULL AND r.ends_at > g.finished_at)))
+         -- Лоти, які так і не розіграли (дострокове скасування), - не результат.
+         AND ${PLAYED_ROUND_SQL}
        ORDER BY g.id ASC, r.position ASC`
     )
     .bind(raid.id)
@@ -769,4 +772,132 @@ export async function handleNextGiveawayRound(request, env, raid, session) {
   }
   await startNextRound(db, giveaway);
   return jsonResponse(await giveawayState(db, raid, session));
+}
+
+// ---------- статистика для сторінки аналітики ----------
+
+// Публічна (без логіну) статистика розіграшів за весь час: GET /giveaways/stats.
+// Рахуються лише справді зіграні раунди (PLAYED_ROUND_SQL); перекинуті
+// ("rerolled") - ні, їх замінив новий раунд. Гравець - Discord-акаунт: виграші
+// різними персонажами одного гравця сходяться в один рядок, ім'я - основного
+// персонажа. Відповідь кешується (Cache API) - сторінку аналітики дивляться
+// часто, а дані змінюються лише під час розіграшів.
+const STATS_CACHE_TTL_S = 300;
+const STATS_CACHE_KEY = 'https://giveaway-stats.cache/v1';
+const STATS_TOP_PRIZES = 10;
+
+async function computeGiveawayStats(db) {
+  await loadCatalog(db);
+  const [{ results: rounds }, { results: rolls }, { results: chars }] = await Promise.all([
+    db.prepare(
+      `SELECT r.id, r.giveaway_id, r.status, r.item_id, r.gold, r.quantity, r.winner_discord_id, r.winner_name
+       FROM raid_giveaway_rounds r JOIN raid_giveaways g ON g.id = r.giveaway_id
+       WHERE r.status IN ('done', 'void') AND ${PLAYED_ROUND_SQL}
+       ORDER BY r.id ASC`
+    ).all(),
+    db.prepare(
+      `SELECT x.round_id, x.discord_id, x.player_name, x.roll
+       FROM raid_giveaway_rolls x
+       JOIN raid_giveaway_rounds r ON r.id = x.round_id
+       JOIN raid_giveaways g ON g.id = r.giveaway_id
+       WHERE r.status IN ('done', 'void') AND ${PLAYED_ROUND_SQL}
+       ORDER BY x.created_at ASC`
+    ).all(),
+    db.prepare('SELECT discord_id, character_name, class_name, is_primary FROM user_characters').all()
+  ]);
+
+  const primaryByUser = new Map();
+  const classByName = new Map();
+  for (const c of chars) {
+    if (c.is_primary) primaryByUser.set(c.discord_id, c.character_name);
+    if (c.class_name) classByName.set(lower(c.character_name), c.class_name);
+  }
+
+  const players = new Map();
+  const player = (discordId, name) => {
+    let p = players.get(discordId);
+    if (!p) {
+      p = { discordId, lastName: name, wins: 0, gold: 0, prizes: new Map(), rounds: new Set(), rollSum: 0, rollCount: 0 };
+      players.set(discordId, p);
+    }
+    if (name) p.lastName = name;
+    return p;
+  };
+  const prizeKey = (r) => (r.gold != null ? 'gold' : `i${r.item_id}`);
+  const prizeInfo = (r) => {
+    if (r.gold != null) return { type: 'gold' };
+    const item = catalogById.get(r.item_id);
+    return { type: 'item', itemId: r.item_id, name: item?.name || `#${r.item_id}`, icon: item?.icon || 'inv_misc_questionmark', quality: item?.quality ?? 1 };
+  };
+
+  const prizeTop = new Map();
+  const giveawayIds = new Set();
+  let wonRounds = 0;
+  let goldGiven = 0;
+  for (const r of rounds) {
+    giveawayIds.add(r.giveaway_id);
+    const quantity = r.quantity || 1;
+    const key = prizeKey(r);
+    const top = prizeTop.get(key) || { ...prizeInfo(r), times: 0, quantity: 0, gold: 0 };
+    top.times += 1;
+    top.quantity += quantity;
+    if (r.gold != null) top.gold += r.gold * quantity;
+    prizeTop.set(key, top);
+
+    if (r.status !== 'done' || !r.winner_discord_id) continue;
+    wonRounds += 1;
+    const p = player(r.winner_discord_id, r.winner_name);
+    p.wins += 1;
+    if (r.gold != null) {
+      p.gold += r.gold * quantity;
+      goldGiven += r.gold * quantity;
+    } else {
+      const won = p.prizes.get(key) || { ...prizeInfo(r), times: 0, quantity: 0 };
+      won.times += 1;
+      won.quantity += quantity;
+      p.prizes.set(key, won);
+    }
+  }
+  for (const x of rolls) {
+    const p = player(x.discord_id, x.player_name);
+    p.rounds.add(x.round_id);
+    p.rollSum += x.roll;
+    p.rollCount += 1;
+  }
+
+  const playerList = [...players.values()].map((p) => {
+    const name = primaryByUser.get(p.discordId) || p.lastName;
+    return {
+      name,
+      className: classByName.get(lower(name)) || null,
+      wins: p.wins,
+      gold: p.gold,
+      prizes: [...p.prizes.values()].sort((a, b) => b.quantity - a.quantity),
+      rounds: p.rounds.size,
+      avgRoll: p.rollCount ? Math.round((p.rollSum / p.rollCount) * 10) / 10 : null
+    };
+  }).sort((a, b) => b.wins - a.wins || b.gold - a.gold || b.rounds - a.rounds || a.name.localeCompare(b.name, 'uk'));
+
+  return {
+    generatedAt: nowIso(),
+    totals: {
+      giveaways: giveawayIds.size,
+      prizesWon: wonRounds,
+      goldGiven,
+      winners: playerList.filter((p) => p.wins > 0).length
+    },
+    players: playerList,
+    prizes: [...prizeTop.values()].sort((a, b) => b.times - a.times || b.quantity - a.quantity).slice(0, STATS_TOP_PRIZES)
+  };
+}
+
+export async function handleGiveawayStats(request, env) {
+  const cache = caches.default;
+  const cached = await cache.match(STATS_CACHE_KEY);
+  if (cached) return new Response(cached.body, cached);
+  const response = new Response(JSON.stringify(await computeGiveawayStats(env.DB)), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${STATS_CACHE_TTL_S}` }
+  });
+  await cache.put(STATS_CACHE_KEY, response.clone());
+  return response;
 }

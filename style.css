@@ -2166,6 +2166,165 @@ body.analytics-page .analytics-chart-section h3 {
   color: var(--color-text-strong);
 }
 
+/* ---- Лудоманія: статистика розіграшів (scripts/analytics-giveaways.js) ---- */
+body.analytics-page .giveaway-stats[hidden] {
+  display: none;
+}
+
+/* Без цього широка таблиця розтягує колонки сітки аналітики (і всі картки
+   разом з нею) ширше за екран - а має прокручуватись у своїй обгортці. */
+body.analytics-page .giveaway-stats {
+  min-width: 0;
+}
+
+body.analytics-page .giveaway-stats-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+body.analytics-page .giveaway-stats-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border-mid);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-soft);
+}
+
+body.analytics-page .giveaway-stats-tile-value {
+  color: var(--color-text-strong);
+  font-size: 1.3rem;
+  font-weight: var(--font-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
+}
+
+body.analytics-page .giveaway-stats-tile-label {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+}
+
+body.analytics-page .giveaway-stats-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+body.analytics-page .giveaway-stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+body.analytics-page .giveaway-stats-table th,
+body.analytics-page .giveaway-stats-table td {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-size: var(--font-size-base);
+  white-space: nowrap;
+}
+
+body.analytics-page .giveaway-stats-table th {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-medium);
+  background-color: var(--color-active);
+}
+
+body.analytics-page .giveaway-stats-table td {
+  color: var(--color-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+body.analytics-page .giveaway-stats-table .ranking-table-numeric {
+  text-align: right;
+}
+
+body.analytics-page .giveaway-stats-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+body.analytics-page .giveaway-stats-table tbody tr:hover {
+  background-color: var(--color-hover);
+}
+
+body.analytics-page .giveaway-stats-table .sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+body.analytics-page .giveaway-stats-table .sort-indicator {
+  margin-left: 0.3rem;
+  opacity: 0.85;
+}
+
+body.analytics-page .giveaway-stats-table .sortable.active {
+  color: var(--color-link);
+}
+
+body.analytics-page .giveaway-stats-name {
+  font-weight: var(--font-weight-medium);
+}
+
+/* Призи гравця - іконки з кількістю; ім'я - у підказці. Колонка може бути
+   довгою - переносимо рядок, а не розтягуємо таблицю. */
+body.analytics-page .giveaway-stats-prizes-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  min-width: 10rem;
+  white-space: normal;
+}
+
+body.analytics-page .giveaway-stats-prize {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+body.analytics-page .giveaway-stats-icon {
+  flex: none;
+  border: 1px solid var(--color-border-mid);
+  border-radius: var(--radius-sm);
+}
+
+body.analytics-page .giveaway-stats-qty {
+  color: var(--color-text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+body.analytics-page .giveaway-stats-prizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.4rem 1.2rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.analytics-page .giveaway-stats-prize-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+body.analytics-page .giveaway-stats-prize-name {
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.analytics-page .giveaway-stats-prize-meta {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 body.analytics-page .analytics-scope-chip {
   flex-shrink: 0;
   padding: 0.15rem 0.55rem;
@@ -5325,7 +5484,8 @@ body.raid-manager-detail-page #raidItemTooltip .moneycopper { color: var(--wow-m
    на .raid-softs-col (де звичайний .tooltipped::after обрізався б). */
 body.raid-manager-detail-page #raidBtnTooltip,
 body.raid-manager-page #raidBtnTooltip,
-body.shard-queue-page #raidBtnTooltip {
+body.shard-queue-page #raidBtnTooltip,
+body.analytics-page #raidBtnTooltip {
   position: fixed;
   z-index: var(--z-tooltip-local);
   padding: 0.25rem 0.6rem;
@@ -5344,7 +5504,8 @@ body.shard-queue-page #raidBtnTooltip {
 
 body.raid-manager-detail-page #raidBtnTooltip[hidden],
 body.raid-manager-page #raidBtnTooltip[hidden],
-body.shard-queue-page #raidBtnTooltip[hidden] {
+body.shard-queue-page #raidBtnTooltip[hidden],
+body.analytics-page #raidBtnTooltip[hidden] {
   display: none;
 }
 
