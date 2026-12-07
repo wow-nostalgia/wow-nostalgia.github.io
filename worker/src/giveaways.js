@@ -425,6 +425,13 @@ async function upcomingView(db, raid, session, isOfficer, giveaway) {
   return view;
 }
 
+// Скільки лотів гравець виграв у цьому розіграші. Перекинуті (rerolled) не
+// рахуються - приз тоді дістався іншому.
+export const GIVEAWAY_MAX_WINS = 3;
+function countWins(rounds, discordId) {
+  return rounds.filter((r) => r.status === 'done' && r.winner_discord_id === discordId).length;
+}
+
 async function giveawayState(db, raid, session) {
   await loadCatalog(db);
   const giveaway = await getLatestGiveaway(db, raid.id);
@@ -444,10 +451,14 @@ async function giveawayState(db, raid, session) {
   if (giveaway.status === 'active') {
     const eligibility = await checkGiveawayEligibility(db, raid, criteria, session.discordId);
     const myRoll = active ? rolls.find((r) => r.round_id === active.id && r.discord_id === session.discordId) : null;
+    const wins = countWins(rounds, session.discordId);
     me = {
       discordId: session.discordId,
       ...eligibility,
       excluded: Boolean(active && active.excluded_discord_id === session.discordId),
+      wins,
+      // Свій рол у поточному раунді лишається видно, навіть якщо ліміт уже вибрано.
+      winLimitReached: wins >= GIVEAWAY_MAX_WINS && !myRoll,
       roll: myRoll ? myRoll.roll : null
     };
   }
@@ -723,6 +734,9 @@ export async function handleGiveawayRoll(request, env, raid, session) {
   }
   if (active.excluded_discord_id === session.discordId) {
     throw new HttpError(403, 'Цей приз перекидається без тебе - ти вже його вигравав');
+  }
+  if (countWins(rounds, session.discordId) >= GIVEAWAY_MAX_WINS) {
+    throw new HttpError(403, `Ти вже виграв ${GIVEAWAY_MAX_WINS} лоти в цьому розіграші - решту призів розіграють без тебе`);
   }
   const { eligible, missing } = await checkGiveawayEligibility(db, raid, parseCriteria(giveaway.criteria), session.discordId);
   if (!eligible) throw new HttpError(403, missing.join('; '));

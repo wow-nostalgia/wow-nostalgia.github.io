@@ -8605,6 +8605,15 @@ body.raid-manager-detail-page .giveaway-upcoming-item--fail svg {
   color: var(--color-danger);
 }
 
+/* Загальне правило розіграшу (ліміт виграшів) - не умова, тому без ✓/✗. */
+body.raid-manager-detail-page .giveaway-upcoming-item--rule {
+  color: var(--color-text-faint);
+}
+
+body.raid-manager-detail-page .giveaway-upcoming-item--rule svg {
+  color: var(--color-link);
+}
+
 body.raid-manager-detail-page .giveaway-upcoming-note {
   flex-basis: 100%;
   padding-left: calc(16px + 0.45rem);

@@ -158,6 +158,8 @@ const GIVEAWAY_SLOT_JACKPOT_ICON = 'inv_misc_coin_01';
 const GIVEAWAY_SLOT_FILLER_ICONS = ['inv_misc_herb_flamecap', 'inv_alchemy_endlessflask_04', 'inv_misc_fish_52',
   'inv_jewelcrafting_gem_37', 'inv_jewelcrafting_gem_42', 'inv_misc_enggizmos_32'];
 const GIVEAWAY_SLOT_SYMBOLS = 7;
+// Ліміт виграшів на гравця за один розіграш (як GIVEAWAY_MAX_WINS воркера).
+const GIVEAWAY_MAX_WINS = 3;
 const GIVEAWAY_SLOT_MAX_SPEED = 0.022; // комірок за мс
 const GIVEAWAY_SLOT_PAD = 2; // копії комірок на краях стрічки - прокрутка по колу без шва
 
@@ -734,6 +736,8 @@ function initRaidGiveaway(opts) {
 
   // ---------- анонс "розіграш скоро" (вкладка "Лудоманія", гравцям) ----------
 
+  // Octicons info-16.
+  const INFO_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>';
   // Octicons check-16 / x-16.
   const CHECK_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>';
 
@@ -767,7 +771,6 @@ function initRaidGiveaway(opts) {
       li.className = 'giveaway-upcoming-item giveaway-upcoming-item--ok';
       li.textContent = 'Умов немає - беруть участь усі.';
       list.appendChild(li);
-      return;
     }
     enabled.forEach((c) => {
       const check = up.checks?.[c.key];
@@ -789,6 +792,15 @@ function initRaidGiveaway(opts) {
       }
       list.appendChild(li);
     });
+    // Правило для всіх розіграшів, не умова: без ✓/✗, з іконкою "інфо".
+    const rule = document.createElement('li');
+    rule.className = 'giveaway-upcoming-item giveaway-upcoming-item--rule';
+    rule.insertAdjacentHTML('beforeend', INFO_ICON);
+    const ruleText = document.createElement('span');
+    ruleText.className = 'giveaway-upcoming-text';
+    ruleText.textContent = `Один гравець виграє не більше ${GIVEAWAY_MAX_WINS} лотів за розіграш - далі призи розігрують без нього.`;
+    rule.appendChild(ruleText);
+    list.appendChild(rule);
   }
 
   // Режим фокусу: поки банер розгорнутий, решта сторінки розмита й
@@ -1001,6 +1013,9 @@ function initRaidGiveaway(opts) {
       mine.textContent = `Твій рол: ${me.roll}`;
       action.classList.add('giveaway-action--slot');
       action.append(slot.el, mine);
+    } else if (me?.winLimitReached) {
+      action.textContent = `Ти вже виграв ${GIVEAWAY_MAX_WINS} лоти в цьому розіграші - решту призів розіграють без тебе. Дай шанс іншим!`;
+      action.classList.add('giveaway-action--note');
     } else if (me?.excluded) {
       action.textContent = 'Цей приз перекидається без тебе - ти вже його вигравав.';
       action.classList.add('giveaway-action--note');
