@@ -56,6 +56,7 @@ import {
   handleGetGiveaway,
   handleListGiveawayPrizes,
   handleListGiveawayWinners,
+  handleListMyRaids,
   handleStartGiveaway,
   handleGiveawayRoll,
   handleCancelGiveaway,
@@ -181,6 +182,7 @@ async function routeAuth(request, env, parts) {
   if (sub === 'discord' && sub2 === 'callback' && method === 'POST') return handleDiscordCallback(request, env);
   if (sub === 'me' && !sub2 && method === 'GET') return handleGetMe(request, env);
   if (sub === 'me' && sub2 === 'preferences' && method === 'PATCH') return handleUpdatePreferences(request, env);
+  if (sub === 'me' && sub2 === 'raids' && !sub3 && method === 'GET') return handleListMyRaids(env, await requireSession(env.DB, request));
 
   if (sub === 'me' && sub2 === 'characters') {
     if (!sub3) {

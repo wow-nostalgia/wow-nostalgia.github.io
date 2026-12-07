@@ -267,28 +267,76 @@ async function loadGuildData() {
     const m = /\/reports\/(\d{2})-(\d{2})-(\d{2})--/.exec(r.raidUrl || '');
     if (!m || seen.has(r.raidUrl)) continue;
     seen.add(r.raidUrl);
-    raids.push({ time: Date.UTC(2000 + Number(m[1]), Number(m[2]) - 1, Number(m[3])), names: new Set((r.players || []).map((p) => canon(p.name))) });
+    raids.push({ url: r.raidUrl, time: Date.UTC(2000 + Number(m[1]), Number(m[2]) - 1, Number(m[3])), names: new Set((r.players || []).map((p) => canon(p.name))) });
   }
   guildDataCache = { at: Date.now(), members: new Set((players || []).map((p) => canon(p.name))), raids, canon };
   return guildDataCache;
 }
 
+// Рейди (логи гільдії), де був хоч один персонаж профілю, і чи профіль у
+// гільдії. Спільне для умови guildMember і вкладки "Мої рейди" в профілі -
+// щоб числа там і там збігалися. characters - імена з профілю, що були в рейді.
+async function findProfileRaids(characterNames) {
+  const data = await loadGuildData();
+  const own = new Map(characterNames.map((n) => [data.canon(n), n]));
+  const raids = data.raids
+    .map((r) => ({ url: r.url, time: r.time, characters: [...own].filter(([c]) => r.names.has(c)).map(([, n]) => n) }))
+    .filter((r) => r.characters.length);
+  return { isMember: [...own.keys()].some((n) => data.members.has(n)), raids };
+}
+
+const legionSince = () => Date.now() - LEGION_PERIOD_DAYS * 864e5;
+
 // { ok, note } для умови guildMember за іменами персонажів профілю.
 async function checkGuildMember(characterNames) {
   if (!characterNames.length) return { ok: false, note: 'Немає персонажів у профілі' };
-  let data;
+  let found;
   try {
-    data = await loadGuildData();
+    found = await findProfileRaids(characterNames);
   } catch (err) {
     console.error('[giveaway] guild data', err.message);
     return { ok: false, note: 'Не вдалося перевірити гільдію - спробуй пізніше' };
   }
-  const own = new Set(characterNames.map(data.canon));
-  if ([...own].some((n) => data.members.has(n))) return { ok: true };
-  const since = Date.now() - LEGION_PERIOD_DAYS * 864e5;
-  const count = data.raids.filter((r) => r.time >= since && [...own].some((n) => r.names.has(n))).length;
+  if (found.isMember) return { ok: true };
+  const since = legionSince();
+  const count = found.raids.filter((r) => r.time >= since).length;
   if (count >= LEGION_MIN_RAIDS) return { ok: true };
   return { ok: false, note: `Легіонер: ${count}/${LEGION_MIN_RAIDS} рейдів за пів року` };
+}
+
+const normLogUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+
+// GET /auth/me/raids - рейди гравця для вкладки "Мої рейди" в профілі:
+// той самий підрахунок, що й умова розіграшу guildMember. siteRaid - рейд
+// на сайті, до якого офіцер прив'язав цей лог (якщо є).
+export async function handleListMyRaids(env, session) {
+  const { results: chars } = await env.DB
+    .prepare('SELECT character_name FROM user_characters WHERE discord_id = ? ORDER BY is_primary DESC, character_name')
+    .bind(session.discordId)
+    .all();
+  const names = chars.map((c) => c.character_name);
+  let found = { isMember: false, raids: [] };
+  if (names.length) {
+    try {
+      found = await findProfileRaids(names);
+    } catch (err) {
+      console.error('[my-raids] guild data', err.message);
+      throw new HttpError(503, 'Не вдалося завантажити дані рейдів - спробуй пізніше');
+    }
+  }
+  const { results: siteRaids } = await env.DB
+    .prepare("SELECT id, title, potion_log_url FROM raids WHERE potion_log_url IS NOT NULL AND potion_log_url <> ''")
+    .all();
+  const byUrl = new Map(siteRaids.map((r) => [normLogUrl(r.potion_log_url), { id: r.id, title: r.title }]));
+  const raids = found.raids
+    .sort((a, b) => b.time - a.time)
+    .map((r) => ({ time: r.time, raidUrl: r.url, characters: r.characters, siteRaid: byUrl.get(normLogUrl(r.url)) || null }));
+  return jsonResponse({
+    raids,
+    hasCharacters: names.length > 0,
+    guildMember: found.isMember,
+    legion: { minRaids: LEGION_MIN_RAIDS, periodDays: LEGION_PERIOD_DAYS, since: legionSince() }
+  });
 }
 
 // { eligible, missing: [текст для гравця], checks: { ключ умови: { ok, note } } } -

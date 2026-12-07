@@ -1234,6 +1234,114 @@ logoutBtn.addEventListener('click', async () => {
   window.location.reload();
 });
 
+// Вкладка "Мої рейди": логи гільдії з персонажами профілю - той самий
+// підрахунок, що й умова розіграшу guildMember (воркер, /auth/me/raids).
+// "Пів року" бере межу з відповіді воркера, тож число збігається з умовою.
+const raidsTabPane = document.getElementById('raidsTabPane');
+const myRaidsPeriod = document.getElementById('myRaidsPeriod');
+const myRaidsSummary = document.getElementById('myRaidsSummary');
+const myRaidsList = document.getElementById('myRaidsList');
+const myRaidsWrap = raidsTabPane.querySelector('.account-my-raids-wrap');
+const myRaidsStatus = document.getElementById('myRaidsStatus');
+let myRaidsData = null;
+
+function raidsWord(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'рейд';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'рейди';
+  return 'рейдів';
+}
+
+function fillMyRaidsPeriods(data) {
+  const previous = myRaidsPeriod.value;
+  const years = new Set([currentKyivYear()]);
+  data.raids.forEach((r) => years.add(String(new Date(r.time).getUTCFullYear())));
+  const options = [
+    ['half', 'Пів року (як у розіграші)'],
+    ['3m', '3 місяці'],
+    ...[...years].sort((a, b) => b.localeCompare(a)).map((y) => [y, y]),
+    ['all', 'Весь час']
+  ];
+  myRaidsPeriod.innerHTML = '';
+  options.forEach(([value, label]) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    myRaidsPeriod.appendChild(option);
+  });
+  myRaidsPeriod.value = options.some(([v]) => v === previous) ? previous : 'half';
+}
+
+function renderMyRaids() {
+  const data = myRaidsData;
+  if (!data) return;
+  const period = myRaidsPeriod.value;
+  let raids = data.raids;
+  if (period === 'half') raids = raids.filter((r) => r.time >= data.legion.since);
+  else if (period === '3m') raids = raids.filter((r) => r.time >= Date.now() - 91 * 864e5);
+  else if (/^\d{4}$/.test(period)) raids = raids.filter((r) => String(new Date(r.time).getUTCFullYear()) === period);
+
+  if (!data.hasCharacters) {
+    myRaidsSummary.textContent = 'Додай персонажів на вкладці «Персонажі» - рейди рахуються за ними.';
+    myRaidsWrap.hidden = true;
+    return;
+  }
+  const label = myRaidsPeriod.selectedOptions[0]?.textContent || '';
+  let summary = `${raids.length} ${raidsWord(raids.length)}`;
+  if (period === 'half') summary += ' за пів року';
+  else if (period !== 'all') summary += ` (${label.toLowerCase()})`;
+  else summary += ' за весь час';
+  // Поріг легіонера - лише для пів року і не для гільдійців (їм він не потрібен).
+  if (period === 'half' && !data.guildMember) {
+    const ok = raids.length >= data.legion.minRaids;
+    summary += ` - поріг розіграшу для легіонера ${data.legion.minRaids}: ${ok ? 'виконано' : `бракує ${data.legion.minRaids - raids.length}`}`;
+  }
+  myRaidsSummary.textContent = summary;
+  myRaidsSummary.classList.toggle('is-ok', period === 'half' && !data.guildMember && raids.length >= data.legion.minRaids);
+
+  myRaidsList.innerHTML = '';
+  raids.forEach((r) => {
+    const tr = document.createElement('tr');
+    const dateTd = document.createElement('td');
+    dateTd.textContent = formatDateKyiv(new Date(r.time).toISOString());
+    const charTd = document.createElement('td');
+    charTd.textContent = r.characters.join(', ');
+    const raidTd = document.createElement('td');
+    const link = document.createElement('a');
+    if (r.siteRaid) {
+      link.href = `../raid-manager/raid/?id=${encodeURIComponent(r.siteRaid.id)}`;
+      link.textContent = r.siteRaid.title;
+    } else {
+      link.href = r.raidUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Лог uwu-logs';
+    }
+    raidTd.appendChild(link);
+    tr.append(dateTd, charTd, raidTd);
+    myRaidsList.appendChild(tr);
+  });
+  myRaidsWrap.hidden = raids.length === 0;
+}
+
+// Щоразу при відкритті вкладки: персонажів могли додати чи прибрати.
+async function loadMyRaids() {
+  myRaidsStatus.textContent = myRaidsData ? '' : 'Завантаження...';
+  try {
+    const res = await fetch(`${AUTH_API_BASE}/auth/me/raids`, { headers: { Authorization: `Bearer ${getSessionToken()}` } });
+    if (!res.ok) throw new Error(await readErrorMessage(res));
+    myRaidsData = await res.json();
+    myRaidsStatus.textContent = '';
+    fillMyRaidsPeriods(myRaidsData);
+    renderMyRaids();
+  } catch (err) {
+    myRaidsStatus.textContent = err.message || 'Не вдалося завантажити рейди.';
+  }
+}
+
+myRaidsPeriod.addEventListener('change', renderMyRaids);
+
 async function init() {
   loginBtn.href = discordLoginUrl('/account/');
 
@@ -1279,7 +1387,9 @@ async function init() {
     const tab = btn.dataset.tab;
     accountTabPane.hidden = tab !== 'account';
     settingsTabPane.hidden = tab !== 'settings';
+    raidsTabPane.hidden = tab !== 'raids';
     adminTabPane.hidden = tab !== 'admin';
+    if (tab === 'raids') loadMyRaids();
     if (tab === 'admin' && !adminDataLoaded) {
       adminDataLoaded = true;
       loadDefaultOfficers();
@@ -1290,8 +1400,8 @@ async function init() {
   });
 
   // Посилання з підказок головної: /account/#settings — одразу "Налаштування".
-  if (window.location.hash === '#settings') {
-    accountTabs.querySelector('[data-tab="settings"]')?.click();
+  if (window.location.hash === '#settings' || window.location.hash === '#raids') {
+    accountTabs.querySelector(`[data-tab="${window.location.hash.slice(1)}"]`)?.click();
   }
 
   await loadCharacterStatsSources();

@@ -6264,6 +6264,36 @@ body.account-page .account-bg-stats-table tbody tr:hover {
   background-color: var(--color-hover);
 }
 
+/* Вкладка "Мої рейди". */
+body.account-page #raidsTabPane .ranking-controls {
+  margin-bottom: var(--space-5);
+}
+
+body.account-page .account-my-raids-summary {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-medium);
+}
+
+body.account-page .account-my-raids-summary.is-ok {
+  color: var(--color-success);
+}
+
+body.account-page .account-my-raids-wrap {
+  width: 100%;
+  max-width: 40rem;
+  margin-bottom: var(--space-5);
+}
+
+body.account-page #raidsTabPane .account-chars-hint {
+  max-width: 40rem;
+}
+
+body.account-page .account-my-raids-table td:first-child {
+  white-space: nowrap;
+  width: 1%;
+}
+
 /* Статистика фонів в адмін-панелі: назва й кількість вузькі, решту ширини
    забирає колонка імен, яка переноситься по рядках. */
 body.account-page .account-bg-stats-table td:first-child {
