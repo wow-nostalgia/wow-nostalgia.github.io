@@ -25,7 +25,7 @@
   card.querySelector('.giveaway-stats-min').textContent = String(MIN_ROUNDS_FOR_RATE);
 
   const winRate = (p) => (p.rounds >= MIN_ROUNDS_FOR_RATE ? (p.wins / p.rounds) * 100 : null);
-  const goldText = (gold) => `${numberFormat.format(gold)} з`;
+  const goldText = (gold) => numberFormat.format(gold);
   function roundsWord(n) {
     const m10 = n % 10;
     const m100 = n % 100;
