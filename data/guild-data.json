@@ -89,9 +89,9 @@
       "class": "Warlock",
       "spec": "Affliction",
       "specIndex": 1,
-      "overallRank": 52,
-      "rankDelta": 0,
-      "overallScore": 64.37,
+      "overallRank": 53,
+      "rankDelta": -1,
+      "overallScore": 64.35,
       "bosses": {
         "Lord Marrowgar": 15250.5,
         "Lady Deathwhisper": 16292.1,
@@ -117,7 +117,7 @@
       "specIndex": 2,
       "overallRank": 54,
       "rankDelta": 0,
-      "overallScore": 82.31,
+      "overallScore": 82.3,
       "bosses": {
         "Lord Marrowgar": 15046.3,
         "Lady Deathwhisper": 15828.2,
@@ -169,7 +169,7 @@
       "specIndex": 2,
       "overallRank": 57,
       "rankDelta": 0,
-      "overallScore": 85.66,
+      "overallScore": 85.67,
       "bosses": {
         "Lord Marrowgar": 18912.9,
         "Lady Deathwhisper": 17495.9,
@@ -221,7 +221,7 @@
       "specIndex": 3,
       "overallRank": 165,
       "rankDelta": 0,
-      "overallScore": 32.1,
+      "overallScore": 32.11,
       "bosses": {
         "Lord Marrowgar": 22.4,
         "Lady Deathwhisper": 0.5,
@@ -273,7 +273,7 @@
       "specIndex": 2,
       "overallRank": 6,
       "rankDelta": 0,
-      "overallScore": 94.44,
+      "overallScore": 94.45,
       "bosses": {
         "Lord Marrowgar": 21038.2,
         "Lady Deathwhisper": 17863.7,
@@ -299,7 +299,7 @@
       "specIndex": 3,
       "overallRank": 14,
       "rankDelta": 0,
-      "overallScore": 89.76,
+      "overallScore": 89.77,
       "bosses": {
         "Lord Marrowgar": 476.9,
         "Lady Deathwhisper": 467,
@@ -323,7 +323,7 @@
       "class": "Rogue",
       "spec": "Combat",
       "specIndex": 2,
-      "overallRank": 176,
+      "overallRank": 177,
       "rankDelta": -1,
       "overallScore": 48.74,
       "bosses": {
@@ -401,9 +401,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 63,
-      "rankDelta": 0,
-      "overallScore": 50.73,
+      "overallRank": 64,
+      "rankDelta": -1,
+      "overallScore": 50.7,
       "bosses": {
         "Lord Marrowgar": 107.3,
         "Lady Deathwhisper": 0,
@@ -429,7 +429,7 @@
       "specIndex": 2,
       "overallRank": 107,
       "rankDelta": 0,
-      "overallScore": 83.08,
+      "overallScore": 83.09,
       "bosses": {
         "Lord Marrowgar": 21363.5,
         "Lady Deathwhisper": 18456.5,
@@ -455,7 +455,7 @@
       "specIndex": 1,
       "overallRank": 48,
       "rankDelta": 0,
-      "overallScore": 85.6,
+      "overallScore": 85.61,
       "bosses": {
         "Lord Marrowgar": 521.4,
         "Lady Deathwhisper": 392.9,
@@ -480,8 +480,8 @@
       "spec": "Protection",
       "specIndex": 2,
       "overallRank": 113,
-      "rankDelta": -1,
-      "overallScore": 50.53,
+      "rankDelta": 0,
+      "overallScore": 50.52,
       "bosses": {
         "Lord Marrowgar": 5590.2,
         "Lady Deathwhisper": 2944.8,
@@ -611,7 +611,7 @@
       "specIndex": 3,
       "overallRank": 99,
       "rankDelta": 0,
-      "overallScore": 79.23,
+      "overallScore": 79.22,
       "bosses": {
         "Lord Marrowgar": 17799.6,
         "Lady Deathwhisper": 15777,
@@ -687,9 +687,9 @@
       "class": "Druid",
       "spec": "Feral Combat",
       "specIndex": 2,
-      "overallRank": 92,
-      "rankDelta": -1,
-      "overallScore": 66.67,
+      "overallRank": 91,
+      "rankDelta": 1,
+      "overallScore": 66.68,
       "bosses": {
         "Lord Marrowgar": 19864.7,
         "Lady Deathwhisper": 14274.4,
@@ -791,8 +791,8 @@
       "class": "Mage",
       "spec": "Fire",
       "specIndex": 2,
-      "overallRank": 226,
-      "rankDelta": 0,
+      "overallRank": 227,
+      "rankDelta": -1,
       "overallScore": 61.37,
       "bosses": {
         "Lord Marrowgar": 18235.7,
@@ -845,7 +845,7 @@
       "specIndex": 2,
       "overallRank": 67,
       "rankDelta": 0,
-      "overallScore": 77.69,
+      "overallScore": 77.68,
       "bosses": {
         "Lord Marrowgar": 16918.8,
         "Lady Deathwhisper": 14157.6,
@@ -897,7 +897,7 @@
       "specIndex": 2,
       "overallRank": 165,
       "rankDelta": 0,
-      "overallScore": 47.33,
+      "overallScore": 47.32,
       "bosses": {
         "Lord Marrowgar": 13426.5,
         "Lady Deathwhisper": 11316,
@@ -1053,7 +1053,7 @@
       "specIndex": 3,
       "overallRank": 49,
       "rankDelta": 0,
-      "overallScore": 92.12,
+      "overallScore": 92.13,
       "bosses": {
         "Lord Marrowgar": 19492.7,
         "Lady Deathwhisper": 15907.9,
@@ -1079,7 +1079,7 @@
       "specIndex": 1,
       "overallRank": 151,
       "rankDelta": 0,
-      "overallScore": 49.35,
+      "overallScore": 49.37,
       "bosses": {
         "Lord Marrowgar": 3240.2,
         "Lady Deathwhisper": 3015.7,
@@ -1105,7 +1105,7 @@
       "specIndex": 3,
       "overallRank": 137,
       "rankDelta": 0,
-      "overallScore": 57.48,
+      "overallScore": 57.49,
       "bosses": {
         "Lord Marrowgar": 17804.5,
         "Lady Deathwhisper": 16131.4,
@@ -1131,7 +1131,7 @@
       "specIndex": 1,
       "overallRank": 21,
       "rankDelta": 0,
-      "overallScore": 96.06,
+      "overallScore": 96.07,
       "bosses": {
         "Lord Marrowgar": 20229.6,
         "Lady Deathwhisper": 19361.4,
@@ -1181,9 +1181,9 @@
       "class": "Paladin",
       "spec": "Holy",
       "specIndex": 1,
-      "overallRank": 177,
-      "rankDelta": 0,
-      "overallScore": 50.52,
+      "overallRank": 178,
+      "rankDelta": -1,
+      "overallScore": 50.5,
       "bosses": {
         "Lord Marrowgar": 435.9,
         "Lady Deathwhisper": 130.5,
@@ -1234,8 +1234,8 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 21,
-      "rankDelta": 6,
-      "overallScore": 95.59,
+      "rankDelta": 0,
+      "overallScore": 95.6,
       "bosses": {
         "Lord Marrowgar": 18012.8,
         "Lady Deathwhisper": 17945.5,
@@ -1285,9 +1285,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 88,
-      "rankDelta": 0,
-      "overallScore": 43.26,
+      "overallRank": 89,
+      "rankDelta": -1,
+      "overallScore": 43.24,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 11.5,
@@ -1441,9 +1441,9 @@
       "class": "Hunter",
       "spec": "Marksmanship",
       "specIndex": 2,
-      "overallRank": 129,
-      "rankDelta": 0,
-      "overallScore": 63.97,
+      "overallRank": 130,
+      "rankDelta": -1,
+      "overallScore": 63.98,
       "bosses": {
         "Lord Marrowgar": 14366.4,
         "Lady Deathwhisper": 15317.6,
@@ -1547,7 +1547,7 @@
       "specIndex": 2,
       "overallRank": 180,
       "rankDelta": 0,
-      "overallScore": 60.77,
+      "overallScore": 60.76,
       "bosses": {
         "Lord Marrowgar": 17305.5,
         "Lady Deathwhisper": 14241.9,
@@ -1599,7 +1599,7 @@
       "specIndex": 2,
       "overallRank": 76,
       "rankDelta": 0,
-      "overallScore": 73.45,
+      "overallScore": 73.47,
       "bosses": {
         "Lord Marrowgar": 20502.7,
         "Lady Deathwhisper": 15651,
@@ -1625,7 +1625,7 @@
       "specIndex": 2,
       "overallRank": 4,
       "rankDelta": 0,
-      "overallScore": 98.09,
+      "overallScore": 98.1,
       "bosses": {
         "Lord Marrowgar": 22676.5,
         "Lady Deathwhisper": 16851.3,
@@ -1703,7 +1703,7 @@
       "specIndex": 1,
       "overallRank": 81,
       "rankDelta": 0,
-      "overallScore": 73.69,
+      "overallScore": 73.68,
       "bosses": {
         "Lord Marrowgar": 330.3,
         "Lady Deathwhisper": 224,
@@ -1728,7 +1728,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 290,
-      "rankDelta": -2,
+      "rankDelta": 0,
       "overallScore": 40.47,
       "bosses": {
         "Lord Marrowgar": 12543.5,
@@ -1781,7 +1781,7 @@
       "specIndex": 2,
       "overallRank": 108,
       "rankDelta": 0,
-      "overallScore": 85.03,
+      "overallScore": 85.04,
       "bosses": {
         "Lord Marrowgar": 21934.3,
         "Lady Deathwhisper": 19191.1,
@@ -1833,7 +1833,7 @@
       "specIndex": 1,
       "overallRank": 49,
       "rankDelta": 0,
-      "overallScore": 85.37,
+      "overallScore": 85.36,
       "bosses": {
         "Lord Marrowgar": 384.1,
         "Lady Deathwhisper": 283.7,
@@ -1859,7 +1859,7 @@
       "specIndex": 3,
       "overallRank": 80,
       "rankDelta": 0,
-      "overallScore": 84.57,
+      "overallScore": 84.58,
       "bosses": {
         "Lord Marrowgar": 17761.8,
         "Lady Deathwhisper": 15790.6,
@@ -1884,7 +1884,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 150,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 53.34,
       "bosses": {
         "Lord Marrowgar": 15132.4,
@@ -1963,7 +1963,7 @@
       "specIndex": 3,
       "overallRank": 2,
       "rankDelta": 0,
-      "overallScore": 97.72,
+      "overallScore": 97.7,
       "bosses": {
         "Lord Marrowgar": 65.6,
         "Lady Deathwhisper": 1,
@@ -2014,7 +2014,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 182,
-      "rankDelta": 28,
+      "rankDelta": 0,
       "overallScore": 43.3,
       "bosses": {
         "Lord Marrowgar": 14438.5,
@@ -2093,7 +2093,7 @@
       "specIndex": 1,
       "overallRank": 8,
       "rankDelta": 0,
-      "overallScore": 94.15,
+      "overallScore": 94.16,
       "bosses": {
         "Lord Marrowgar": 690.6,
         "Lady Deathwhisper": 303.7,
@@ -2117,8 +2117,8 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 135,
-      "rankDelta": 0,
+      "overallRank": 136,
+      "rankDelta": -1,
       "overallScore": 71.51,
       "bosses": {
         "Lord Marrowgar": 15316.3,
@@ -2145,7 +2145,7 @@
       "specIndex": 1,
       "overallRank": 266,
       "rankDelta": 0,
-      "overallScore": 8.09,
+      "overallScore": 8.08,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 3676,
@@ -2249,7 +2249,7 @@
       "specIndex": 3,
       "overallRank": 30,
       "rankDelta": 0,
-      "overallScore": 62.17,
+      "overallScore": 62.13,
       "bosses": {
         "Lord Marrowgar": 2.2,
         "Lady Deathwhisper": 0,
@@ -2275,7 +2275,7 @@
       "specIndex": 2,
       "overallRank": 67,
       "rankDelta": 0,
-      "overallScore": 78.58,
+      "overallScore": 78.6,
       "bosses": {
         "Lord Marrowgar": 22925.4,
         "Lady Deathwhisper": 19396.6,
@@ -2353,7 +2353,7 @@
       "specIndex": 3,
       "overallRank": 94,
       "rankDelta": 0,
-      "overallScore": 82.48,
+      "overallScore": 82.49,
       "bosses": {
         "Lord Marrowgar": 18202.2,
         "Lady Deathwhisper": 18068.1,
@@ -2431,7 +2431,7 @@
       "specIndex": 3,
       "overallRank": 126,
       "rankDelta": 0,
-      "overallScore": 34.42,
+      "overallScore": 34.4,
       "bosses": {
         "Lord Marrowgar": 224.5,
         "Lady Deathwhisper": 8.2,
@@ -2455,9 +2455,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 68,
-      "rankDelta": 0,
-      "overallScore": 49.58,
+      "overallRank": 69,
+      "rankDelta": -1,
+      "overallScore": 49.54,
       "bosses": {
         "Lord Marrowgar": 11.6,
         "Lady Deathwhisper": 0,
@@ -2483,7 +2483,7 @@
       "specIndex": 2,
       "overallRank": 72,
       "rankDelta": 0,
-      "overallScore": 91.68,
+      "overallScore": 91.69,
       "bosses": {
         "Lord Marrowgar": 22071,
         "Lady Deathwhisper": 19260.8,
@@ -2535,7 +2535,7 @@
       "specIndex": 3,
       "overallRank": 139,
       "rankDelta": 0,
-      "overallScore": 57.37,
+      "overallScore": 57.38,
       "bosses": {
         "Lord Marrowgar": 16544.3,
         "Lady Deathwhisper": 12899.8,
@@ -2586,7 +2586,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 131,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 79.56,
       "bosses": {
         "Lord Marrowgar": 19721.4,
@@ -2612,8 +2612,8 @@
       "spec": "Protection",
       "specIndex": 2,
       "overallRank": 111,
-      "rankDelta": -1,
-      "overallScore": 50.69,
+      "rankDelta": 0,
+      "overallScore": 50.68,
       "bosses": {
         "Lord Marrowgar": 5076.1,
         "Lady Deathwhisper": 4959.9,
@@ -2637,9 +2637,9 @@
       "class": "Paladin",
       "spec": "Retribution",
       "specIndex": 3,
-      "overallRank": 154,
-      "rankDelta": 1,
-      "overallScore": 70.11,
+      "overallRank": 156,
+      "rankDelta": -2,
+      "overallScore": 70.12,
       "bosses": {
         "Lord Marrowgar": 16766.2,
         "Lady Deathwhisper": 16062.4,
@@ -2665,7 +2665,7 @@
       "specIndex": 1,
       "overallRank": 121,
       "rankDelta": 0,
-      "overallScore": 63.2,
+      "overallScore": 63.19,
       "bosses": {
         "Lord Marrowgar": 258.6,
         "Lady Deathwhisper": 246.4,
@@ -2769,7 +2769,7 @@
       "specIndex": 3,
       "overallRank": 206,
       "rankDelta": 0,
-      "overallScore": 17.4,
+      "overallScore": 17.39,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 0,
@@ -2793,8 +2793,8 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 133,
-      "rankDelta": 0,
+      "overallRank": 134,
+      "rankDelta": -1,
       "overallScore": 71.92,
       "bosses": {
         "Lord Marrowgar": 14795.8,
@@ -2821,7 +2821,7 @@
       "specIndex": 3,
       "overallRank": 168,
       "rankDelta": 0,
-      "overallScore": 31.76,
+      "overallScore": 31.75,
       "bosses": {
         "Lord Marrowgar": 66.2,
         "Lady Deathwhisper": 0,
@@ -2845,9 +2845,9 @@
       "class": "Paladin",
       "spec": "Protection",
       "specIndex": 2,
-      "overallRank": 104,
-      "rankDelta": 11,
-      "overallScore": 54.58,
+      "overallRank": 105,
+      "rankDelta": -1,
+      "overallScore": 54.55,
       "bosses": {
         "Lord Marrowgar": 4595.9,
         "Lady Deathwhisper": 4964,
@@ -2873,7 +2873,7 @@
       "specIndex": 3,
       "overallRank": 169,
       "rankDelta": 0,
-      "overallScore": 65.83,
+      "overallScore": 65.84,
       "bosses": {
         "Lord Marrowgar": 15366.4,
         "Lady Deathwhisper": 12810.5,
@@ -2899,7 +2899,7 @@
       "specIndex": 1,
       "overallRank": 35,
       "rankDelta": 0,
-      "overallScore": 81.75,
+      "overallScore": 81.77,
       "bosses": {
         "Lord Marrowgar": 214.9,
         "Lady Deathwhisper": 339.8,
@@ -2924,8 +2924,8 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 12,
-      "rankDelta": -1,
-      "overallScore": 97.49,
+      "rankDelta": 0,
+      "overallScore": 97.5,
       "bosses": {
         "Lord Marrowgar": 18917.1,
         "Lady Deathwhisper": 17968.1,
@@ -2977,7 +2977,7 @@
       "specIndex": 2,
       "overallRank": 67,
       "rankDelta": 0,
-      "overallScore": 79.16,
+      "overallScore": 79.17,
       "bosses": {
         "Lord Marrowgar": 16610.8,
         "Lady Deathwhisper": 17165.9,
@@ -3003,7 +3003,7 @@
       "specIndex": 3,
       "overallRank": 34,
       "rankDelta": 0,
-      "overallScore": 61.01,
+      "overallScore": 61,
       "bosses": {
         "Lord Marrowgar": 206.6,
         "Lady Deathwhisper": 0,
@@ -3029,7 +3029,7 @@
       "specIndex": 2,
       "overallRank": 20,
       "rankDelta": 0,
-      "overallScore": 86.75,
+      "overallScore": 86.74,
       "bosses": {
         "Lord Marrowgar": 5298.7,
         "Lady Deathwhisper": 7049.4,
@@ -3055,7 +3055,7 @@
       "specIndex": 3,
       "overallRank": 146,
       "rankDelta": 0,
-      "overallScore": 71.15,
+      "overallScore": 71.16,
       "bosses": {
         "Lord Marrowgar": 17100.9,
         "Lady Deathwhisper": 9671.8,
@@ -3107,7 +3107,7 @@
       "specIndex": 2,
       "overallRank": 56,
       "rankDelta": 0,
-      "overallScore": 83.73,
+      "overallScore": 83.74,
       "bosses": {
         "Lord Marrowgar": 24423.8,
         "Lady Deathwhisper": 17094.8,
@@ -3211,7 +3211,7 @@
       "specIndex": 1,
       "overallRank": 12,
       "rankDelta": 0,
-      "overallScore": 64.44,
+      "overallScore": 64.41,
       "bosses": {
         "Lord Marrowgar": 13172.4,
         "Lady Deathwhisper": 10962.3,
@@ -3313,8 +3313,8 @@
       "class": "Warlock",
       "spec": "Affliction",
       "specIndex": 1,
-      "overallRank": 133,
-      "rankDelta": 0,
+      "overallRank": 134,
+      "rankDelta": -1,
       "overallScore": 0,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -3367,7 +3367,7 @@
       "specIndex": 2,
       "overallRank": 96,
       "rankDelta": 0,
-      "overallScore": 87.04,
+      "overallScore": 87.05,
       "bosses": {
         "Lord Marrowgar": 22322.2,
         "Lady Deathwhisper": 18915.7,
@@ -3443,9 +3443,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 99,
-      "rankDelta": 0,
-      "overallScore": 40.48,
+      "overallRank": 100,
+      "rankDelta": -1,
+      "overallScore": 40.49,
       "bosses": {
         "Lord Marrowgar": 85.8,
         "Lady Deathwhisper": 0.3,
@@ -3497,7 +3497,7 @@
       "specIndex": 1,
       "overallRank": 32,
       "rankDelta": 0,
-      "overallScore": 73.94,
+      "overallScore": 73.93,
       "bosses": {
         "Lord Marrowgar": 18046.8,
         "Lady Deathwhisper": 17534.3,
@@ -3523,7 +3523,7 @@
       "specIndex": 2,
       "overallRank": 62,
       "rankDelta": 0,
-      "overallScore": 79.21,
+      "overallScore": 79.2,
       "bosses": {
         "Lord Marrowgar": 16039,
         "Lady Deathwhisper": 15233.1,
@@ -3575,7 +3575,7 @@
       "specIndex": 2,
       "overallRank": 86,
       "rankDelta": 0,
-      "overallScore": 75.89,
+      "overallScore": 75.9,
       "bosses": {
         "Lord Marrowgar": 19047.2,
         "Lady Deathwhisper": 15274.6,
@@ -3601,7 +3601,7 @@
       "specIndex": 1,
       "overallRank": 65,
       "rankDelta": 0,
-      "overallScore": 79.27,
+      "overallScore": 79.26,
       "bosses": {
         "Lord Marrowgar": 274.1,
         "Lady Deathwhisper": 268.5,
@@ -3627,7 +3627,7 @@
       "specIndex": 2,
       "overallRank": 97,
       "rankDelta": 0,
-      "overallScore": 56.98,
+      "overallScore": 56.95,
       "bosses": {
         "Lord Marrowgar": 4924.2,
         "Lady Deathwhisper": 5004.2,
@@ -3704,8 +3704,8 @@
       "spec": "Retribution",
       "specIndex": 3,
       "overallRank": 62,
-      "rankDelta": 6,
-      "overallScore": 90.12,
+      "rankDelta": 0,
+      "overallScore": 90.13,
       "bosses": {
         "Lord Marrowgar": 18148.7,
         "Lady Deathwhisper": 18025.2,
@@ -3757,7 +3757,7 @@
       "specIndex": 2,
       "overallRank": 81,
       "rankDelta": 0,
-      "overallScore": 70.22,
+      "overallScore": 70.23,
       "bosses": {
         "Lord Marrowgar": 20699.9,
         "Lady Deathwhisper": 15907.4,
@@ -3807,8 +3807,8 @@
       "class": "Death Knight",
       "spec": "Unholy",
       "specIndex": 3,
-      "overallRank": 131,
-      "rankDelta": 0,
+      "overallRank": 132,
+      "rankDelta": -1,
       "overallScore": 58.17,
       "bosses": {
         "Lord Marrowgar": 17508,
@@ -3828,6 +3828,58 @@
       }
     },
     {
+      "name": "Kasttiel",
+      "server": "FreedomUA",
+      "class": "Death Knight",
+      "spec": "Blood",
+      "specIndex": 1,
+      "overallRank": 132,
+      "rankDelta": null,
+      "overallScore": 53.59,
+      "bosses": {
+        "Lord Marrowgar": 3471.4,
+        "Lady Deathwhisper": 3076.3,
+        "Deathbringer Saurfang": 4146,
+        "Festergut": 5284.4,
+        "Rotface": 520,
+        "Professor Putricide": 3461.7,
+        "Blood Prince Council": 873,
+        "Blood-Queen Lana'thel": 3139,
+        "Sindragosa": 2371.5,
+        "The Lich King": 2364.3,
+        "Toravon the Ice Watcher": 0,
+        "Halion": 0,
+        "Anub'arak": 0,
+        "Valithria Dreamwalker": 0
+      }
+    },
+    {
+      "name": "Kel",
+      "server": "FreedomUA",
+      "class": "Mage",
+      "spec": "Fire",
+      "specIndex": 2,
+      "overallRank": 90,
+      "rankDelta": 0,
+      "overallScore": 86.93,
+      "bosses": {
+        "Lord Marrowgar": 21289.1,
+        "Lady Deathwhisper": 17685.5,
+        "Deathbringer Saurfang": 24393.5,
+        "Festergut": 21242.3,
+        "Rotface": 19949.8,
+        "Professor Putricide": 16485.5,
+        "Blood Prince Council": 17537.6,
+        "Blood-Queen Lana'thel": 28919,
+        "Sindragosa": 18046.8,
+        "The Lich King": 13807.4,
+        "Toravon the Ice Watcher": 12175.6,
+        "Halion": 18391.4,
+        "Anub'arak": 8259,
+        "Valithria Dreamwalker": 30.3
+      }
+    },
+    {
       "name": "Khazgorot",
       "server": "FreedomUA",
       "class": "Death Knight",
@@ -3835,7 +3887,7 @@
       "specIndex": 1,
       "overallRank": 72,
       "rankDelta": 0,
-      "overallScore": 74.71,
+      "overallScore": 74.72,
       "bosses": {
         "Lord Marrowgar": 4177.8,
         "Lady Deathwhisper": 4269.3,
@@ -3859,8 +3911,8 @@
       "class": "Death Knight",
       "spec": "Unholy",
       "specIndex": 3,
-      "overallRank": 128,
-      "rankDelta": 0,
+      "overallRank": 129,
+      "rankDelta": -1,
       "overallScore": 58.52,
       "bosses": {
         "Lord Marrowgar": 15076,
@@ -3885,8 +3937,8 @@
       "class": "Warlock",
       "spec": "Affliction",
       "specIndex": 1,
-      "overallRank": 133,
-      "rankDelta": 0,
+      "overallRank": 134,
+      "rankDelta": -1,
       "overallScore": 0,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -3939,7 +3991,7 @@
       "specIndex": 2,
       "overallRank": 178,
       "rankDelta": 0,
-      "overallScore": 62.18,
+      "overallScore": 62.17,
       "bosses": {
         "Lord Marrowgar": 16398.8,
         "Lady Deathwhisper": 13347.3,
@@ -3965,7 +4017,7 @@
       "specIndex": 2,
       "overallRank": 173,
       "rankDelta": 0,
-      "overallScore": 63.28,
+      "overallScore": 63.29,
       "bosses": {
         "Lord Marrowgar": 16822.1,
         "Lady Deathwhisper": 18833.6,
@@ -4016,7 +4068,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 151,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 52.8,
       "bosses": {
         "Lord Marrowgar": 14515.6,
@@ -4069,7 +4121,7 @@
       "specIndex": 2,
       "overallRank": 74,
       "rankDelta": 0,
-      "overallScore": 91.74,
+      "overallScore": 91.73,
       "bosses": {
         "Lord Marrowgar": 22789.2,
         "Lady Deathwhisper": 20504.5,
@@ -4199,7 +4251,7 @@
       "specIndex": 3,
       "overallRank": 29,
       "rankDelta": 0,
-      "overallScore": 62.29,
+      "overallScore": 62.28,
       "bosses": {
         "Lord Marrowgar": 95.8,
         "Lady Deathwhisper": 18.1,
@@ -4225,7 +4277,7 @@
       "specIndex": 2,
       "overallRank": 82,
       "rankDelta": 0,
-      "overallScore": 76.81,
+      "overallScore": 76.82,
       "bosses": {
         "Lord Marrowgar": 16006,
         "Lady Deathwhisper": 17378.9,
@@ -4251,7 +4303,7 @@
       "specIndex": 2,
       "overallRank": 59,
       "rankDelta": 0,
-      "overallScore": 71.71,
+      "overallScore": 71.7,
       "bosses": {
         "Lord Marrowgar": 4933.1,
         "Lady Deathwhisper": 6539.1,
@@ -4277,7 +4329,7 @@
       "specIndex": 3,
       "overallRank": 17,
       "rankDelta": 0,
-      "overallScore": 97.17,
+      "overallScore": 97.18,
       "bosses": {
         "Lord Marrowgar": 19859.5,
         "Lady Deathwhisper": 19369.5,
@@ -4303,7 +4355,7 @@
       "specIndex": 1,
       "overallRank": 263,
       "rankDelta": 0,
-      "overallScore": 4.13,
+      "overallScore": 4.14,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 48.5,
@@ -4328,7 +4380,7 @@
       "spec": "Holy",
       "specIndex": 2,
       "overallRank": 27,
-      "rankDelta": 1,
+      "rankDelta": 0,
       "overallScore": 34.04,
       "bosses": {
         "Lord Marrowgar": 10.5,
@@ -4405,8 +4457,8 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 115,
-      "rankDelta": 0,
+      "overallRank": 116,
+      "rankDelta": -1,
       "overallScore": 76.36,
       "bosses": {
         "Lord Marrowgar": 16626.3,
@@ -4509,9 +4561,9 @@
       "class": "Warlock",
       "spec": "Affliction",
       "specIndex": 1,
-      "overallRank": 45,
-      "rankDelta": 0,
-      "overallScore": 68.44,
+      "overallRank": 46,
+      "rankDelta": -1,
+      "overallScore": 68.45,
       "bosses": {
         "Lord Marrowgar": 14418.7,
         "Lady Deathwhisper": 13080.7,
@@ -4641,7 +4693,7 @@
       "specIndex": 3,
       "overallRank": 194,
       "rankDelta": 0,
-      "overallScore": 28.25,
+      "overallScore": 28.2,
       "bosses": {
         "Lord Marrowgar": 36.1,
         "Lady Deathwhisper": 0,
@@ -4691,9 +4743,9 @@
       "class": "Paladin",
       "spec": "Holy",
       "specIndex": 1,
-      "overallRank": 173,
-      "rankDelta": 0,
-      "overallScore": 51.12,
+      "overallRank": 174,
+      "rankDelta": -1,
+      "overallScore": 51.11,
       "bosses": {
         "Lord Marrowgar": 380.3,
         "Lady Deathwhisper": 126.2,
@@ -4719,7 +4771,7 @@
       "specIndex": 1,
       "overallRank": 38,
       "rankDelta": 0,
-      "overallScore": 85.55,
+      "overallScore": 85.56,
       "bosses": {
         "Lord Marrowgar": 4166.3,
         "Lady Deathwhisper": 3764.9,
@@ -4771,7 +4823,7 @@
       "specIndex": 1,
       "overallRank": 159,
       "rankDelta": 0,
-      "overallScore": 58.3,
+      "overallScore": 58.31,
       "bosses": {
         "Lord Marrowgar": 14520.1,
         "Lady Deathwhisper": 9350.2,
@@ -4849,7 +4901,7 @@
       "specIndex": 2,
       "overallRank": 101,
       "rankDelta": 0,
-      "overallScore": 66.06,
+      "overallScore": 66.04,
       "bosses": {
         "Lord Marrowgar": 15860.4,
         "Lady Deathwhisper": 11947.6,
@@ -4874,7 +4926,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 45,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 95.55,
       "bosses": {
         "Lord Marrowgar": 25532.8,
@@ -4901,7 +4953,7 @@
       "specIndex": 1,
       "overallRank": 184,
       "rankDelta": 0,
-      "overallScore": 27.01,
+      "overallScore": 27.02,
       "bosses": {
         "Lord Marrowgar": 274.7,
         "Lady Deathwhisper": 135.9,
@@ -5133,9 +5185,9 @@
       "class": "Rogue",
       "spec": "Combat",
       "specIndex": 2,
-      "overallRank": 66,
-      "rankDelta": 0,
-      "overallScore": 83.45,
+      "overallRank": 65,
+      "rankDelta": 1,
+      "overallScore": 83.46,
       "bosses": {
         "Lord Marrowgar": 17603.2,
         "Lady Deathwhisper": 16466.8,
@@ -5161,7 +5213,7 @@
       "specIndex": 1,
       "overallRank": 27,
       "rankDelta": 0,
-      "overallScore": 24.41,
+      "overallScore": 24.4,
       "bosses": {
         "Lord Marrowgar": 15417.5,
         "Lady Deathwhisper": 0,
@@ -5187,7 +5239,7 @@
       "specIndex": 2,
       "overallRank": 41,
       "rankDelta": 0,
-      "overallScore": 90.82,
+      "overallScore": 90.83,
       "bosses": {
         "Lord Marrowgar": 20006.3,
         "Lady Deathwhisper": 17143,
@@ -5213,7 +5265,7 @@
       "specIndex": 2,
       "overallRank": 34,
       "rankDelta": 0,
-      "overallScore": 64.78,
+      "overallScore": 64.79,
       "bosses": {
         "Lord Marrowgar": 16280.2,
         "Lady Deathwhisper": 13208.5,
@@ -5263,9 +5315,9 @@
       "class": "Druid",
       "spec": "Balance",
       "specIndex": 1,
-      "overallRank": 47,
-      "rankDelta": 0,
-      "overallScore": 84.63,
+      "overallRank": 46,
+      "rankDelta": 1,
+      "overallScore": 84.65,
       "bosses": {
         "Lord Marrowgar": 19240.5,
         "Lady Deathwhisper": 18957.4,
@@ -5315,8 +5367,8 @@
       "class": "Hunter",
       "spec": "Marksmanship",
       "specIndex": 2,
-      "overallRank": 278,
-      "rankDelta": 0,
+      "overallRank": 279,
+      "rankDelta": -1,
       "overallScore": 30.5,
       "bosses": {
         "Lord Marrowgar": 9989.5,
@@ -5395,7 +5447,7 @@
       "specIndex": 3,
       "overallRank": 10,
       "rankDelta": 0,
-      "overallScore": 74.1,
+      "overallScore": 74.08,
       "bosses": {
         "Lord Marrowgar": 342.6,
         "Lady Deathwhisper": 1,
@@ -5446,7 +5498,7 @@
       "spec": "Discipline",
       "specIndex": 1,
       "overallRank": 78,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 61.84,
       "bosses": {
         "Lord Marrowgar": 109.8,
@@ -5499,7 +5551,7 @@
       "specIndex": 3,
       "overallRank": 46,
       "rankDelta": 0,
-      "overallScore": 89.53,
+      "overallScore": 89.54,
       "bosses": {
         "Lord Marrowgar": 17199.9,
         "Lady Deathwhisper": 17305.5,
@@ -5525,7 +5577,7 @@
       "specIndex": 1,
       "overallRank": 141,
       "rankDelta": 0,
-      "overallScore": 59.62,
+      "overallScore": 59.61,
       "bosses": {
         "Lord Marrowgar": 227.5,
         "Lady Deathwhisper": 258.8,
@@ -5603,7 +5655,7 @@
       "specIndex": 1,
       "overallRank": 200,
       "rankDelta": 0,
-      "overallScore": 23.82,
+      "overallScore": 23.83,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 542.6,
@@ -5655,7 +5707,7 @@
       "specIndex": 3,
       "overallRank": 106,
       "rankDelta": 0,
-      "overallScore": 78.16,
+      "overallScore": 78.15,
       "bosses": {
         "Lord Marrowgar": 16214.1,
         "Lady Deathwhisper": 15961.5,
@@ -5681,7 +5733,7 @@
       "specIndex": 1,
       "overallRank": 298,
       "rankDelta": 0,
-      "overallScore": 7.85,
+      "overallScore": 7.84,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 0,
@@ -5707,7 +5759,7 @@
       "specIndex": 2,
       "overallRank": 99,
       "rankDelta": 0,
-      "overallScore": 56.15,
+      "overallScore": 56.12,
       "bosses": {
         "Lord Marrowgar": 4882.3,
         "Lady Deathwhisper": 3222.1,
@@ -5810,8 +5862,8 @@
       "spec": "Protection",
       "specIndex": 2,
       "overallRank": 115,
-      "rankDelta": -1,
-      "overallScore": 49.49,
+      "rankDelta": 0,
+      "overallScore": 49.47,
       "bosses": {
         "Lord Marrowgar": 5304.1,
         "Lady Deathwhisper": 4512.6,
@@ -5863,7 +5915,7 @@
       "specIndex": 2,
       "overallRank": 59,
       "rankDelta": 0,
-      "overallScore": 82.4,
+      "overallScore": 82.41,
       "bosses": {
         "Lord Marrowgar": 22119.5,
         "Lady Deathwhisper": 18866,
@@ -5889,7 +5941,7 @@
       "specIndex": 1,
       "overallRank": 264,
       "rankDelta": 0,
-      "overallScore": 21.9,
+      "overallScore": 21.89,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 0,
@@ -5915,7 +5967,7 @@
       "specIndex": 3,
       "overallRank": 41,
       "rankDelta": 0,
-      "overallScore": 92.69,
+      "overallScore": 92.7,
       "bosses": {
         "Lord Marrowgar": 18266.9,
         "Lady Deathwhisper": 17690.1,
@@ -5941,7 +5993,7 @@
       "specIndex": 2,
       "overallRank": 69,
       "rankDelta": 0,
-      "overallScore": 78.81,
+      "overallScore": 78.83,
       "bosses": {
         "Lord Marrowgar": 15664.6,
         "Lady Deathwhisper": 15161.8,
@@ -5967,7 +6019,7 @@
       "specIndex": 2,
       "overallRank": 36,
       "rankDelta": 0,
-      "overallScore": 93.01,
+      "overallScore": 93.02,
       "bosses": {
         "Lord Marrowgar": 19881,
         "Lady Deathwhisper": 16801.9,
@@ -5993,7 +6045,7 @@
       "specIndex": 2,
       "overallRank": 33,
       "rankDelta": 0,
-      "overallScore": 92.3,
+      "overallScore": 92.31,
       "bosses": {
         "Lord Marrowgar": 20554.7,
         "Lady Deathwhisper": 18251.3,
@@ -6045,7 +6097,7 @@
       "specIndex": 3,
       "overallRank": 123,
       "rankDelta": 0,
-      "overallScore": 76.84,
+      "overallScore": 76.86,
       "bosses": {
         "Lord Marrowgar": 16820.1,
         "Lady Deathwhisper": 15089.5,
@@ -6147,8 +6199,8 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 113,
-      "rankDelta": 0,
+      "overallRank": 114,
+      "rankDelta": -1,
       "overallScore": 77.25,
       "bosses": {
         "Lord Marrowgar": 16929.3,
@@ -6175,7 +6227,7 @@
       "specIndex": 1,
       "overallRank": 60,
       "rankDelta": 0,
-      "overallScore": 81.46,
+      "overallScore": 81.45,
       "bosses": {
         "Lord Marrowgar": 412.8,
         "Lady Deathwhisper": 264.3,
@@ -6200,7 +6252,7 @@
       "spec": "Retribution",
       "specIndex": 3,
       "overallRank": 262,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 46.85,
       "bosses": {
         "Lord Marrowgar": 12774.3,
@@ -6253,7 +6305,7 @@
       "specIndex": 1,
       "overallRank": 102,
       "rankDelta": 0,
-      "overallScore": 66.77,
+      "overallScore": 66.79,
       "bosses": {
         "Lord Marrowgar": 3305.1,
         "Lady Deathwhisper": 3277.2,
@@ -6279,7 +6331,7 @@
       "specIndex": 1,
       "overallRank": 37,
       "rankDelta": 0,
-      "overallScore": 85.57,
+      "overallScore": 85.56,
       "bosses": {
         "Lord Marrowgar": 4324.9,
         "Lady Deathwhisper": 4115.5,
@@ -6435,7 +6487,7 @@
       "specIndex": 1,
       "overallRank": 22,
       "rankDelta": 0,
-      "overallScore": 82,
+      "overallScore": 81.98,
       "bosses": {
         "Lord Marrowgar": 18688.2,
         "Lady Deathwhisper": 17221.8,
@@ -6513,7 +6565,7 @@
       "specIndex": 2,
       "overallRank": 34,
       "rankDelta": 0,
-      "overallScore": 92.1,
+      "overallScore": 92.11,
       "bosses": {
         "Lord Marrowgar": 19812.3,
         "Lady Deathwhisper": 17979.8,
@@ -6563,9 +6615,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 100,
-      "rankDelta": 0,
-      "overallScore": 40.41,
+      "overallRank": 101,
+      "rankDelta": -1,
+      "overallScore": 40.4,
       "bosses": {
         "Lord Marrowgar": 43.6,
         "Lady Deathwhisper": 76,
@@ -6589,8 +6641,8 @@
       "class": "Rogue",
       "spec": "Combat",
       "specIndex": 2,
-      "overallRank": 127,
-      "rankDelta": 0,
+      "overallRank": 128,
+      "rankDelta": -1,
       "overallScore": 61.69,
       "bosses": {
         "Lord Marrowgar": 15414.9,
@@ -6616,8 +6668,8 @@
       "spec": "Protection",
       "specIndex": 2,
       "overallRank": 84,
-      "rankDelta": -1,
-      "overallScore": 61.91,
+      "rankDelta": 0,
+      "overallScore": 61.9,
       "bosses": {
         "Lord Marrowgar": 5277.4,
         "Lady Deathwhisper": 4174.9,
@@ -6643,7 +6695,7 @@
       "specIndex": 3,
       "overallRank": 121,
       "rankDelta": 0,
-      "overallScore": 77.23,
+      "overallScore": 77.24,
       "bosses": {
         "Lord Marrowgar": 16468.8,
         "Lady Deathwhisper": 14236.3,
@@ -6720,7 +6772,7 @@
       "spec": "Blood",
       "specIndex": 1,
       "overallRank": 162,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 47.31,
       "bosses": {
         "Lord Marrowgar": 2850.9,
@@ -6772,8 +6824,8 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 119,
-      "rankDelta": 1,
-      "overallScore": 60.88,
+      "rankDelta": 0,
+      "overallScore": 60.89,
       "bosses": {
         "Lord Marrowgar": 16016.5,
         "Lady Deathwhisper": 14073,
@@ -6799,7 +6851,7 @@
       "specIndex": 2,
       "overallRank": 52,
       "rankDelta": 0,
-      "overallScore": 86.19,
+      "overallScore": 86.21,
       "bosses": {
         "Lord Marrowgar": 18786.2,
         "Lady Deathwhisper": 15567.8,
@@ -6825,7 +6877,7 @@
       "specIndex": 1,
       "overallRank": 100,
       "rankDelta": 0,
-      "overallScore": 67.53,
+      "overallScore": 67.52,
       "bosses": {
         "Lord Marrowgar": 728.6,
         "Lady Deathwhisper": 643.3,
@@ -6851,7 +6903,7 @@
       "specIndex": 3,
       "overallRank": 188,
       "rankDelta": 0,
-      "overallScore": 61.55,
+      "overallScore": 61.56,
       "bosses": {
         "Lord Marrowgar": 14877.9,
         "Lady Deathwhisper": 9987.7,
@@ -6875,9 +6927,9 @@
       "class": "Paladin",
       "spec": "Protection",
       "specIndex": 2,
-      "overallRank": 40,
-      "rankDelta": 0,
-      "overallScore": 78.17,
+      "overallRank": 41,
+      "rankDelta": -1,
+      "overallScore": 78.16,
       "bosses": {
         "Lord Marrowgar": 4941.3,
         "Lady Deathwhisper": 4918.8,
@@ -6902,7 +6954,7 @@
       "spec": "Retribution",
       "specIndex": 3,
       "overallRank": 336,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 35.67,
       "bosses": {
         "Lord Marrowgar": 12450.6,
@@ -6979,7 +7031,7 @@
       "class": "Rogue",
       "spec": "Combat",
       "specIndex": 2,
-      "overallRank": 156,
+      "overallRank": 157,
       "rankDelta": -1,
       "overallScore": 53.84,
       "bosses": {
@@ -7033,7 +7085,7 @@
       "specIndex": 3,
       "overallRank": 127,
       "rankDelta": 0,
-      "overallScore": 34.04,
+      "overallScore": 34.01,
       "bosses": {
         "Lord Marrowgar": 70.2,
         "Lady Deathwhisper": 0,
@@ -7137,7 +7189,7 @@
       "specIndex": 1,
       "overallRank": 10,
       "rankDelta": 0,
-      "overallScore": 92.81,
+      "overallScore": 92.82,
       "bosses": {
         "Lord Marrowgar": 19504.9,
         "Lady Deathwhisper": 17059.4,
@@ -7163,7 +7215,7 @@
       "specIndex": 3,
       "overallRank": 248,
       "rankDelta": 0,
-      "overallScore": 17.24,
+      "overallScore": 17.25,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 70,
@@ -7189,7 +7241,7 @@
       "specIndex": 1,
       "overallRank": 22,
       "rankDelta": 0,
-      "overallScore": 86.69,
+      "overallScore": 86.68,
       "bosses": {
         "Lord Marrowgar": 355.5,
         "Lady Deathwhisper": 481.7,
@@ -7214,7 +7266,7 @@
       "spec": "Holy",
       "specIndex": 2,
       "overallRank": 28,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 33.71,
       "bosses": {
         "Lord Marrowgar": 93.5,
@@ -7241,7 +7293,7 @@
       "specIndex": 1,
       "overallRank": 27,
       "rankDelta": 0,
-      "overallScore": 71.3,
+      "overallScore": 71.29,
       "bosses": {
         "Lord Marrowgar": 15832.5,
         "Lady Deathwhisper": 11942.9,
@@ -7293,7 +7345,7 @@
       "specIndex": 3,
       "overallRank": 92,
       "rankDelta": 0,
-      "overallScore": 67.75,
+      "overallScore": 67.76,
       "bosses": {
         "Lord Marrowgar": 16189,
         "Lady Deathwhisper": 15362.3,
@@ -7317,9 +7369,9 @@
       "class": "Shaman",
       "spec": "Enhancement",
       "specIndex": 2,
-      "overallRank": 19,
-      "rankDelta": 0,
-      "overallScore": 78.22,
+      "overallRank": 20,
+      "rankDelta": -1,
+      "overallScore": 78.25,
       "bosses": {
         "Lord Marrowgar": 17951.1,
         "Lady Deathwhisper": 13944.9,
@@ -7343,9 +7395,9 @@
       "class": "Shaman",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 114,
-      "rankDelta": 1,
-      "overallScore": 41.17,
+      "overallRank": 116,
+      "rankDelta": -2,
+      "overallScore": 41.14,
       "bosses": {
         "Lord Marrowgar": 127.3,
         "Lady Deathwhisper": 0,
@@ -7371,7 +7423,7 @@
       "specIndex": 1,
       "overallRank": 14,
       "rankDelta": 0,
-      "overallScore": 55.68,
+      "overallScore": 55.57,
       "bosses": {
         "Lord Marrowgar": 15439.4,
         "Lady Deathwhisper": 14240.1,
@@ -7422,7 +7474,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 46,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 95.43,
       "bosses": {
         "Lord Marrowgar": 22997.8,
@@ -7474,8 +7526,8 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 25,
-      "rankDelta": -1,
-      "overallScore": 95.13,
+      "rankDelta": 0,
+      "overallScore": 95.14,
       "bosses": {
         "Lord Marrowgar": 18207.4,
         "Lady Deathwhisper": 18143.3,
@@ -7525,9 +7577,9 @@
       "class": "Warlock",
       "spec": "Affliction",
       "specIndex": 1,
-      "overallRank": 44,
-      "rankDelta": 0,
-      "overallScore": 68.5,
+      "overallRank": 45,
+      "rankDelta": -1,
+      "overallScore": 68.46,
       "bosses": {
         "Lord Marrowgar": 15983.7,
         "Lady Deathwhisper": 13990.8,
@@ -7553,7 +7605,7 @@
       "specIndex": 2,
       "overallRank": 98,
       "rankDelta": 0,
-      "overallScore": 67.01,
+      "overallScore": 67,
       "bosses": {
         "Lord Marrowgar": 15012.8,
         "Lady Deathwhisper": 12011.7,
@@ -7631,7 +7683,7 @@
       "specIndex": 2,
       "overallRank": 17,
       "rankDelta": 0,
-      "overallScore": 81.75,
+      "overallScore": 81.74,
       "bosses": {
         "Lord Marrowgar": 18200.7,
         "Lady Deathwhisper": 14971.3,
@@ -7657,7 +7709,7 @@
       "specIndex": 3,
       "overallRank": 182,
       "rankDelta": 0,
-      "overallScore": 30,
+      "overallScore": 29.95,
       "bosses": {
         "Lord Marrowgar": 19.3,
         "Lady Deathwhisper": 12.8,
@@ -7683,7 +7735,7 @@
       "specIndex": 2,
       "overallRank": 105,
       "rankDelta": 0,
-      "overallScore": 85.42,
+      "overallScore": 85.41,
       "bosses": {
         "Lord Marrowgar": 20950.1,
         "Lady Deathwhisper": 15374.3,
@@ -7709,7 +7761,7 @@
       "specIndex": 1,
       "overallRank": 32,
       "rankDelta": 0,
-      "overallScore": 82.84,
+      "overallScore": 82.85,
       "bosses": {
         "Lord Marrowgar": 232.7,
         "Lady Deathwhisper": 429.9,
@@ -7733,9 +7785,9 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 127,
-      "rankDelta": 0,
-      "overallScore": 73.54,
+      "overallRank": 128,
+      "rankDelta": -1,
+      "overallScore": 73.53,
       "bosses": {
         "Lord Marrowgar": 13821.5,
         "Lady Deathwhisper": 15024,
@@ -7863,9 +7915,9 @@
       "class": "Mage",
       "spec": "Fire",
       "specIndex": 2,
-      "overallRank": 244,
-      "rankDelta": 0,
-      "overallScore": 57.99,
+      "overallRank": 245,
+      "rankDelta": -1,
+      "overallScore": 57.98,
       "bosses": {
         "Lord Marrowgar": 15709.2,
         "Lady Deathwhisper": 7937.4,
@@ -7969,7 +8021,7 @@
       "specIndex": 1,
       "overallRank": 31,
       "rankDelta": 0,
-      "overallScore": 93.44,
+      "overallScore": 93.45,
       "bosses": {
         "Lord Marrowgar": 19188.8,
         "Lady Deathwhisper": 18461.2,
@@ -8021,7 +8073,7 @@
       "specIndex": 2,
       "overallRank": 14,
       "rankDelta": 0,
-      "overallScore": 97.4,
+      "overallScore": 97.41,
       "bosses": {
         "Lord Marrowgar": 30247.9,
         "Lady Deathwhisper": 23574.3,
@@ -8072,7 +8124,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 253,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 45.39,
       "bosses": {
         "Lord Marrowgar": 15713.9,
@@ -8203,7 +8255,7 @@
       "specIndex": 3,
       "overallRank": 26,
       "rankDelta": 0,
-      "overallScore": 63.15,
+      "overallScore": 63.11,
       "bosses": {
         "Lord Marrowgar": 60.4,
         "Lady Deathwhisper": 0,
@@ -8229,7 +8281,7 @@
       "specIndex": 3,
       "overallRank": 215,
       "rankDelta": 0,
-      "overallScore": 57.59,
+      "overallScore": 57.6,
       "bosses": {
         "Lord Marrowgar": 14817,
         "Lady Deathwhisper": 12258.9,
@@ -8305,8 +8357,8 @@
       "class": "Mage",
       "spec": "Fire",
       "specIndex": 2,
-      "overallRank": 225,
-      "rankDelta": 0,
+      "overallRank": 226,
+      "rankDelta": -1,
       "overallScore": 61.49,
       "bosses": {
         "Lord Marrowgar": 16957.2,
@@ -8409,8 +8461,8 @@
       "class": "Rogue",
       "spec": "Combat",
       "specIndex": 2,
-      "overallRank": 182,
-      "rankDelta": 0,
+      "overallRank": 183,
+      "rankDelta": -1,
       "overallScore": 47.05,
       "bosses": {
         "Lord Marrowgar": 14607.7,
@@ -8437,7 +8489,7 @@
       "specIndex": 2,
       "overallRank": 91,
       "rankDelta": 0,
-      "overallScore": 70.2,
+      "overallScore": 70.19,
       "bosses": {
         "Lord Marrowgar": 16822.4,
         "Lady Deathwhisper": 13342.6,
@@ -8487,8 +8539,8 @@
       "class": "Rogue",
       "spec": "Combat",
       "specIndex": 2,
-      "overallRank": 203,
-      "rankDelta": 0,
+      "overallRank": 204,
+      "rankDelta": -1,
       "overallScore": 39.26,
       "bosses": {
         "Lord Marrowgar": 8851.7,
@@ -8515,7 +8567,7 @@
       "specIndex": 1,
       "overallRank": 7,
       "rankDelta": 0,
-      "overallScore": 81.55,
+      "overallScore": 81.17,
       "bosses": {
         "Lord Marrowgar": 14081.1,
         "Lady Deathwhisper": 10904.5,
@@ -8530,6 +8582,84 @@
         "Toravon the Ice Watcher": 13351.9,
         "Halion": 10650.3,
         "Anub'arak": 6028.1,
+        "Valithria Dreamwalker": 0
+      }
+    },
+    {
+      "name": "Бздун",
+      "server": "FreedomUA",
+      "class": "Death Knight",
+      "spec": "Blood",
+      "specIndex": 1,
+      "overallRank": 312,
+      "rankDelta": null,
+      "overallScore": 0,
+      "bosses": {
+        "Lord Marrowgar": 0,
+        "Lady Deathwhisper": 0,
+        "Deathbringer Saurfang": 0,
+        "Festergut": 0,
+        "Rotface": 0,
+        "Professor Putricide": 0,
+        "Blood Prince Council": 0,
+        "Blood-Queen Lana'thel": 0,
+        "Sindragosa": 0,
+        "The Lich King": 0,
+        "Toravon the Ice Watcher": 2912.7,
+        "Halion": 0,
+        "Anub'arak": 0,
+        "Valithria Dreamwalker": 0
+      }
+    },
+    {
+      "name": "Бздун",
+      "server": "FreedomUA",
+      "class": "Death Knight",
+      "spec": "Frost",
+      "specIndex": 2,
+      "overallRank": 139,
+      "rankDelta": null,
+      "overallScore": 0,
+      "bosses": {
+        "Lord Marrowgar": 0,
+        "Lady Deathwhisper": 0,
+        "Deathbringer Saurfang": 0,
+        "Festergut": 0,
+        "Rotface": 0,
+        "Professor Putricide": 0,
+        "Blood Prince Council": 0,
+        "Blood-Queen Lana'thel": 0,
+        "Sindragosa": 0,
+        "The Lich King": 0,
+        "Toravon the Ice Watcher": 7359.9,
+        "Halion": 0,
+        "Anub'arak": 0,
+        "Valithria Dreamwalker": 0
+      }
+    },
+    {
+      "name": "Бздун",
+      "server": "FreedomUA",
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "specIndex": 3,
+      "overallRank": 106,
+      "rankDelta": null,
+      "overallScore": 64.28,
+      "bosses": {
+        "Lord Marrowgar": 15226.8,
+        "Lady Deathwhisper": 16141.2,
+        "Deathbringer Saurfang": 17268.9,
+        "Festergut": 15569.7,
+        "Rotface": 15761.6,
+        "Professor Putricide": 10858.2,
+        "Blood Prince Council": 10869.3,
+        "Blood-Queen Lana'thel": 14925.4,
+        "Sindragosa": 13736.8,
+        "The Lich King": 10187.9,
+        "Toravon the Ice Watcher": 9332.9,
+        "Halion": 0,
+        "Anub'arak": 0,
         "Valithria Dreamwalker": 0
       }
     },
@@ -8593,7 +8723,7 @@
       "specIndex": 1,
       "overallRank": 19,
       "rankDelta": 0,
-      "overallScore": 84.46,
+      "overallScore": 84.47,
       "bosses": {
         "Lord Marrowgar": 19934.7,
         "Lady Deathwhisper": 14075.7,
@@ -8645,7 +8775,7 @@
       "specIndex": 1,
       "overallRank": 70,
       "rankDelta": 0,
-      "overallScore": 65.03,
+      "overallScore": 65.04,
       "bosses": {
         "Lord Marrowgar": 86.3,
         "Lady Deathwhisper": 201.3,
@@ -8697,7 +8827,7 @@
       "specIndex": 2,
       "overallRank": 62,
       "rankDelta": 0,
-      "overallScore": 81.16,
+      "overallScore": 81.18,
       "bosses": {
         "Lord Marrowgar": 23168.4,
         "Lady Deathwhisper": 21716.8,
@@ -8929,8 +9059,8 @@
       "class": "Warrior",
       "spec": "Fury",
       "specIndex": 2,
-      "overallRank": 140,
-      "rankDelta": 0,
+      "overallRank": 141,
+      "rankDelta": -1,
       "overallScore": 72.77,
       "bosses": {
         "Lord Marrowgar": 20266.3,
@@ -9009,7 +9139,7 @@
       "specIndex": 1,
       "overallRank": 5,
       "rankDelta": 0,
-      "overallScore": 96.27,
+      "overallScore": 96.28,
       "bosses": {
         "Lord Marrowgar": 888.2,
         "Lady Deathwhisper": 460.8,
@@ -9034,8 +9164,8 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 138,
-      "rankDelta": -1,
-      "overallScore": 70.98,
+      "rankDelta": 0,
+      "overallScore": 70.99,
       "bosses": {
         "Lord Marrowgar": 16206.7,
         "Lady Deathwhisper": 14258,
@@ -9061,7 +9191,7 @@
       "specIndex": 1,
       "overallRank": 269,
       "rankDelta": 0,
-      "overallScore": 7.96,
+      "overallScore": 7.95,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 3638.4,
@@ -9113,7 +9243,7 @@
       "specIndex": 3,
       "overallRank": 45,
       "rankDelta": 0,
-      "overallScore": 87.02,
+      "overallScore": 87.03,
       "bosses": {
         "Lord Marrowgar": 19868.9,
         "Lady Deathwhisper": 17525.5,
@@ -9165,7 +9295,7 @@
       "specIndex": 1,
       "overallRank": 295,
       "rankDelta": 0,
-      "overallScore": 25.21,
+      "overallScore": 25.2,
       "bosses": {
         "Lord Marrowgar": 11540,
         "Lady Deathwhisper": 0,
@@ -9189,9 +9319,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 43,
-      "rankDelta": 0,
-      "overallScore": 56.36,
+      "overallRank": 44,
+      "rankDelta": -1,
+      "overallScore": 56.35,
       "bosses": {
         "Lord Marrowgar": 73.5,
         "Lady Deathwhisper": 4,
@@ -9217,7 +9347,7 @@
       "specIndex": 1,
       "overallRank": 252,
       "rankDelta": 0,
-      "overallScore": 11.34,
+      "overallScore": 11.33,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 2809.5,
@@ -9371,8 +9501,8 @@
       "class": "Warrior",
       "spec": "Fury",
       "specIndex": 2,
-      "overallRank": 135,
-      "rankDelta": 0,
+      "overallRank": 136,
+      "rankDelta": -1,
       "overallScore": 76.89,
       "bosses": {
         "Lord Marrowgar": 20784.7,
@@ -9425,7 +9555,7 @@
       "specIndex": 2,
       "overallRank": 126,
       "rankDelta": 0,
-      "overallScore": 44.88,
+      "overallScore": 44.87,
       "bosses": {
         "Lord Marrowgar": 3773.7,
         "Lady Deathwhisper": 4666.7,
@@ -9451,7 +9581,7 @@
       "specIndex": 2,
       "overallRank": 97,
       "rankDelta": 0,
-      "overallScore": 67.28,
+      "overallScore": 67.27,
       "bosses": {
         "Lord Marrowgar": 14529.5,
         "Lady Deathwhisper": 13123.7,
@@ -9529,7 +9659,7 @@
       "specIndex": 3,
       "overallRank": 73,
       "rankDelta": 0,
-      "overallScore": 57.22,
+      "overallScore": 57.19,
       "bosses": {
         "Lord Marrowgar": 165.5,
         "Lady Deathwhisper": 2.7,
@@ -9548,39 +9678,13 @@
       }
     },
     {
-      "name": "Кавєлик",
-      "server": "FreedomUA",
-      "class": "Rogue",
-      "spec": "Combat",
-      "specIndex": 2,
-      "overallRank": 164,
-      "rankDelta": -1,
-      "overallScore": 51.45,
-      "bosses": {
-        "Lord Marrowgar": 13674.1,
-        "Lady Deathwhisper": 9172.3,
-        "Deathbringer Saurfang": 14932.8,
-        "Festergut": 13293.8,
-        "Rotface": 14800.3,
-        "Professor Putricide": 8932.2,
-        "Blood Prince Council": 6541.5,
-        "Blood-Queen Lana'thel": 16527.9,
-        "Sindragosa": 2646.9,
-        "The Lich King": 6482,
-        "Toravon the Ice Watcher": 9639.2,
-        "Halion": 9766.9,
-        "Anub'arak": 0,
-        "Valithria Dreamwalker": 0
-      }
-    },
-    {
       "name": "Капуста",
       "server": "FreedomUA",
       "class": "Warrior",
       "spec": "Fury",
       "specIndex": 2,
-      "overallRank": 37,
-      "rankDelta": 14,
+      "overallRank": 36,
+      "rankDelta": 1,
       "overallScore": 96.34,
       "bosses": {
         "Lord Marrowgar": 23386.1,
@@ -9710,7 +9814,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 280,
-      "rankDelta": -2,
+      "rankDelta": 0,
       "overallScore": 42.14,
       "bosses": {
         "Lord Marrowgar": 13224,
@@ -9736,8 +9840,8 @@
       "spec": "Blood",
       "specIndex": 1,
       "overallRank": 166,
-      "rankDelta": -1,
-      "overallScore": 44.86,
+      "rankDelta": 0,
+      "overallScore": 44.87,
       "bosses": {
         "Lord Marrowgar": 3082.1,
         "Lady Deathwhisper": 3802.2,
@@ -9789,7 +9893,7 @@
       "specIndex": 3,
       "overallRank": 46,
       "rankDelta": 0,
-      "overallScore": 86.77,
+      "overallScore": 86.78,
       "bosses": {
         "Lord Marrowgar": 20117.5,
         "Lady Deathwhisper": 16197.8,
@@ -9815,7 +9919,7 @@
       "specIndex": 2,
       "overallRank": 111,
       "rankDelta": 0,
-      "overallScore": 61.33,
+      "overallScore": 61.34,
       "bosses": {
         "Lord Marrowgar": 16641.6,
         "Lady Deathwhisper": 14685.2,
@@ -9865,8 +9969,8 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 146,
-      "rankDelta": 0,
+      "overallRank": 147,
+      "rankDelta": -1,
       "overallScore": 69.35,
       "bosses": {
         "Lord Marrowgar": 16629.8,
@@ -9893,7 +9997,7 @@
       "specIndex": 1,
       "overallRank": 260,
       "rankDelta": 0,
-      "overallScore": 5.11,
+      "overallScore": 5.1,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 0,
@@ -9996,8 +10100,8 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 118,
-      "rankDelta": 5,
-      "overallScore": 80.03,
+      "rankDelta": 0,
+      "overallScore": 80.02,
       "bosses": {
         "Lord Marrowgar": 19860.2,
         "Lady Deathwhisper": 17497.6,
@@ -10042,6 +10146,58 @@
       }
     },
     {
+      "name": "Мев",
+      "server": "FreedomUA",
+      "class": "Paladin",
+      "spec": "Holy",
+      "specIndex": 1,
+      "overallRank": 251,
+      "rankDelta": null,
+      "overallScore": 27.91,
+      "bosses": {
+        "Lord Marrowgar": 87.7,
+        "Lady Deathwhisper": 173.5,
+        "Deathbringer Saurfang": 122.6,
+        "Festergut": 188.3,
+        "Rotface": 156.1,
+        "Professor Putricide": 198.4,
+        "Blood Prince Council": 73.2,
+        "Blood-Queen Lana'thel": 124,
+        "Sindragosa": 212.9,
+        "The Lich King": 0,
+        "Toravon the Ice Watcher": 0,
+        "Halion": 0,
+        "Anub'arak": 0,
+        "Valithria Dreamwalker": 25607.9
+      }
+    },
+    {
+      "name": "Мев",
+      "server": "FreedomUA",
+      "class": "Paladin",
+      "spec": "Retribution",
+      "specIndex": 3,
+      "overallRank": 287,
+      "rankDelta": null,
+      "overallScore": 42.39,
+      "bosses": {
+        "Lord Marrowgar": 14466.7,
+        "Lady Deathwhisper": 11089.8,
+        "Deathbringer Saurfang": 13741.8,
+        "Festergut": 13499.7,
+        "Rotface": 9974.2,
+        "Professor Putricide": 8452.6,
+        "Blood Prince Council": 10523.4,
+        "Blood-Queen Lana'thel": 10640.6,
+        "Sindragosa": 0,
+        "The Lich King": 0,
+        "Toravon the Ice Watcher": 0,
+        "Halion": 0,
+        "Anub'arak": 0,
+        "Valithria Dreamwalker": 17.8
+      }
+    },
+    {
       "name": "Меланда",
       "server": "FreedomUA",
       "class": "Hunter",
@@ -10049,7 +10205,7 @@
       "specIndex": 2,
       "overallRank": 27,
       "rankDelta": 0,
-      "overallScore": 93.24,
+      "overallScore": 93.25,
       "bosses": {
         "Lord Marrowgar": 17980,
         "Lady Deathwhisper": 19056.1,
@@ -10075,7 +10231,7 @@
       "specIndex": 2,
       "overallRank": 116,
       "rankDelta": 0,
-      "overallScore": 66.65,
+      "overallScore": 66.66,
       "bosses": {
         "Lord Marrowgar": 14279.6,
         "Lady Deathwhisper": 14247.6,
@@ -10153,7 +10309,7 @@
       "specIndex": 2,
       "overallRank": 98,
       "rankDelta": 0,
-      "overallScore": 64.75,
+      "overallScore": 64.76,
       "bosses": {
         "Lord Marrowgar": 18819.1,
         "Lady Deathwhisper": 16104,
@@ -10179,7 +10335,7 @@
       "specIndex": 1,
       "overallRank": 207,
       "rankDelta": 0,
-      "overallScore": 21.04,
+      "overallScore": 21.03,
       "bosses": {
         "Lord Marrowgar": 71.3,
         "Lady Deathwhisper": 0,
@@ -10230,8 +10386,8 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 155,
-      "rankDelta": -1,
-      "overallScore": 52.44,
+      "rankDelta": 0,
+      "overallScore": 52.45,
       "bosses": {
         "Lord Marrowgar": 14879.9,
         "Lady Deathwhisper": 8627.8,
@@ -10283,7 +10439,7 @@
       "specIndex": 3,
       "overallRank": 233,
       "rankDelta": 0,
-      "overallScore": 20.39,
+      "overallScore": 20.34,
       "bosses": {
         "Lord Marrowgar": 48.2,
         "Lady Deathwhisper": 0,
@@ -10361,7 +10517,7 @@
       "specIndex": 3,
       "overallRank": 89,
       "rankDelta": 0,
-      "overallScore": 68.32,
+      "overallScore": 68.33,
       "bosses": {
         "Lord Marrowgar": 18933.6,
         "Lady Deathwhisper": 13100.5,
@@ -10387,7 +10543,7 @@
       "specIndex": 1,
       "overallRank": 144,
       "rankDelta": 0,
-      "overallScore": 58.97,
+      "overallScore": 58.95,
       "bosses": {
         "Lord Marrowgar": 430.1,
         "Lady Deathwhisper": 214.3,
@@ -10465,7 +10621,7 @@
       "specIndex": 1,
       "overallRank": 11,
       "rankDelta": 0,
-      "overallScore": 67.95,
+      "overallScore": 67.69,
       "bosses": {
         "Lord Marrowgar": 14039.3,
         "Lady Deathwhisper": 13684.5,
@@ -10491,7 +10647,7 @@
       "specIndex": 1,
       "overallRank": 127,
       "rankDelta": 0,
-      "overallScore": 61.92,
+      "overallScore": 61.91,
       "bosses": {
         "Lord Marrowgar": 250,
         "Lady Deathwhisper": 281.8,
@@ -10543,7 +10699,7 @@
       "specIndex": 1,
       "overallRank": 57,
       "rankDelta": 0,
-      "overallScore": 62.58,
+      "overallScore": 62.49,
       "bosses": {
         "Lord Marrowgar": 15041.3,
         "Lady Deathwhisper": 13374.1,
@@ -10569,7 +10725,7 @@
       "specIndex": 2,
       "overallRank": 83,
       "rankDelta": 0,
-      "overallScore": 73.2,
+      "overallScore": 73.19,
       "bosses": {
         "Lord Marrowgar": 15789.2,
         "Lady Deathwhisper": 12395.4,
@@ -10672,7 +10828,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 89,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 86.96,
       "bosses": {
         "Lord Marrowgar": 21167.5,
@@ -10699,7 +10855,7 @@
       "specIndex": 1,
       "overallRank": 49,
       "rankDelta": 0,
-      "overallScore": 76.14,
+      "overallScore": 76.15,
       "bosses": {
         "Lord Marrowgar": 311.1,
         "Lady Deathwhisper": 222,
@@ -10803,7 +10959,7 @@
       "specIndex": 3,
       "overallRank": 141,
       "rankDelta": 0,
-      "overallScore": 72.66,
+      "overallScore": 72.67,
       "bosses": {
         "Lord Marrowgar": 17437.8,
         "Lady Deathwhisper": 15032.8,
@@ -10881,7 +11037,7 @@
       "specIndex": 1,
       "overallRank": 78,
       "rankDelta": 0,
-      "overallScore": 74.31,
+      "overallScore": 74.32,
       "bosses": {
         "Lord Marrowgar": 15404.4,
         "Lady Deathwhisper": 12924,
@@ -10907,7 +11063,7 @@
       "specIndex": 3,
       "overallRank": 22,
       "rankDelta": 0,
-      "overallScore": 64.36,
+      "overallScore": 64.32,
       "bosses": {
         "Lord Marrowgar": 67.7,
         "Lady Deathwhisper": 0,
@@ -10985,7 +11141,7 @@
       "specIndex": 2,
       "overallRank": 52,
       "rankDelta": 0,
-      "overallScore": 74.52,
+      "overallScore": 74.5,
       "bosses": {
         "Lord Marrowgar": 5253.4,
         "Lady Deathwhisper": 4587.6,
@@ -11035,9 +11191,9 @@
       "class": "Shaman",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 93,
-      "rankDelta": 0,
-      "overallScore": 45.7,
+      "overallRank": 95,
+      "rankDelta": -2,
+      "overallScore": 45.72,
       "bosses": {
         "Lord Marrowgar": 45.3,
         "Lady Deathwhisper": 109.6,
@@ -11063,7 +11219,7 @@
       "specIndex": 1,
       "overallRank": 198,
       "rankDelta": 0,
-      "overallScore": 30.26,
+      "overallScore": 30.24,
       "bosses": {
         "Lord Marrowgar": 2595.6,
         "Lady Deathwhisper": 2934.1,
@@ -11167,7 +11323,7 @@
       "specIndex": 2,
       "overallRank": 124,
       "rankDelta": 0,
-      "overallScore": 79.42,
+      "overallScore": 79.43,
       "bosses": {
         "Lord Marrowgar": 22823.4,
         "Lady Deathwhisper": 17927,
@@ -11218,8 +11374,8 @@
       "spec": "Protection",
       "specIndex": 2,
       "overallRank": 107,
-      "rankDelta": -1,
-      "overallScore": 53.24,
+      "rankDelta": 0,
+      "overallScore": 53.22,
       "bosses": {
         "Lord Marrowgar": 4783.2,
         "Lady Deathwhisper": 4225.4,
@@ -11297,7 +11453,7 @@
       "specIndex": 2,
       "overallRank": 10,
       "rankDelta": 0,
-      "overallScore": 98.47,
+      "overallScore": 98.48,
       "bosses": {
         "Lord Marrowgar": 21724.7,
         "Lady Deathwhisper": 19998.5,
@@ -11348,8 +11504,8 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 147,
-      "rankDelta": -1,
-      "overallScore": 54.89,
+      "rankDelta": 0,
+      "overallScore": 54.9,
       "bosses": {
         "Lord Marrowgar": 15929,
         "Lady Deathwhisper": 10841.7,
@@ -11425,8 +11581,8 @@
       "class": "Shaman",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 108,
-      "rankDelta": 0,
+      "overallRank": 109,
+      "rankDelta": -1,
       "overallScore": 41.83,
       "bosses": {
         "Lord Marrowgar": 61.8,
@@ -11505,7 +11661,7 @@
       "specIndex": 3,
       "overallRank": 68,
       "rankDelta": 0,
-      "overallScore": 85.06,
+      "overallScore": 85.07,
       "bosses": {
         "Lord Marrowgar": 17686.2,
         "Lady Deathwhisper": 15538.3,
@@ -11531,7 +11687,7 @@
       "specIndex": 3,
       "overallRank": 33,
       "rankDelta": 0,
-      "overallScore": 61.08,
+      "overallScore": 61.04,
       "bosses": {
         "Lord Marrowgar": 57.3,
         "Lady Deathwhisper": 0,
@@ -11556,8 +11712,8 @@
       "spec": "Feral Combat",
       "specIndex": 2,
       "overallRank": 86,
-      "rankDelta": -1,
-      "overallScore": 67.86,
+      "rankDelta": 0,
+      "overallScore": 67.87,
       "bosses": {
         "Lord Marrowgar": 21428.8,
         "Lady Deathwhisper": 13601.5,
@@ -11583,7 +11739,7 @@
       "specIndex": 3,
       "overallRank": 161,
       "rankDelta": 0,
-      "overallScore": 26.47,
+      "overallScore": 26.44,
       "bosses": {
         "Lord Marrowgar": 49.2,
         "Lady Deathwhisper": 0,
@@ -11633,8 +11789,8 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 114,
-      "rankDelta": 0,
+      "overallRank": 115,
+      "rankDelta": -1,
       "overallScore": 77.19,
       "bosses": {
         "Lord Marrowgar": 15396.7,
@@ -11763,9 +11919,9 @@
       "class": "Paladin",
       "spec": "Holy",
       "specIndex": 1,
-      "overallRank": 149,
-      "rankDelta": 0,
-      "overallScore": 57.44,
+      "overallRank": 150,
+      "rankDelta": -1,
+      "overallScore": 57.43,
       "bosses": {
         "Lord Marrowgar": 340.7,
         "Lady Deathwhisper": 249.9,
@@ -11843,7 +11999,7 @@
       "specIndex": 1,
       "overallRank": 9,
       "rankDelta": 0,
-      "overallScore": 96.47,
+      "overallScore": 96.48,
       "bosses": {
         "Lord Marrowgar": 514.2,
         "Lady Deathwhisper": 371.1,
@@ -11869,7 +12025,7 @@
       "specIndex": 3,
       "overallRank": 167,
       "rankDelta": 0,
-      "overallScore": 66.16,
+      "overallScore": 66.17,
       "bosses": {
         "Lord Marrowgar": 17238.1,
         "Lady Deathwhisper": 14456.3,
@@ -11972,8 +12128,8 @@
       "spec": "Balance",
       "specIndex": 1,
       "overallRank": 25,
-      "rankDelta": 2,
-      "overallScore": 94.92,
+      "rankDelta": 0,
+      "overallScore": 94.93,
       "bosses": {
         "Lord Marrowgar": 21548.7,
         "Lady Deathwhisper": 15868,
@@ -12050,7 +12206,7 @@
       "spec": "Discipline",
       "specIndex": 1,
       "overallRank": 267,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 2.18,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -12075,9 +12231,9 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 74,
-      "rankDelta": null,
-      "overallScore": 84.12,
+      "overallRank": 75,
+      "rankDelta": -1,
+      "overallScore": 84.13,
       "bosses": {
         "Lord Marrowgar": 18061.4,
         "Lady Deathwhisper": 16920,
@@ -12102,7 +12258,7 @@
       "spec": "Blood",
       "specIndex": 1,
       "overallRank": 64,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 78.41,
       "bosses": {
         "Lord Marrowgar": 4079.9,
@@ -12128,7 +12284,7 @@
       "spec": "Frost",
       "specIndex": 2,
       "overallRank": 5,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 96.43,
       "bosses": {
         "Lord Marrowgar": 21542.3,
@@ -12207,7 +12363,7 @@
       "specIndex": 2,
       "overallRank": 131,
       "rankDelta": 0,
-      "overallScore": 56.79,
+      "overallScore": 56.78,
       "bosses": {
         "Lord Marrowgar": 10679.9,
         "Lady Deathwhisper": 12077,
@@ -12285,7 +12441,7 @@
       "specIndex": 3,
       "overallRank": 42,
       "rankDelta": 0,
-      "overallScore": 92.68,
+      "overallScore": 92.69,
       "bosses": {
         "Lord Marrowgar": 19145.5,
         "Lady Deathwhisper": 17241.3,
@@ -12310,7 +12466,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 88,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 88.45,
       "bosses": {
         "Lord Marrowgar": 19775.2,
@@ -12388,7 +12544,7 @@
       "spec": "Arcane",
       "specIndex": 1,
       "overallRank": 38,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 59.78,
       "bosses": {
         "Lord Marrowgar": 14763.3,
@@ -12414,7 +12570,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 33,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 97.54,
       "bosses": {
         "Lord Marrowgar": 25596.8,
@@ -12466,7 +12622,7 @@
       "spec": "Arms",
       "specIndex": 1,
       "overallRank": 1,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 100,
       "bosses": {
         "Lord Marrowgar": 20827.7,
@@ -12492,7 +12648,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 10,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 98.72,
       "bosses": {
         "Lord Marrowgar": 25284.2,
@@ -12518,7 +12674,7 @@
       "spec": "Protection",
       "specIndex": 3,
       "overallRank": 6,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 77.05,
       "bosses": {
         "Lord Marrowgar": 4531,
@@ -12571,7 +12727,7 @@
       "specIndex": 2,
       "overallRank": 29,
       "rankDelta": 0,
-      "overallScore": 93.02,
+      "overallScore": 93.03,
       "bosses": {
         "Lord Marrowgar": 20135.6,
         "Lady Deathwhisper": 16394.1,
@@ -12623,7 +12779,7 @@
       "specIndex": 2,
       "overallRank": 18,
       "rankDelta": 0,
-      "overallScore": 87.37,
+      "overallScore": 87.38,
       "bosses": {
         "Lord Marrowgar": 6065,
         "Lady Deathwhisper": 6105.2,
@@ -12649,7 +12805,7 @@
       "specIndex": 3,
       "overallRank": 33,
       "rankDelta": 0,
-      "overallScore": 94.3,
+      "overallScore": 94.31,
       "bosses": {
         "Lord Marrowgar": 19260.1,
         "Lady Deathwhisper": 17415.3,
@@ -12675,7 +12831,7 @@
       "specIndex": 2,
       "overallRank": 151,
       "rankDelta": 0,
-      "overallScore": 69.31,
+      "overallScore": 69.3,
       "bosses": {
         "Lord Marrowgar": 17447.3,
         "Lady Deathwhisper": 16648.8,
@@ -12701,7 +12857,7 @@
       "specIndex": 2,
       "overallRank": 23,
       "rankDelta": 0,
-      "overallScore": 84.95,
+      "overallScore": 84.94,
       "bosses": {
         "Lord Marrowgar": 6027.4,
         "Lady Deathwhisper": 5498.8,
@@ -12727,7 +12883,7 @@
       "specIndex": 3,
       "overallRank": 125,
       "rankDelta": 0,
-      "overallScore": 76.43,
+      "overallScore": 76.44,
       "bosses": {
         "Lord Marrowgar": 17487.7,
         "Lady Deathwhisper": 14968.6,
@@ -12883,7 +13039,7 @@
       "specIndex": 3,
       "overallRank": 70,
       "rankDelta": 0,
-      "overallScore": 87.58,
+      "overallScore": 87.59,
       "bosses": {
         "Lord Marrowgar": 17696.8,
         "Lady Deathwhisper": 17223.4,
@@ -12909,7 +13065,7 @@
       "specIndex": 2,
       "overallRank": 92,
       "rankDelta": 0,
-      "overallScore": 59.83,
+      "overallScore": 59.81,
       "bosses": {
         "Lord Marrowgar": 4916.3,
         "Lady Deathwhisper": 3777,
@@ -12935,7 +13091,7 @@
       "specIndex": 3,
       "overallRank": 134,
       "rankDelta": 0,
-      "overallScore": 74.46,
+      "overallScore": 74.47,
       "bosses": {
         "Lord Marrowgar": 15714.6,
         "Lady Deathwhisper": 16259.6,
@@ -12987,7 +13143,7 @@
       "specIndex": 2,
       "overallRank": 47,
       "rankDelta": 0,
-      "overallScore": 75.47,
+      "overallScore": 75.46,
       "bosses": {
         "Lord Marrowgar": 5193.8,
         "Lady Deathwhisper": 4169.4,
@@ -13091,7 +13247,7 @@
       "specIndex": 1,
       "overallRank": 10,
       "rankDelta": 0,
-      "overallScore": 95.66,
+      "overallScore": 95.67,
       "bosses": {
         "Lord Marrowgar": 470.9,
         "Lady Deathwhisper": 440,
@@ -13143,7 +13299,7 @@
       "specIndex": 3,
       "overallRank": 40,
       "rankDelta": 0,
-      "overallScore": 59.14,
+      "overallScore": 59.13,
       "bosses": {
         "Lord Marrowgar": 168.6,
         "Lady Deathwhisper": 9.1,
@@ -13195,7 +13351,7 @@
       "specIndex": 1,
       "overallRank": 21,
       "rankDelta": 0,
-      "overallScore": 87.86,
+      "overallScore": 87.87,
       "bosses": {
         "Lord Marrowgar": 495.2,
         "Lady Deathwhisper": 283.5,
@@ -13219,9 +13375,9 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 73,
-      "rankDelta": 0,
-      "overallScore": 84.4,
+      "overallRank": 74,
+      "rankDelta": -1,
+      "overallScore": 84.41,
       "bosses": {
         "Lord Marrowgar": 16507.8,
         "Lady Deathwhisper": 16589.6,
@@ -13325,7 +13481,7 @@
       "specIndex": 1,
       "overallRank": 43,
       "rankDelta": 0,
-      "overallScore": 79.66,
+      "overallScore": 79.67,
       "bosses": {
         "Lord Marrowgar": 143.7,
         "Lady Deathwhisper": 116.2,
@@ -13377,7 +13533,7 @@
       "specIndex": 1,
       "overallRank": 67,
       "rankDelta": 0,
-      "overallScore": 78.86,
+      "overallScore": 78.85,
       "bosses": {
         "Lord Marrowgar": 361,
         "Lady Deathwhisper": 353.7,
@@ -13403,7 +13559,7 @@
       "specIndex": 3,
       "overallRank": 74,
       "rankDelta": 0,
-      "overallScore": 86.88,
+      "overallScore": 86.9,
       "bosses": {
         "Lord Marrowgar": 18047.6,
         "Lady Deathwhisper": 18533,
@@ -13507,7 +13663,7 @@
       "specIndex": 1,
       "overallRank": 66,
       "rankDelta": 0,
-      "overallScore": 79.27,
+      "overallScore": 79.26,
       "bosses": {
         "Lord Marrowgar": 500,
         "Lady Deathwhisper": 205.3,
@@ -13531,9 +13687,9 @@
       "class": "Paladin",
       "spec": "Retribution",
       "specIndex": 3,
-      "overallRank": 117,
-      "rankDelta": 0,
-      "overallScore": 77.7,
+      "overallRank": 118,
+      "rankDelta": -1,
+      "overallScore": 77.71,
       "bosses": {
         "Lord Marrowgar": 17721.2,
         "Lady Deathwhisper": 16734.8,
@@ -13549,32 +13705,6 @@
         "Halion": 0,
         "Anub'arak": 0,
         "Valithria Dreamwalker": 243.4
-      }
-    },
-    {
-      "name": "Kel",
-      "server": "FreedomUA",
-      "class": "Mage",
-      "spec": "Fire",
-      "specIndex": 2,
-      "overallRank": 90,
-      "rankDelta": -1,
-      "overallScore": 86.93,
-      "bosses": {
-        "Lord Marrowgar": 21289.1,
-        "Lady Deathwhisper": 17685.5,
-        "Deathbringer Saurfang": 24393.5,
-        "Festergut": 21242.3,
-        "Rotface": 19949.8,
-        "Professor Putricide": 16485.5,
-        "Blood Prince Council": 17537.6,
-        "Blood-Queen Lana'thel": 28919,
-        "Sindragosa": 18046.8,
-        "The Lich King": 13807.4,
-        "Toravon the Ice Watcher": 12175.6,
-        "Halion": 18391.4,
-        "Anub'arak": 8259,
-        "Valithria Dreamwalker": 30.3
       }
     },
     {
@@ -13715,7 +13845,7 @@
       "specIndex": 3,
       "overallRank": 161,
       "rankDelta": 0,
-      "overallScore": 32.73,
+      "overallScore": 32.71,
       "bosses": {
         "Lord Marrowgar": 37.7,
         "Lady Deathwhisper": 1.1,
@@ -13741,7 +13871,7 @@
       "specIndex": 2,
       "overallRank": 101,
       "rankDelta": 0,
-      "overallScore": 86.17,
+      "overallScore": 86.18,
       "bosses": {
         "Lord Marrowgar": 21139,
         "Lady Deathwhisper": 18487.4,
@@ -13767,7 +13897,7 @@
       "specIndex": 1,
       "overallRank": 24,
       "rankDelta": 0,
-      "overallScore": 92.62,
+      "overallScore": 92.61,
       "bosses": {
         "Lord Marrowgar": 746.6,
         "Lady Deathwhisper": 337.8,
@@ -13845,7 +13975,7 @@
       "specIndex": 3,
       "overallRank": 48,
       "rankDelta": 0,
-      "overallScore": 85.76,
+      "overallScore": 85.77,
       "bosses": {
         "Lord Marrowgar": 22787.6,
         "Lady Deathwhisper": 18694.4,
@@ -13897,7 +14027,7 @@
       "specIndex": 1,
       "overallRank": 119,
       "rankDelta": 0,
-      "overallScore": 63.53,
+      "overallScore": 63.52,
       "bosses": {
         "Lord Marrowgar": 329.7,
         "Lady Deathwhisper": 231.7,
@@ -13947,8 +14077,8 @@
       "class": "Shaman",
       "spec": "Enhancement",
       "specIndex": 2,
-      "overallRank": 51,
-      "rankDelta": 0,
+      "overallRank": 52,
+      "rankDelta": -1,
       "overallScore": 46.84,
       "bosses": {
         "Lord Marrowgar": 12909.9,
@@ -14001,7 +14131,7 @@
       "specIndex": 2,
       "overallRank": 32,
       "rankDelta": 0,
-      "overallScore": 92.54,
+      "overallScore": 92.55,
       "bosses": {
         "Lord Marrowgar": 18898.7,
         "Lady Deathwhisper": 18487.4,
@@ -14027,7 +14157,7 @@
       "specIndex": 1,
       "overallRank": 17,
       "rankDelta": 0,
-      "overallScore": 84.85,
+      "overallScore": 84.83,
       "bosses": {
         "Lord Marrowgar": 19075.5,
         "Lady Deathwhisper": 15531.5,
@@ -14053,7 +14183,7 @@
       "specIndex": 2,
       "overallRank": 16,
       "rankDelta": 0,
-      "overallScore": 95.08,
+      "overallScore": 95.09,
       "bosses": {
         "Lord Marrowgar": 17923.5,
         "Lady Deathwhisper": 17393.1,
@@ -14129,8 +14259,8 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 137,
-      "rankDelta": 1,
+      "overallRank": 139,
+      "rankDelta": -2,
       "overallScore": 70.99,
       "bosses": {
         "Lord Marrowgar": 14721.1,
@@ -14157,7 +14287,7 @@
       "specIndex": 2,
       "overallRank": 76,
       "rankDelta": 0,
-      "overallScore": 79.22,
+      "overallScore": 79.23,
       "bosses": {
         "Lord Marrowgar": 17088.8,
         "Lady Deathwhisper": 14387.6,
@@ -14235,7 +14365,7 @@
       "specIndex": 2,
       "overallRank": 80,
       "rankDelta": 0,
-      "overallScore": 89.51,
+      "overallScore": 89.52,
       "bosses": {
         "Lord Marrowgar": 23000,
         "Lady Deathwhisper": 21948.4,
@@ -14285,16 +14415,16 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 147,
-      "rankDelta": 0,
-      "overallScore": 69.15,
+      "overallRank": 143,
+      "rankDelta": 4,
+      "overallScore": 70.32,
       "bosses": {
         "Lord Marrowgar": 15526.8,
         "Lady Deathwhisper": 14665.8,
-        "Deathbringer Saurfang": 16477.6,
-        "Festergut": 14619.4,
-        "Rotface": 14661.8,
-        "Professor Putricide": 11892.7,
+        "Deathbringer Saurfang": 18337.1,
+        "Festergut": 14631.5,
+        "Rotface": 14907.3,
+        "Professor Putricide": 12295,
         "Blood Prince Council": 13736.3,
         "Blood-Queen Lana'thel": 15859.1,
         "Sindragosa": 12124.5,
@@ -14391,7 +14521,7 @@
       "specIndex": 2,
       "overallRank": 21,
       "rankDelta": 0,
-      "overallScore": 77.13,
+      "overallScore": 77.14,
       "bosses": {
         "Lord Marrowgar": 17689.7,
         "Lady Deathwhisper": 12135.2,
@@ -14495,7 +14625,7 @@
       "specIndex": 3,
       "overallRank": 164,
       "rankDelta": 0,
-      "overallScore": 25.94,
+      "overallScore": 25.93,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 0,
@@ -14547,7 +14677,7 @@
       "specIndex": 3,
       "overallRank": 105,
       "rankDelta": 0,
-      "overallScore": 79.92,
+      "overallScore": 79.93,
       "bosses": {
         "Lord Marrowgar": 18722.2,
         "Lady Deathwhisper": 14128.6,
@@ -14599,7 +14729,7 @@
       "specIndex": 3,
       "overallRank": 7,
       "rankDelta": 0,
-      "overallScore": 98.74,
+      "overallScore": 98.75,
       "bosses": {
         "Lord Marrowgar": 24647.2,
         "Lady Deathwhisper": 20805.5,
@@ -14833,7 +14963,7 @@
       "specIndex": 2,
       "overallRank": 53,
       "rankDelta": 0,
-      "overallScore": 85.98,
+      "overallScore": 85.99,
       "bosses": {
         "Lord Marrowgar": 17646.3,
         "Lady Deathwhisper": 17532.7,
@@ -14885,7 +15015,7 @@
       "specIndex": 1,
       "overallRank": 74,
       "rankDelta": 0,
-      "overallScore": 73.81,
+      "overallScore": 73.82,
       "bosses": {
         "Lord Marrowgar": 3704.7,
         "Lady Deathwhisper": 3559.8,
@@ -14911,7 +15041,7 @@
       "specIndex": 3,
       "overallRank": 31,
       "rankDelta": 0,
-      "overallScore": 91.4,
+      "overallScore": 91.41,
       "bosses": {
         "Lord Marrowgar": 21579.3,
         "Lady Deathwhisper": 17445.1,
@@ -14963,7 +15093,7 @@
       "specIndex": 3,
       "overallRank": 58,
       "rankDelta": 0,
-      "overallScore": 90.39,
+      "overallScore": 90.4,
       "bosses": {
         "Lord Marrowgar": 18661.7,
         "Lady Deathwhisper": 16067.1,
@@ -14988,7 +15118,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 156,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 51.37,
       "bosses": {
         "Lord Marrowgar": 14400.2,
@@ -15039,9 +15169,9 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 87,
-      "rankDelta": 0,
-      "overallScore": 81.5,
+      "overallRank": 88,
+      "rankDelta": -1,
+      "overallScore": 81.49,
       "bosses": {
         "Lord Marrowgar": 17634.5,
         "Lady Deathwhisper": 15268.5,
@@ -15067,7 +15197,7 @@
       "specIndex": 2,
       "overallRank": 111,
       "rankDelta": 0,
-      "overallScore": 63.37,
+      "overallScore": 63.36,
       "bosses": {
         "Lord Marrowgar": 14060.6,
         "Lady Deathwhisper": 10444,
@@ -15117,9 +15247,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 98,
-      "rankDelta": 0,
-      "overallScore": 40.75,
+      "overallRank": 99,
+      "rankDelta": -1,
+      "overallScore": 40.74,
       "bosses": {
         "Lord Marrowgar": 14.6,
         "Lady Deathwhisper": 0,
@@ -15170,7 +15300,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 27,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 94.62,
       "bosses": {
         "Lord Marrowgar": 17725.8,
@@ -15223,7 +15353,7 @@
       "specIndex": 2,
       "overallRank": 5,
       "rankDelta": 0,
-      "overallScore": 97.45,
+      "overallScore": 97.46,
       "bosses": {
         "Lord Marrowgar": 21237.9,
         "Lady Deathwhisper": 18513.4,
@@ -15301,7 +15431,7 @@
       "specIndex": 1,
       "overallRank": 16,
       "rankDelta": 0,
-      "overallScore": 97.13,
+      "overallScore": 97.14,
       "bosses": {
         "Lord Marrowgar": 20041.9,
         "Lady Deathwhisper": 18048.9,
@@ -15377,9 +15507,9 @@
       "class": "Death Knight",
       "spec": "Unholy",
       "specIndex": 3,
-      "overallRank": 124,
-      "rankDelta": 0,
-      "overallScore": 59.71,
+      "overallRank": 125,
+      "rankDelta": -1,
+      "overallScore": 59.72,
       "bosses": {
         "Lord Marrowgar": 15394.9,
         "Lady Deathwhisper": 16323.4,
@@ -15430,7 +15560,7 @@
       "spec": "Balance",
       "specIndex": 1,
       "overallRank": 18,
-      "rankDelta": 1,
+      "rankDelta": 0,
       "overallScore": 96.59,
       "bosses": {
         "Lord Marrowgar": 20539.3,
@@ -15457,7 +15587,7 @@
       "specIndex": 2,
       "overallRank": 169,
       "rankDelta": 0,
-      "overallScore": 41.16,
+      "overallScore": 41.17,
       "bosses": {
         "Lord Marrowgar": 17211.2,
         "Lady Deathwhisper": 0,
@@ -15483,7 +15613,7 @@
       "specIndex": 2,
       "overallRank": 22,
       "rankDelta": 0,
-      "overallScore": 76.08,
+      "overallScore": 76.09,
       "bosses": {
         "Lord Marrowgar": 19103.4,
         "Lady Deathwhisper": 15352.5,
@@ -15535,7 +15665,7 @@
       "specIndex": 3,
       "overallRank": 16,
       "rankDelta": 0,
-      "overallScore": 96.65,
+      "overallScore": 96.66,
       "bosses": {
         "Lord Marrowgar": 19417.3,
         "Lady Deathwhisper": 17348.7,
@@ -15561,7 +15691,7 @@
       "specIndex": 2,
       "overallRank": 77,
       "rankDelta": 0,
-      "overallScore": 76.83,
+      "overallScore": 76.85,
       "bosses": {
         "Lord Marrowgar": 17046.6,
         "Lady Deathwhisper": 15579.1,
@@ -15847,7 +15977,7 @@
       "specIndex": 3,
       "overallRank": 215,
       "rankDelta": 0,
-      "overallScore": 15.23,
+      "overallScore": 15.22,
       "bosses": {
         "Lord Marrowgar": 8.2,
         "Lady Deathwhisper": 0,
@@ -15872,7 +16002,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 4,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 99.84,
       "bosses": {
         "Lord Marrowgar": 26765.9,
@@ -15899,7 +16029,7 @@
       "specIndex": 3,
       "overallRank": 87,
       "rankDelta": 0,
-      "overallScore": 83.55,
+      "overallScore": 83.56,
       "bosses": {
         "Lord Marrowgar": 19032.9,
         "Lady Deathwhisper": 17406.2,
@@ -15925,7 +16055,7 @@
       "specIndex": 2,
       "overallRank": 26,
       "rankDelta": 0,
-      "overallScore": 84.35,
+      "overallScore": 84.36,
       "bosses": {
         "Lord Marrowgar": 5859.7,
         "Lady Deathwhisper": 6605.9,
@@ -16029,7 +16159,7 @@
       "specIndex": 3,
       "overallRank": 15,
       "rankDelta": 0,
-      "overallScore": 95.38,
+      "overallScore": 95.39,
       "bosses": {
         "Lord Marrowgar": 23017,
         "Lady Deathwhisper": 20215.4,
@@ -16080,8 +16210,8 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 91,
-      "rankDelta": -1,
-      "overallScore": 86.71,
+      "rankDelta": 0,
+      "overallScore": 86.72,
       "bosses": {
         "Lord Marrowgar": 23250,
         "Lady Deathwhisper": 19022.6,
@@ -16185,7 +16315,7 @@
       "specIndex": 2,
       "overallRank": 17,
       "rankDelta": 0,
-      "overallScore": 96.14,
+      "overallScore": 96.15,
       "bosses": {
         "Lord Marrowgar": 17486.5,
         "Lady Deathwhisper": 18039.3,
@@ -16237,7 +16367,7 @@
       "specIndex": 2,
       "overallRank": 10,
       "rankDelta": 0,
-      "overallScore": 93.82,
+      "overallScore": 93.83,
       "bosses": {
         "Lord Marrowgar": 5952.6,
         "Lady Deathwhisper": 9749.7,
@@ -16339,9 +16469,9 @@
       "class": "Death Knight",
       "spec": "Unholy",
       "specIndex": 3,
-      "overallRank": 109,
-      "rankDelta": 0,
-      "overallScore": 63.37,
+      "overallRank": 110,
+      "rankDelta": -1,
+      "overallScore": 63.38,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 15884.2,
@@ -16367,7 +16497,7 @@
       "specIndex": 1,
       "overallRank": 20,
       "rankDelta": 0,
-      "overallScore": 84.6,
+      "overallScore": 84.57,
       "bosses": {
         "Lord Marrowgar": 18206,
         "Lady Deathwhisper": 14433.2,
@@ -16419,7 +16549,7 @@
       "specIndex": 2,
       "overallRank": 90,
       "rankDelta": 0,
-      "overallScore": 75.49,
+      "overallScore": 75.5,
       "bosses": {
         "Lord Marrowgar": 17400.2,
         "Lady Deathwhisper": 14368.9,
@@ -16443,9 +16573,9 @@
       "class": "Mage",
       "spec": "Fire",
       "specIndex": 2,
-      "overallRank": 237,
-      "rankDelta": 0,
-      "overallScore": 59.15,
+      "overallRank": 238,
+      "rankDelta": -1,
+      "overallScore": 59.14,
       "bosses": {
         "Lord Marrowgar": 16897,
         "Lady Deathwhisper": 11191.2,
@@ -16471,7 +16601,7 @@
       "specIndex": 1,
       "overallRank": 256,
       "rankDelta": 0,
-      "overallScore": 10.07,
+      "overallScore": 10.06,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 0,
@@ -16547,9 +16677,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 121,
-      "rankDelta": 1,
-      "overallScore": 36.06,
+      "overallRank": 122,
+      "rankDelta": -1,
+      "overallScore": 36.05,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 0,
@@ -16574,7 +16704,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 160,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 74.79,
       "bosses": {
         "Lord Marrowgar": 18310,
@@ -16601,7 +16731,7 @@
       "specIndex": 2,
       "overallRank": 73,
       "rankDelta": 0,
-      "overallScore": 77.37,
+      "overallScore": 77.39,
       "bosses": {
         "Lord Marrowgar": 16412.6,
         "Lady Deathwhisper": 16582.6,
@@ -16627,7 +16757,7 @@
       "specIndex": 1,
       "overallRank": 39,
       "rankDelta": 0,
-      "overallScore": 85.34,
+      "overallScore": 85.35,
       "bosses": {
         "Lord Marrowgar": 4052.9,
         "Lady Deathwhisper": 5000.7,
@@ -16653,7 +16783,7 @@
       "specIndex": 3,
       "overallRank": 25,
       "rankDelta": 0,
-      "overallScore": 93.1,
+      "overallScore": 93.11,
       "bosses": {
         "Lord Marrowgar": 21332.7,
         "Lady Deathwhisper": 18459.4,
@@ -16783,7 +16913,7 @@
       "specIndex": 3,
       "overallRank": 53,
       "rankDelta": 0,
-      "overallScore": 91.33,
+      "overallScore": 91.34,
       "bosses": {
         "Lord Marrowgar": 20761.5,
         "Lady Deathwhisper": 15555.9,
@@ -16809,7 +16939,7 @@
       "specIndex": 2,
       "overallRank": 105,
       "rankDelta": 0,
-      "overallScore": 68.17,
+      "overallScore": 68.19,
       "bosses": {
         "Lord Marrowgar": 16333.6,
         "Lady Deathwhisper": 12901.7,
@@ -16835,7 +16965,7 @@
       "specIndex": 2,
       "overallRank": 29,
       "rankDelta": 0,
-      "overallScore": 69.68,
+      "overallScore": 69.65,
       "bosses": {
         "Lord Marrowgar": 15877.3,
         "Lady Deathwhisper": 15295.3,
@@ -16887,7 +17017,7 @@
       "specIndex": 2,
       "overallRank": 54,
       "rankDelta": 0,
-      "overallScore": 93.71,
+      "overallScore": 93.7,
       "bosses": {
         "Lord Marrowgar": 22535.6,
         "Lady Deathwhisper": 21564.8,
@@ -16965,7 +17095,7 @@
       "specIndex": 1,
       "overallRank": 113,
       "rankDelta": 0,
-      "overallScore": 67.89,
+      "overallScore": 67.88,
       "bosses": {
         "Lord Marrowgar": 14896,
         "Lady Deathwhisper": 13403.4,
@@ -16989,9 +17119,9 @@
       "class": "Druid",
       "spec": "Restoration",
       "specIndex": 3,
-      "overallRank": 136,
-      "rankDelta": 0,
-      "overallScore": 32.54,
+      "overallRank": 135,
+      "rankDelta": 1,
+      "overallScore": 32.53,
       "bosses": {
         "Lord Marrowgar": 0,
         "Lady Deathwhisper": 1.6,
@@ -17043,7 +17173,7 @@
       "specIndex": 2,
       "overallRank": 35,
       "rankDelta": 0,
-      "overallScore": 92.02,
+      "overallScore": 92.03,
       "bosses": {
         "Lord Marrowgar": 18501.3,
         "Lady Deathwhisper": 18508.3,
@@ -17095,7 +17225,7 @@
       "specIndex": 2,
       "overallRank": 123,
       "rankDelta": 0,
-      "overallScore": 56.27,
+      "overallScore": 56.28,
       "bosses": {
         "Lord Marrowgar": 17181.5,
         "Lady Deathwhisper": 14297.7,
@@ -17224,8 +17354,8 @@
       "spec": "Retribution",
       "specIndex": 3,
       "overallRank": 68,
-      "rankDelta": -1,
-      "overallScore": 89.15,
+      "rankDelta": 0,
+      "overallScore": 89.16,
       "bosses": {
         "Lord Marrowgar": 18230.2,
         "Lady Deathwhisper": 16855.5,
@@ -17251,7 +17381,7 @@
       "specIndex": 1,
       "overallRank": 103,
       "rankDelta": 0,
-      "overallScore": 65.02,
+      "overallScore": 65.03,
       "bosses": {
         "Lord Marrowgar": 3942.6,
         "Lady Deathwhisper": 2906.7,
@@ -17270,9 +17400,9 @@
       }
     }
   ],
-  "lastUpdated": "2026-12-07T04:51:29.339Z",
+  "lastUpdated": "2026-12-08T08:46:54.568Z",
   "updateSummary": {
-    "totalRows": 661,
+    "totalRows": 666,
     "failedPlayers": 0
   }
 }
