@@ -90,7 +90,7 @@
       "spec": "Affliction",
       "specIndex": 1,
       "overallRank": 53,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 64.35,
       "bosses": {
         "Lord Marrowgar": 15250.5,
@@ -324,7 +324,7 @@
       "spec": "Combat",
       "specIndex": 2,
       "overallRank": 177,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 48.74,
       "bosses": {
         "Lord Marrowgar": 12207.3,
@@ -402,7 +402,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 64,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 50.7,
       "bosses": {
         "Lord Marrowgar": 107.3,
@@ -688,7 +688,7 @@
       "spec": "Feral Combat",
       "specIndex": 2,
       "overallRank": 91,
-      "rankDelta": 1,
+      "rankDelta": 0,
       "overallScore": 66.68,
       "bosses": {
         "Lord Marrowgar": 19864.7,
@@ -792,7 +792,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 227,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 61.37,
       "bosses": {
         "Lord Marrowgar": 18235.7,
@@ -1182,7 +1182,7 @@
       "spec": "Holy",
       "specIndex": 1,
       "overallRank": 178,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 50.5,
       "bosses": {
         "Lord Marrowgar": 435.9,
@@ -1286,7 +1286,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 89,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 43.24,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -1442,7 +1442,7 @@
       "spec": "Marksmanship",
       "specIndex": 2,
       "overallRank": 130,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 63.98,
       "bosses": {
         "Lord Marrowgar": 14366.4,
@@ -2118,7 +2118,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 136,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 71.51,
       "bosses": {
         "Lord Marrowgar": 15316.3,
@@ -2456,7 +2456,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 69,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 49.54,
       "bosses": {
         "Lord Marrowgar": 11.6,
@@ -2638,7 +2638,7 @@
       "spec": "Retribution",
       "specIndex": 3,
       "overallRank": 156,
-      "rankDelta": -2,
+      "rankDelta": 0,
       "overallScore": 70.12,
       "bosses": {
         "Lord Marrowgar": 16766.2,
@@ -2794,7 +2794,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 134,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 71.92,
       "bosses": {
         "Lord Marrowgar": 14795.8,
@@ -2846,7 +2846,7 @@
       "spec": "Protection",
       "specIndex": 2,
       "overallRank": 105,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 54.55,
       "bosses": {
         "Lord Marrowgar": 4595.9,
@@ -3314,7 +3314,7 @@
       "spec": "Affliction",
       "specIndex": 1,
       "overallRank": 134,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 0,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -3444,7 +3444,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 100,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 40.49,
       "bosses": {
         "Lord Marrowgar": 85.8,
@@ -3808,7 +3808,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 132,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 58.17,
       "bosses": {
         "Lord Marrowgar": 17508,
@@ -3834,7 +3834,7 @@
       "spec": "Blood",
       "specIndex": 1,
       "overallRank": 132,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 53.59,
       "bosses": {
         "Lord Marrowgar": 3471.4,
@@ -3912,7 +3912,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 129,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 58.52,
       "bosses": {
         "Lord Marrowgar": 15076,
@@ -3938,7 +3938,7 @@
       "spec": "Affliction",
       "specIndex": 1,
       "overallRank": 134,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 0,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -4458,7 +4458,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 116,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 76.36,
       "bosses": {
         "Lord Marrowgar": 16626.3,
@@ -4562,7 +4562,7 @@
       "spec": "Affliction",
       "specIndex": 1,
       "overallRank": 46,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 68.45,
       "bosses": {
         "Lord Marrowgar": 14418.7,
@@ -4744,7 +4744,7 @@
       "spec": "Holy",
       "specIndex": 1,
       "overallRank": 174,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 51.11,
       "bosses": {
         "Lord Marrowgar": 380.3,
@@ -5186,7 +5186,7 @@
       "spec": "Combat",
       "specIndex": 2,
       "overallRank": 65,
-      "rankDelta": 1,
+      "rankDelta": 0,
       "overallScore": 83.46,
       "bosses": {
         "Lord Marrowgar": 17603.2,
@@ -5316,7 +5316,7 @@
       "spec": "Balance",
       "specIndex": 1,
       "overallRank": 46,
-      "rankDelta": 1,
+      "rankDelta": 0,
       "overallScore": 84.65,
       "bosses": {
         "Lord Marrowgar": 19240.5,
@@ -5368,7 +5368,7 @@
       "spec": "Marksmanship",
       "specIndex": 2,
       "overallRank": 279,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 30.5,
       "bosses": {
         "Lord Marrowgar": 9989.5,
@@ -6200,7 +6200,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 114,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 77.25,
       "bosses": {
         "Lord Marrowgar": 16929.3,
@@ -6616,7 +6616,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 101,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 40.4,
       "bosses": {
         "Lord Marrowgar": 43.6,
@@ -6642,7 +6642,7 @@
       "spec": "Combat",
       "specIndex": 2,
       "overallRank": 128,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 61.69,
       "bosses": {
         "Lord Marrowgar": 15414.9,
@@ -6928,7 +6928,7 @@
       "spec": "Protection",
       "specIndex": 2,
       "overallRank": 41,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 78.16,
       "bosses": {
         "Lord Marrowgar": 4941.3,
@@ -7032,7 +7032,7 @@
       "spec": "Combat",
       "specIndex": 2,
       "overallRank": 157,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 53.84,
       "bosses": {
         "Lord Marrowgar": 15916.7,
@@ -7370,7 +7370,7 @@
       "spec": "Enhancement",
       "specIndex": 2,
       "overallRank": 20,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 78.25,
       "bosses": {
         "Lord Marrowgar": 17951.1,
@@ -7396,7 +7396,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 116,
-      "rankDelta": -2,
+      "rankDelta": 0,
       "overallScore": 41.14,
       "bosses": {
         "Lord Marrowgar": 127.3,
@@ -7578,7 +7578,7 @@
       "spec": "Affliction",
       "specIndex": 1,
       "overallRank": 45,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 68.46,
       "bosses": {
         "Lord Marrowgar": 15983.7,
@@ -7786,7 +7786,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 128,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 73.53,
       "bosses": {
         "Lord Marrowgar": 13821.5,
@@ -7916,7 +7916,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 245,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 57.98,
       "bosses": {
         "Lord Marrowgar": 15709.2,
@@ -8021,7 +8021,7 @@
       "specIndex": 1,
       "overallRank": 31,
       "rankDelta": 0,
-      "overallScore": 93.45,
+      "overallScore": 93.44,
       "bosses": {
         "Lord Marrowgar": 19188.8,
         "Lady Deathwhisper": 18461.2,
@@ -8358,7 +8358,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 226,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 61.49,
       "bosses": {
         "Lord Marrowgar": 16957.2,
@@ -8462,7 +8462,7 @@
       "spec": "Combat",
       "specIndex": 2,
       "overallRank": 183,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 47.05,
       "bosses": {
         "Lord Marrowgar": 14607.7,
@@ -8540,7 +8540,7 @@
       "spec": "Combat",
       "specIndex": 2,
       "overallRank": 204,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 39.26,
       "bosses": {
         "Lord Marrowgar": 8851.7,
@@ -8592,7 +8592,7 @@
       "spec": "Blood",
       "specIndex": 1,
       "overallRank": 312,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 0,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -8618,7 +8618,7 @@
       "spec": "Frost",
       "specIndex": 2,
       "overallRank": 139,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 0,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -8644,7 +8644,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 106,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 64.28,
       "bosses": {
         "Lord Marrowgar": 15226.8,
@@ -9060,7 +9060,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 141,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 72.77,
       "bosses": {
         "Lord Marrowgar": 20266.3,
@@ -9320,7 +9320,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 44,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 56.35,
       "bosses": {
         "Lord Marrowgar": 73.5,
@@ -9502,7 +9502,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 136,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 76.89,
       "bosses": {
         "Lord Marrowgar": 20784.7,
@@ -9684,7 +9684,7 @@
       "spec": "Fury",
       "specIndex": 2,
       "overallRank": 36,
-      "rankDelta": 1,
+      "rankDelta": 0,
       "overallScore": 96.34,
       "bosses": {
         "Lord Marrowgar": 23386.1,
@@ -9970,7 +9970,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 147,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 69.35,
       "bosses": {
         "Lord Marrowgar": 16629.8,
@@ -10152,7 +10152,7 @@
       "spec": "Holy",
       "specIndex": 1,
       "overallRank": 251,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 27.91,
       "bosses": {
         "Lord Marrowgar": 87.7,
@@ -10178,7 +10178,7 @@
       "spec": "Retribution",
       "specIndex": 3,
       "overallRank": 287,
-      "rankDelta": null,
+      "rankDelta": 0,
       "overallScore": 42.39,
       "bosses": {
         "Lord Marrowgar": 14466.7,
@@ -11192,7 +11192,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 95,
-      "rankDelta": -2,
+      "rankDelta": 0,
       "overallScore": 45.72,
       "bosses": {
         "Lord Marrowgar": 45.3,
@@ -11582,7 +11582,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 109,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 41.83,
       "bosses": {
         "Lord Marrowgar": 61.8,
@@ -11790,7 +11790,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 115,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 77.19,
       "bosses": {
         "Lord Marrowgar": 15396.7,
@@ -11920,7 +11920,7 @@
       "spec": "Holy",
       "specIndex": 1,
       "overallRank": 150,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 57.43,
       "bosses": {
         "Lord Marrowgar": 340.7,
@@ -12232,7 +12232,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 75,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 84.13,
       "bosses": {
         "Lord Marrowgar": 18061.4,
@@ -13376,7 +13376,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 74,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 84.41,
       "bosses": {
         "Lord Marrowgar": 16507.8,
@@ -13688,7 +13688,7 @@
       "spec": "Retribution",
       "specIndex": 3,
       "overallRank": 118,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 77.71,
       "bosses": {
         "Lord Marrowgar": 17721.2,
@@ -14078,7 +14078,7 @@
       "spec": "Enhancement",
       "specIndex": 2,
       "overallRank": 52,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 46.84,
       "bosses": {
         "Lord Marrowgar": 12909.9,
@@ -14260,7 +14260,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 139,
-      "rankDelta": -2,
+      "rankDelta": 0,
       "overallScore": 70.99,
       "bosses": {
         "Lord Marrowgar": 14721.1,
@@ -14415,14 +14415,14 @@
       "class": "Priest",
       "spec": "Shadow",
       "specIndex": 3,
-      "overallRank": 143,
-      "rankDelta": 4,
-      "overallScore": 70.32,
+      "overallRank": 142,
+      "rankDelta": 1,
+      "overallScore": 70.33,
       "bosses": {
         "Lord Marrowgar": 15526.8,
         "Lady Deathwhisper": 14665.8,
-        "Deathbringer Saurfang": 18337.1,
-        "Festergut": 14631.5,
+        "Deathbringer Saurfang": 18358.2,
+        "Festergut": 14632.9,
         "Rotface": 14907.3,
         "Professor Putricide": 12295,
         "Blood Prince Council": 13736.3,
@@ -15170,7 +15170,7 @@
       "spec": "Shadow",
       "specIndex": 3,
       "overallRank": 88,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 81.49,
       "bosses": {
         "Lord Marrowgar": 17634.5,
@@ -15248,7 +15248,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 99,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 40.74,
       "bosses": {
         "Lord Marrowgar": 14.6,
@@ -15508,7 +15508,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 125,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 59.72,
       "bosses": {
         "Lord Marrowgar": 15394.9,
@@ -16470,7 +16470,7 @@
       "spec": "Unholy",
       "specIndex": 3,
       "overallRank": 110,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 63.38,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -16574,7 +16574,7 @@
       "spec": "Fire",
       "specIndex": 2,
       "overallRank": 238,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 59.14,
       "bosses": {
         "Lord Marrowgar": 16897,
@@ -16678,7 +16678,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 122,
-      "rankDelta": -1,
+      "rankDelta": 0,
       "overallScore": 36.05,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -17120,7 +17120,7 @@
       "spec": "Restoration",
       "specIndex": 3,
       "overallRank": 135,
-      "rankDelta": 1,
+      "rankDelta": 0,
       "overallScore": 32.53,
       "bosses": {
         "Lord Marrowgar": 0,
@@ -17400,9 +17400,9 @@
       }
     }
   ],
-  "lastUpdated": "2026-12-08T08:46:54.568Z",
+  "lastUpdated": "2026-12-09T08:18:04.200Z",
   "updateSummary": {
     "totalRows": 666,
-    "failedPlayers": 0
+    "failedPlayers": 1
   }
 }
