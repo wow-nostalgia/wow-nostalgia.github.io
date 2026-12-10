@@ -430,7 +430,8 @@ function renderBanner() {
   syncPrizesTab();
   settingsForm.hidden = !isLeader();
   raidGiveaway?.render();
-  penaltiesTab.hidden = !isOfficerMode();
+  // Штрафи бачать усі (read-only); редагують лише офіцери — див. renderPenaltiesTable.
+  penaltiesTab.hidden = false;
   potionsAddBtn.hidden = !isOfficerMode() || Boolean(raid.potion_log_url);
   potionsClearBtn.hidden = !isOfficerMode() || !raid.potion_log_url;
   // document.activeElement-перевірка: після додавання loadRaid() у 10с
