@@ -1,7 +1,7 @@
 {
   "boss": "Valithria Dreamwalker",
   "mode": "25H",
-  "updatedAt": "2026-12-09T08:18:05.764Z",
+  "updatedAt": "2026-12-10T11:58:53.948Z",
   "specs": [
     {
       "class": "Paladin",
@@ -456,6 +456,10 @@
           "hps": 32940.6
         },
         {
+          "name": "Roach",
+          "hps": 32938.4
+        },
+        {
           "name": "Reshalo",
           "hps": 32892.7
         },
@@ -766,10 +770,6 @@
         {
           "name": "Chechedon",
           "hps": 28306.8
-        },
-        {
-          "name": "Roach",
-          "hps": 28279.8
         },
         {
           "name": "Шипуч",
@@ -4548,6 +4548,10 @@
           "hps": 27417.2
         },
         {
+          "name": "Basslopata",
+          "hps": 27380.8
+        },
+        {
           "name": "Amorfoda",
           "hps": 27354.5
         },
@@ -4566,10 +4570,6 @@
         {
           "name": "Sabaton",
           "hps": 27100.6
-        },
-        {
-          "name": "Basslopata",
-          "hps": 27054.9
         },
         {
           "name": "Wildheal",
