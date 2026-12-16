@@ -802,6 +802,15 @@ function initRaidGiveaway(opts) {
       text.className = 'giveaway-upcoming-text';
       text.textContent = c.label;
       li.appendChild(text);
+      if (c.key === 'gearScore') {
+        const hint = document.createElement('span');
+        hint.className = 'giveaway-upcoming-note giveaway-upcoming-note--ok';
+        const profileLink = document.createElement('a');
+        profileLink.href = '../../account/';
+        profileLink.textContent = 'гравця';
+        hint.append('(вказується у профілі ', profileLink, ')');
+        li.appendChild(hint);
+      }
       // Пояснення - лише коли воно конкретніше за саму умову (які персонажі
       // без GS, на кому штраф); "не записаний"/"немає софтів" лише повторили б її.
       if (check?.note && (c.key === 'guildMember' || (!ok && (c.key === 'gearScore' || c.key === 'noPenalties')))) {
