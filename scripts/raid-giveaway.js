@@ -804,10 +804,10 @@ function initRaidGiveaway(opts) {
       li.appendChild(text);
       // Пояснення - лише коли воно конкретніше за саму умову (які персонажі
       // без GS, на кому штраф); "не записаний"/"немає софтів" лише повторили б її.
-      if (!ok && check?.note && (c.key === 'gearScore' || c.key === 'noPenalties' || c.key === 'guildMember')) {
+      if (check?.note && (c.key === 'guildMember' || (!ok && (c.key === 'gearScore' || c.key === 'noPenalties')))) {
         const note = document.createElement('span');
-        note.className = 'giveaway-upcoming-note';
-        note.textContent = check.note;
+        note.className = ok ? 'giveaway-upcoming-note giveaway-upcoming-note--ok' : 'giveaway-upcoming-note';
+        note.textContent = ok ? `(${check.note})` : check.note;
         li.appendChild(note);
       }
       list.appendChild(li);

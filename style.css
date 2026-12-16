@@ -8673,6 +8673,14 @@ body.raid-manager-detail-page .giveaway-upcoming-note {
   font-size: 0.8rem;
 }
 
+/* Виконана умова: примітка в дужках в одному рядку з умовою. */
+body.raid-manager-detail-page .giveaway-upcoming-note--ok {
+  flex-basis: auto;
+  padding-left: 0;
+  color: var(--color-text-faint);
+  font-size: inherit;
+}
+
 body.raid-manager-detail-page .giveaway-card[hidden] {
   display: none;
 }

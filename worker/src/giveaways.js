@@ -304,10 +304,10 @@ async function checkGuildMember(characterNames) {
     console.error('[giveaway] guild data', err.message);
     return { ok: false, note: 'Не вдалося перевірити гільдію - спробуй пізніше' };
   }
-  if (found.isMember) return { ok: true };
+  if (found.isMember) return { ok: true, note: 'Ви учасник гільдії' };
   const since = legionSince();
   const count = found.raids.filter((r) => r.time >= since).length;
-  if (count >= LEGION_MIN_RAIDS) return { ok: true };
+  if (count >= LEGION_MIN_RAIDS) return { ok: true, note: `Ви легіонер з ${count} рейдів за пів року` };
   return { ok: false, note: `Легіонер: ${count}/${LEGION_MIN_RAIDS} рейдів за пів року` };
 }
 
@@ -418,7 +418,7 @@ export async function checkGiveawayEligibility(db, raid, criteria, discordId) {
 
   if (criteria.guildMember) {
     const result = await checkGuildMember(characters.map((c) => c.character_name));
-    if (result.ok) checks.guildMember = { ok: true };
+    if (result.ok) checks.guildMember = { ok: true, note: result.note };
     else fail('guildMember', result.note);
   }
 
