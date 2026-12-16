@@ -629,6 +629,7 @@ function renderCharactersList(characters) {
     const nameTd = document.createElement('td');
     const nameWrap = document.createElement('span');
     nameWrap.className = 'account-character-name-cell';
+    nameWrap.appendChild(createPlayerBadge(name));
     nameWrap.appendChild(characterNameNode(name, className));
     if (isPrimary) {
       const primaryBadge = document.createElement('span');
