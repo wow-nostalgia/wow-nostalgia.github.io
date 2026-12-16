@@ -1,13 +1,128 @@
 [
   {
+    "name": "Дк",
+    "raidsCount": 3,
+    "averagePotionsPerBoss": 1.4545454545454546
+  },
+  {
+    "name": "Кумсаша",
+    "raidsCount": 25,
+    "averagePotionsPerBoss": 1.2481203007518797
+  },
+  {
+    "name": "Vetala",
+    "raidsCount": 7,
+    "averagePotionsPerBoss": 1.8904109589041096
+  },
+  {
+    "name": "Arfi",
+    "raidsCount": 17,
+    "averagePotionsPerBoss": 2.221518987341772
+  },
+  {
+    "name": "Chargedeath",
+    "raidsCount": 12,
+    "averagePotionsPerBoss": 1.4587155963302751
+  },
+  {
+    "name": "Совуня",
+    "raidsCount": 37,
+    "averagePotionsPerBoss": 0.7698630136986301
+  },
+  {
+    "name": "Kohaiibaka",
+    "raidsCount": 29,
+    "averagePotionsPerBoss": 1.351063829787234
+  },
+  {
+    "name": "Sangria",
+    "raidsCount": 42,
+    "averagePotionsPerBoss": 0.2132701421800948
+  },
+  {
+    "name": "Amorfoda",
+    "raidsCount": 26,
+    "averagePotionsPerBoss": 1.9056603773584906
+  },
+  {
+    "name": "Квакушка",
+    "raidsCount": 19,
+    "averagePotionsPerBoss": 1.3588235294117648
+  },
+  {
+    "name": "Комфик",
+    "raidsCount": 9,
+    "averagePotionsPerBoss": 0.8020833333333334
+  },
+  {
+    "name": "Гирклас",
+    "raidsCount": 5,
+    "averagePotionsPerBoss": 0.16981132075471697
+  },
+  {
+    "name": "Boro",
+    "raidsCount": 47,
+    "averagePotionsPerBoss": 1.7836734693877552
+  },
+  {
+    "name": "Zibrow",
+    "raidsCount": 19,
+    "averagePotionsPerBoss": 1.2333333333333334
+  },
+  {
+    "name": "Барака",
+    "raidsCount": 6,
+    "averagePotionsPerBoss": 1.3333333333333333
+  },
+  {
+    "name": "Диспетчер",
+    "raidsCount": 35,
+    "averagePotionsPerBoss": 0.17534246575342466
+  },
+  {
+    "name": "Дцп'пріст",
+    "raidsCount": 7,
+    "averagePotionsPerBoss": 0.3698630136986301
+  },
+  {
+    "name": "Орвелл",
+    "raidsCount": 8,
+    "averagePotionsPerBoss": 0
+  },
+  {
+    "name": "Прістуля",
+    "raidsCount": 12,
+    "averagePotionsPerBoss": 0.5128205128205128
+  },
+  {
+    "name": "Bidjo",
+    "raidsCount": 26,
+    "averagePotionsPerBoss": 1.3003802281368821
+  },
+  {
+    "name": "Bloodsiker",
+    "raidsCount": 9,
+    "averagePotionsPerBoss": 0.3977272727272727
+  },
+  {
+    "name": "Luterok",
+    "raidsCount": 37,
+    "averagePotionsPerBoss": 1.2794117647058822
+  },
+  {
+    "name": "Sealtiel",
+    "raidsCount": 12,
+    "averagePotionsPerBoss": 0
+  },
+  {
     "name": "Slipering",
     "raidsCount": 6,
     "averagePotionsPerBoss": 2.1076923076923078
   },
   {
     "name": "Blackmore",
-    "raidsCount": 34,
-    "averagePotionsPerBoss": 1.8048780487804879
+    "raidsCount": 35,
+    "averagePotionsPerBoss": 1.8047337278106508
   },
   {
     "name": "Luxlemorne",
@@ -26,18 +141,13 @@
   },
   {
     "name": "Мордрет",
-    "raidsCount": 5,
-    "averagePotionsPerBoss": 1.5961538461538463
+    "raidsCount": 6,
+    "averagePotionsPerBoss": 1.5806451612903225
   },
   {
     "name": "Roach",
-    "raidsCount": 9,
-    "averagePotionsPerBoss": 1.3563218390804597
-  },
-  {
-    "name": "Диспетчер",
-    "raidsCount": 34,
-    "averagePotionsPerBoss": 0.1807909604519774
+    "raidsCount": 10,
+    "averagePotionsPerBoss": 1.2164948453608246
   },
   {
     "name": "Likee",
@@ -67,6 +177,96 @@
   {
     "name": "Vivo",
     "raidsCount": 2,
+    "averagePotionsPerBoss": 0
+  },
+  {
+    "name": "Ефеймл",
+    "raidsCount": 16,
+    "averagePotionsPerBoss": 1.6277372262773722
+  },
+  {
+    "name": "Більшенедам",
+    "raidsCount": 12,
+    "averagePotionsPerBoss": 1.6804123711340206
+  },
+  {
+    "name": "Чикса",
+    "raidsCount": 14,
+    "averagePotionsPerBoss": 1.1162790697674418
+  },
+  {
+    "name": "Hyacinth",
+    "raidsCount": 10,
+    "averagePotionsPerBoss": 2.0925925925925926
+  },
+  {
+    "name": "Dandeli",
+    "raidsCount": 20,
+    "averagePotionsPerBoss": 1.01
+  },
+  {
+    "name": "Invisiblee",
+    "raidsCount": 12,
+    "averagePotionsPerBoss": 1.2727272727272727
+  },
+  {
+    "name": "Tecc",
+    "raidsCount": 4,
+    "averagePotionsPerBoss": 1.35
+  },
+  {
+    "name": "De",
+    "raidsCount": 28,
+    "averagePotionsPerBoss": 0.23272727272727273
+  },
+  {
+    "name": "Vettala",
+    "raidsCount": 11,
+    "averagePotionsPerBoss": 1.8725490196078431
+  },
+  {
+    "name": "Reidan",
+    "raidsCount": 6,
+    "averagePotionsPerBoss": 1.7209302325581395
+  },
+  {
+    "name": "Ксеноморф",
+    "raidsCount": 13,
+    "averagePotionsPerBoss": 0.8629032258064516
+  },
+  {
+    "name": "Отчєнаш",
+    "raidsCount": 7,
+    "averagePotionsPerBoss": 0.8035714285714286
+  },
+  {
+    "name": "Хаммер",
+    "raidsCount": 8,
+    "averagePotionsPerBoss": 0.014285714285714285
+  },
+  {
+    "name": "Зозулечка",
+    "raidsCount": 5,
+    "averagePotionsPerBoss": 0
+  },
+  {
+    "name": "Чоколокомоко",
+    "raidsCount": 25,
+    "averagePotionsPerBoss": 1.3019607843137255
+  },
+  {
+    "name": "Чокомоколоко",
+    "raidsCount": 15,
+    "averagePotionsPerBoss": 0
+  },
+  {
+    "name": "Cekci",
+    "raidsCount": 6,
+    "averagePotionsPerBoss": 0.5
+  },
+  {
+    "name": "Melande",
+    "raidsCount": 23,
     "averagePotionsPerBoss": 0
   },
   {
@@ -125,11 +325,6 @@
     "averagePotionsPerBoss": 0.88
   },
   {
-    "name": "Luterok",
-    "raidsCount": 36,
-    "averagePotionsPerBoss": 1.3221884498480243
-  },
-  {
     "name": "Deadline",
     "raidsCount": 24,
     "averagePotionsPerBoss": 0.07003891050583658
@@ -138,11 +333,6 @@
     "name": "Esca",
     "raidsCount": 26,
     "averagePotionsPerBoss": 0.8909774436090225
-  },
-  {
-    "name": "Прістуля",
-    "raidsCount": 11,
-    "averagePotionsPerBoss": 0.5660377358490566
   },
   {
     "name": "Grozd",
@@ -155,24 +345,9 @@
     "averagePotionsPerBoss": 1.7536231884057971
   },
   {
-    "name": "Барака",
-    "raidsCount": 5,
-    "averagePotionsPerBoss": 1.6744186046511629
-  },
-  {
-    "name": "Чоколокомоко",
-    "raidsCount": 24,
-    "averagePotionsPerBoss": 1.3551020408163266
-  },
-  {
     "name": "Geefors",
     "raidsCount": 7,
     "averagePotionsPerBoss": 0.352112676056338
-  },
-  {
-    "name": "Sangria",
-    "raidsCount": 41,
-    "averagePotionsPerBoss": 0.18248175182481752
   },
   {
     "name": "Tatosi",
@@ -190,19 +365,9 @@
     "averagePotionsPerBoss": 0.15463917525773196
   },
   {
-    "name": "Cekci",
-    "raidsCount": 5,
-    "averagePotionsPerBoss": 0.6136363636363636
-  },
-  {
     "name": "Kissoflife",
     "raidsCount": 13,
     "averagePotionsPerBoss": 1.9024390243902438
-  },
-  {
-    "name": "Amorfoda",
-    "raidsCount": 25,
-    "averagePotionsPerBoss": 1.9330708661417322
   },
   {
     "name": "Shroud",
@@ -225,11 +390,6 @@
     "averagePotionsPerBoss": 1.1074074074074074
   },
   {
-    "name": "Bloodsiker",
-    "raidsCount": 8,
-    "averagePotionsPerBoss": 0.45454545454545453
-  },
-  {
     "name": "Futanarineka",
     "raidsCount": 5,
     "averagePotionsPerBoss": 1.2307692307692308
@@ -243,16 +403,6 @@
     "name": "Бульбошка",
     "raidsCount": 25,
     "averagePotionsPerBoss": 1.4608294930875576
-  },
-  {
-    "name": "Boro",
-    "raidsCount": 46,
-    "averagePotionsPerBoss": 1.8162839248434237
-  },
-  {
-    "name": "Квакушка",
-    "raidsCount": 18,
-    "averagePotionsPerBoss": 1.371069182389937
   },
   {
     "name": "Blodsikerr",
@@ -273,11 +423,6 @@
     "name": "Мев",
     "raidsCount": 3,
     "averagePotionsPerBoss": 0.2903225806451613
-  },
-  {
-    "name": "Chargedeath",
-    "raidsCount": 10,
-    "averagePotionsPerBoss": 1.3636363636363635
   },
   {
     "name": "Kasttiel",
@@ -315,11 +460,6 @@
     "averagePotionsPerBoss": 2.9431818181818183
   },
   {
-    "name": "Ефеймл",
-    "raidsCount": 15,
-    "averagePotionsPerBoss": 1.5669291338582678
-  },
-  {
     "name": "Vampirickiss",
     "raidsCount": 52,
     "averagePotionsPerBoss": 1.4178217821782177
@@ -350,31 +490,6 @@
     "averagePotionsPerBoss": 0
   },
   {
-    "name": "Чокомоколоко",
-    "raidsCount": 14,
-    "averagePotionsPerBoss": 0
-  },
-  {
-    "name": "Melande",
-    "raidsCount": 22,
-    "averagePotionsPerBoss": 0
-  },
-  {
-    "name": "Кумсаша",
-    "raidsCount": 24,
-    "averagePotionsPerBoss": 1.203921568627451
-  },
-  {
-    "name": "Vettala",
-    "raidsCount": 10,
-    "averagePotionsPerBoss": 1.9782608695652173
-  },
-  {
-    "name": "Reidan",
-    "raidsCount": 5,
-    "averagePotionsPerBoss": 2.0303030303030303
-  },
-  {
     "name": "Discover",
     "raidsCount": 3,
     "averagePotionsPerBoss": 0.3
@@ -383,16 +498,6 @@
     "name": "Нульпомилок",
     "raidsCount": 12,
     "averagePotionsPerBoss": 0.102803738317757
-  },
-  {
-    "name": "Орвелл",
-    "raidsCount": 7,
-    "averagePotionsPerBoss": 0
-  },
-  {
-    "name": "Vetala",
-    "raidsCount": 6,
-    "averagePotionsPerBoss": 1.8548387096774193
   },
   {
     "name": "Емріс",
@@ -408,11 +513,6 @@
     "name": "Quattro",
     "raidsCount": 6,
     "averagePotionsPerBoss": 1.1311475409836065
-  },
-  {
-    "name": "Комфик",
-    "raidsCount": 8,
-    "averagePotionsPerBoss": 0.7764705882352941
   },
   {
     "name": "Didi",
@@ -435,11 +535,6 @@
     "averagePotionsPerBoss": 0.18518518518518517
   },
   {
-    "name": "De",
-    "raidsCount": 27,
-    "averagePotionsPerBoss": 0.2037735849056604
-  },
-  {
     "name": "Reina",
     "raidsCount": 11,
     "averagePotionsPerBoss": 1.815217391304348
@@ -450,19 +545,9 @@
     "averagePotionsPerBoss": 1.1875
   },
   {
-    "name": "Дк",
-    "raidsCount": 2,
-    "averagePotionsPerBoss": 0.9545454545454546
-  },
-  {
     "name": "Wasovsky",
     "raidsCount": 37,
     "averagePotionsPerBoss": 1.7615176151761518
-  },
-  {
-    "name": "Дцп'пріст",
-    "raidsCount": 6,
-    "averagePotionsPerBoss": 0.43548387096774194
   },
   {
     "name": "Boronir",
@@ -480,16 +565,6 @@
     "averagePotionsPerBoss": 0
   },
   {
-    "name": "Ксеноморф",
-    "raidsCount": 12,
-    "averagePotionsPerBoss": 0.8859649122807017
-  },
-  {
-    "name": "Чикса",
-    "raidsCount": 13,
-    "averagePotionsPerBoss": 1.0672268907563025
-  },
-  {
     "name": "Borolgin",
     "raidsCount": 22,
     "averagePotionsPerBoss": 0.7777777777777778
@@ -505,24 +580,9 @@
     "averagePotionsPerBoss": 0
   },
   {
-    "name": "Arfi",
-    "raidsCount": 16,
-    "averagePotionsPerBoss": 2.251700680272109
-  },
-  {
     "name": "Chucknorris",
     "raidsCount": 20,
     "averagePotionsPerBoss": 1.5706521739130435
-  },
-  {
-    "name": "Більшенедам",
-    "raidsCount": 11,
-    "averagePotionsPerBoss": 1.6666666666666667
-  },
-  {
-    "name": "Kohaiibaka",
-    "raidsCount": 27,
-    "averagePotionsPerBoss": 1.3601532567049808
   },
   {
     "name": "Кумбурі",
@@ -575,11 +635,6 @@
     "averagePotionsPerBoss": 0.9772727272727273
   },
   {
-    "name": "Совуня",
-    "raidsCount": 36,
-    "averagePotionsPerBoss": 0.7401129943502824
-  },
-  {
     "name": "Nekthara",
     "raidsCount": 13,
     "averagePotionsPerBoss": 1.9565217391304348
@@ -603,11 +658,6 @@
     "name": "Беллатрікс",
     "raidsCount": 40,
     "averagePotionsPerBoss": 0.5487804878048781
-  },
-  {
-    "name": "Dandeli",
-    "raidsCount": 19,
-    "averagePotionsPerBoss": 0.9947368421052631
   },
   {
     "name": "Kartofa",
@@ -675,11 +725,6 @@
     "averagePotionsPerBoss": 1.4125
   },
   {
-    "name": "Отчєнаш",
-    "raidsCount": 6,
-    "averagePotionsPerBoss": 0.8695652173913043
-  },
-  {
     "name": "Япєрдолю",
     "raidsCount": 47,
     "averagePotionsPerBoss": 0.07127429805615551
@@ -723,11 +768,6 @@
     "name": "Kamasytra",
     "raidsCount": 8,
     "averagePotionsPerBoss": 0
-  },
-  {
-    "name": "Bidjo",
-    "raidsCount": 25,
-    "averagePotionsPerBoss": 1.3571428571428572
   },
   {
     "name": "Zloetelo",
@@ -788,11 +828,6 @@
     "name": "Iki",
     "raidsCount": 12,
     "averagePotionsPerBoss": 0.10101010101010101
-  },
-  {
-    "name": "Sealtiel",
-    "raidsCount": 11,
-    "averagePotionsPerBoss": 0
   },
   {
     "name": "Ashmor",
@@ -863,11 +898,6 @@
     "name": "Палідан",
     "raidsCount": 10,
     "averagePotionsPerBoss": 0.03669724770642202
-  },
-  {
-    "name": "Хаммер",
-    "raidsCount": 7,
-    "averagePotionsPerBoss": 0
   },
   {
     "name": "Lain",
@@ -1015,11 +1045,6 @@
     "averagePotionsPerBoss": 0
   },
   {
-    "name": "Zibrow",
-    "raidsCount": 18,
-    "averagePotionsPerBoss": 1.301775147928994
-  },
-  {
     "name": "September",
     "raidsCount": 6,
     "averagePotionsPerBoss": 0
@@ -1048,11 +1073,6 @@
     "name": "Simplesix",
     "raidsCount": 7,
     "averagePotionsPerBoss": 0.7321428571428571
-  },
-  {
-    "name": "Tecc",
-    "raidsCount": 3,
-    "averagePotionsPerBoss": 1.4
   },
   {
     "name": "Knee",
@@ -1153,11 +1173,6 @@
     "name": "Velaa",
     "raidsCount": 4,
     "averagePotionsPerBoss": 1.9545454545454546
-  },
-  {
-    "name": "Hyacinth",
-    "raidsCount": 9,
-    "averagePotionsPerBoss": 2.13265306122449
   },
   {
     "name": "Гобсек",
@@ -1318,11 +1333,6 @@
     "name": "Ashmore",
     "raidsCount": 31,
     "averagePotionsPerBoss": 1.165165165165165
-  },
-  {
-    "name": "Invisiblee",
-    "raidsCount": 11,
-    "averagePotionsPerBoss": 1.2696629213483146
   },
   {
     "name": "Shardik",
