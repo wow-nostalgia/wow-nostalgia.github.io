@@ -1530,9 +1530,9 @@ function initRaidGiveaway(opts) {
       renderSelected();
       return;
     }
-    const existing = selected.find((s) => s.key === entry.key);
-    if (existing) existing.count = Math.min(GIVEAWAY_MAX_COUNT, existing.count + 1);
-    else selected.push({ ...entry, count: 1, hidden: true });
+    // Кожне додавання предмета - окремий лот (раунд), навіть якщо він уже є;
+    // кількість у пачці змінюється полем у рядку.
+    selected.push({ ...entry, count: 1, hidden: true });
     renderSelected();
   }
 
