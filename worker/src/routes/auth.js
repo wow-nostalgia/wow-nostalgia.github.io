@@ -77,12 +77,13 @@ function normalizeBackground(value) {
   return name;
 }
 
-// Мають збігатися з SITE_THEMES у scripts/background.js (крім 'default',
-// який зберігаємо як NULL).
-const SITE_THEMES = ['atom'];
+// Мають збігатися з SITE_THEMES у scripts/background.js (крім теми за
+// замовчуванням 'atom' - темної, яку зберігаємо як NULL).
+const SITE_THEMES = ['blue'];
 
 function normalizeTheme(value) {
-  if (value === null || value === 'default') return null;
+  if (value === null || value === 'atom') return null;
+  if (value === 'default') return 'blue'; // стара назва "стандартної" (синьої)
   if (!SITE_THEMES.includes(value)) throw new HttpError(400, 'Невідома тема сайту');
   return value;
 }
@@ -103,7 +104,7 @@ function publicUser(user) {
     soundVolume: user.sound_volume ?? DEFAULT_SOUND_VOLUME,
     // null - стандартний фон, 'none' - без фону, інакше ім'я файлу.
     background: user.background ?? null,
-    // null - стандартна тема, інакше назва з SITE_THEMES.
+    // null - тема за замовчуванням (темна), інакше назва з SITE_THEMES.
     theme: user.theme ?? null
   };
 }

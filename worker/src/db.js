@@ -619,7 +619,7 @@ export async function countUsersByBackground(db) {
   }));
 }
 
-// Те саме для теми сайту (users.theme; NULL - стандартна). Імена - лише для
+// Те саме для теми сайту (users.theme; NULL - темна за замовчуванням). Імена - лише для
 // нестандартних тем, як і для фонів.
 export async function countUsersByTheme(db) {
   const [{ results: counts }, { results: users }] = await db.batch([

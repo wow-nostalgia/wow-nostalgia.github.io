@@ -871,7 +871,7 @@ backgroundGrid.addEventListener('click', (event) => {
 function initThemeToggle(user) {
   const toggle = document.getElementById('themeToggle');
   const status = document.getElementById('themeStatus');
-  const serverTheme = user.theme ?? 'default';
+  const serverTheme = user.theme ?? DEFAULT_SITE_THEME;
   if (serverTheme !== getSiteTheme()) setSiteTheme(serverTheme);
   const render = () => {
     const current = getSiteTheme();
@@ -891,7 +891,7 @@ function initThemeToggle(user) {
     render();
     status.textContent = '';
     try {
-      await savePreferences({ theme: value === 'default' ? null : value });
+      await savePreferences({ theme: value === DEFAULT_SITE_THEME ? null : value });
     } catch (err) {
       setSiteTheme(previous);
       render();
@@ -1173,7 +1173,13 @@ async function loadThemeStats() {
     });
     if (!res.ok) throw new Error(await readErrorMessage(res));
     const stats = await res.json();
-    const byTheme = new Map(stats.map((row) => [row.theme ?? 'default', row]));
+    // NULL (не обрано) і явна 'atom' - одна тема: зводимо в один рядок.
+    const byTheme = new Map();
+    for (const row of stats) {
+      const key = row.theme ?? DEFAULT_SITE_THEME;
+      const prev = byTheme.get(key);
+      byTheme.set(key, { count: (prev?.count || 0) + row.count, names: [...(prev?.names || []), ...(row.names || [])] });
+    }
     const rows = [...document.querySelectorAll('#themeToggle [data-theme-value]')].map((btn) => {
       const row = byTheme.get(btn.dataset.themeValue);
       byTheme.delete(btn.dataset.themeValue);

@@ -64,30 +64,34 @@ applyBackground(getStoredBackground());
 
 // Тема сайту (профіль -> Налаштування -> Тема сайту). Атрибут
 // data-theme на <html> перемикає блок токенів у style.css
-// (:root[data-theme="atom"]); без атрибута - стандартна тема.
+// (:root[data-theme="atom"]); без атрибута - "Синя" (blue). За замовчуванням
+// (нічого не збережено) - темна (atom).
 // Як і з фоном: джерело істини - колонка users.theme у D1 (синхронізує
 // auth-shared.js після /auth/me), localStorage - лише кеш для першого рендеру.
 // Список має збігатися з SITE_THEMES у worker/src/routes/auth.js.
 const THEME_STORAGE_KEY = 'siteTheme';
-const SITE_THEMES = ['default', 'atom'];
+const SITE_THEMES = ['atom', 'blue'];
+const DEFAULT_SITE_THEME = 'atom';
 
 function getSiteTheme() {
   try {
     const value = localStorage.getItem(THEME_STORAGE_KEY);
-    return SITE_THEMES.includes(value) ? value : 'default';
+    return SITE_THEMES.includes(value) ? value : DEFAULT_SITE_THEME;
   } catch {
-    return 'default';
+    return DEFAULT_SITE_THEME;
   }
 }
 
 function applySiteTheme(value) {
-  if (value && value !== 'default') document.documentElement.dataset.theme = value;
+  // Атрибут лише для не-синьої: blue - це базові токени style.css без data-theme.
+  if (!value) value = DEFAULT_SITE_THEME;
+  if (value !== 'blue') document.documentElement.dataset.theme = value;
   else delete document.documentElement.dataset.theme;
 }
 
 function setSiteTheme(value) {
   try {
-    if (value && value !== 'default') localStorage.setItem(THEME_STORAGE_KEY, value);
+    if (value && value !== DEFAULT_SITE_THEME) localStorage.setItem(THEME_STORAGE_KEY, value);
     else localStorage.removeItem(THEME_STORAGE_KEY);
   } catch { /* без localStorage тема діє лише до перезавантаження */ }
   applySiteTheme(value);

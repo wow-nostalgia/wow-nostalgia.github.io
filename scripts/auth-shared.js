@@ -64,7 +64,7 @@ async function logoutCurrentUser() {
   // Фон — налаштування акаунту, а не пристрою: після виходу повертаємо
   // стандартний, щоб наступний користувач за цим браузером не успадкував чужий.
   setBackground(null);
-  setSiteTheme('default');
+  setSiteTheme(DEFAULT_SITE_THEME);
 }
 
 // Джерело істини для фону й теми — колонки users.background / users.theme;
@@ -77,7 +77,7 @@ function syncBackgroundFromUser(user) {
     // не блимати стандартним фоном на кожній офлайн-сторінці.
     if (!getSessionToken()) {
       setBackground(null);
-      setSiteTheme('default');
+      setSiteTheme(DEFAULT_SITE_THEME);
     }
     return;
   }
@@ -85,7 +85,7 @@ function syncBackgroundFromUser(user) {
   const value = user.background ?? null;
   if (value !== getStoredBackground()) setBackground(value);
 
-  const theme = user.theme ?? 'default';
+  const theme = user.theme ?? DEFAULT_SITE_THEME;
   if (theme !== getSiteTheme()) setSiteTheme(theme);
 }
 
