@@ -190,6 +190,8 @@ function characterClass(character) {
 // GS у таблиці лише показується - чіпи "іконка спеку + GS"; змінюється через
 // меню ⋯ -> "Вказати GS". Старий GS одним числом (персонаж без класу) -
 // звичайний чіп без іконки, поки клас не обрано.
+const GS_HINT_TEXT = 'Щоб вказати або змінити GS, натисни шестерню біля імені персонажа';
+
 function createGearScoreCell(character) {
   const td = document.createElement('td');
   td.className = 'account-gs-td';
@@ -202,7 +204,12 @@ function createGearScoreCell(character) {
     chip.textContent = gearScoreText(character.gearScore);
     td.appendChild(chip);
   } else {
-    td.textContent = '—';
+    // Підказка як у заголовку GS: звідки взяти порожнє значення.
+    const hint = document.createElement('span');
+    hint.className = 'account-gs-hint tooltipped tooltipped--s';
+    hint.setAttribute('aria-label', GS_HINT_TEXT);
+    hint.textContent = '—';
+    td.appendChild(hint);
     td.classList.add('account-gs-td--empty');
   }
   return td;

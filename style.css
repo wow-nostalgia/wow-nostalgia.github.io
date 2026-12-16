@@ -6381,6 +6381,21 @@ body.account-page .account-gs-td {
   text-align: left;
 }
 
+/* Підказка в заголовку GS - як абревіатури босів у рейтингу DPS (abbr з
+   пунктиром і .tooltipped). Текст довгий, тож дозволяємо перенос. */
+body.account-page .account-gs-hint {
+  text-decoration: none;
+  border-bottom: 1px dotted var(--color-text-faint);
+  cursor: help;
+}
+
+body.account-page .account-gs-hint::after {
+  white-space: normal;
+  width: max-content;
+  max-width: 16rem;
+  text-align: left;
+}
+
 body.account-page .account-gs-td .raid-chip {
   font-variant-numeric: tabular-nums;
 }
