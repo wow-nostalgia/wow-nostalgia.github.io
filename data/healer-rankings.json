@@ -1,7 +1,7 @@
 {
   "boss": "Valithria Dreamwalker",
   "mode": "25H",
-  "updatedAt": "2026-12-16T10:51:54.929Z",
+  "updatedAt": "2026-12-17T03:50:51.003Z",
   "specs": [
     {
       "class": "Paladin",
@@ -2252,6 +2252,10 @@
         {
           "name": "Зцицьки",
           "hps": 215.8
+        },
+        {
+          "name": "Тетеріввишня",
+          "hps": 214
         },
         {
           "name": "Tatkoo",
@@ -5084,6 +5088,10 @@
           "hps": 22060.7
         },
         {
+          "name": "Windfury",
+          "hps": 22059.2
+        },
+        {
           "name": "Перепрошую",
           "hps": 21969.2
         },
@@ -5110,10 +5118,6 @@
         {
           "name": "Шамокат",
           "hps": 21805.3
-        },
-        {
-          "name": "Windfury",
-          "hps": 21742.1
         },
         {
           "name": "Bigi",
