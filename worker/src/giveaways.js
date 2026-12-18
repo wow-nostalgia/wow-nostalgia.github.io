@@ -949,7 +949,7 @@ export async function handleNextGiveawayRound(request, env, raid, session) {
 // профілі: основний персонаж, а якщо не обрано - нік Discord (без кольору класу). Відповідь кешується (Cache API) - сторінку аналітики дивляться
 // часто, а дані змінюються лише під час розіграшів.
 const STATS_CACHE_TTL_S = 300;
-const STATS_CACHE_KEY = 'https://giveaway-stats.cache/v2';
+const STATS_CACHE_KEY = 'https://giveaway-stats.cache/v3';
 const STATS_TOP_PRIZES = 10;
 
 async function computeGiveawayStats(db) {
@@ -999,15 +999,16 @@ async function computeGiveawayStats(db) {
   let goldGiven = 0;
   for (const r of rounds) {
     giveawayIds.add(r.giveaway_id);
+    if (r.status !== 'done' || !r.winner_discord_id) continue;
     const quantity = r.quantity || 1;
     const key = prizeKey(r);
+    // Топ призів - лише ті, що справді дістались переможцю (не "ніхто не кинув").
     const top = prizeTop.get(key) || { ...prizeInfo(r), times: 0, quantity: 0, gold: 0 };
     top.times += 1;
     top.quantity += quantity;
     if (r.gold != null) top.gold += r.gold * quantity;
     prizeTop.set(key, top);
 
-    if (r.status !== 'done' || !r.winner_discord_id) continue;
     wonRounds += 1;
     const p = player(r.winner_discord_id, r.winner_name);
     p.wins += 1;
