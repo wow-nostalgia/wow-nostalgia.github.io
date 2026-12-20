@@ -1,7 +1,7 @@
 {
   "boss": "Valithria Dreamwalker",
   "mode": "25H",
-  "updatedAt": "2026-12-19T02:53:38.422Z",
+  "updatedAt": "2026-12-20T02:30:38.012Z",
   "specs": [
     {
       "class": "Paladin",
@@ -968,6 +968,10 @@
           "hps": 23931.2
         },
         {
+          "name": "Dwalin",
+          "hps": 23739
+        },
+        {
           "name": "Філадельфія",
           "hps": 23456.8
         },
@@ -1042,10 +1046,6 @@
         {
           "name": "Abram",
           "hps": 21774.5
-        },
-        {
-          "name": "Dwalin",
-          "hps": 21534.4
         },
         {
           "name": "Аеліна",
@@ -1830,6 +1830,10 @@
           "hps": 599.9
         },
         {
+          "name": "Timonx",
+          "hps": 591.1
+        },
+        {
           "name": "Санлейн",
           "hps": 583.5
         },
@@ -2060,10 +2064,6 @@
         {
           "name": "Dlgi",
           "hps": 379.9
-        },
-        {
-          "name": "Timonx",
-          "hps": 379.6
         },
         {
           "name": "Відьма",
