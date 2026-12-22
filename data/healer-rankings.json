@@ -1,7 +1,7 @@
 {
   "boss": "Valithria Dreamwalker",
   "mode": "25H",
-  "updatedAt": "2026-12-21T02:40:43.552Z",
+  "updatedAt": "2026-12-22T04:32:04.438Z",
   "specs": [
     {
       "class": "Paladin",
@@ -330,6 +330,10 @@
         {
           "name": "Boma",
           "hps": 36235.2
+        },
+        {
+          "name": "Sandora",
+          "hps": 36208.3
         },
         {
           "name": "Heilwige",
@@ -662,10 +666,6 @@
         {
           "name": "Амелия",
           "hps": 30066.7
-        },
-        {
-          "name": "Sandora",
-          "hps": 30045.7
         },
         {
           "name": "Массакра",
@@ -2548,6 +2548,10 @@
           "hps": 15582.4
         },
         {
+          "name": "Покоління",
+          "hps": 15575
+        },
+        {
           "name": "Esjcsa",
           "hps": 14929.6
         },
@@ -2566,10 +2570,6 @@
         {
           "name": "Phoenixx",
           "hps": 14011.7
-        },
-        {
-          "name": "Покоління",
-          "hps": 13989.9
         },
         {
           "name": "Poviya",
@@ -3862,6 +3862,10 @@
           "hps": 10335.6
         },
         {
+          "name": "Anesti",
+          "hps": 9516.8
+        },
+        {
           "name": "Kyskys",
           "hps": 9487.3
         },
@@ -4681,7 +4685,7 @@
         },
         {
           "name": "Ловипилюлю",
-          "hps": 26503.4
+          "hps": 26503.5
         },
         {
           "name": "Greenmagic",
