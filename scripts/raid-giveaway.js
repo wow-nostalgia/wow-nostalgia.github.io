@@ -17,7 +17,7 @@ const GIVEAWAY_SPIN_MS = 5000;
 const GIVEAWAY_SPIN_RECENT_MS = 20000;
 const GIVEAWAY_ICON_BASE = 'https://wow.zamimg.com/images/wow/icons';
 // Межі поля "кількість": пачка предметів / сума золота (як MAX_GOLD воркера).
-const GIVEAWAY_MAX_COUNT = 20;
+const GIVEAWAY_MAX_COUNT = 100;
 const GIVEAWAY_MAX_GOLD = 10000;
 const GIVEAWAY_DEFAULT_GOLD = 100;
 // Категорія каталогу лише для фронту: золото не входить у каталог воркера.
@@ -583,7 +583,7 @@ function initRaidGiveaway(opts) {
       });
     }
     draft.forEach((d) => {
-      const count = Math.max(1, Math.min(20, Number(d.count) || 1));
+      const count = Math.max(1, Math.min(GIVEAWAY_MAX_COUNT, Number(d.count) || 1));
       if (d.itemId != null) {
         const p = catalog.prizes.find((x) => x.id === Number(d.itemId));
         if (!p) return;
