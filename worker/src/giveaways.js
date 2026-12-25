@@ -737,7 +737,14 @@ export async function handleStartGiveaway(request, env, raid, session) {
     )
     .bind(raid.id, JSON.stringify(criteria), roundSeconds, session.username, session.discordId, nowIso())
     .first();
-  await db.batch(rounds.map((r, i) => db
+  // Призи розігруються врізнобій, а не в порядку списку офіцера (Фішер-Єйтс).
+  // body.prizes нижче (аудит) лишається як був - порядок черги він не видає.
+  const queue = [...rounds];
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+  await db.batch(queue.map((r, i) => db
     .prepare("INSERT INTO raid_giveaway_rounds (giveaway_id, position, item_id, gold, quantity, hidden, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')")
     .bind(created.id, i + 1, r.itemId, r.gold, r.quantity, r.hidden ? 1 : 0)));
   await insertAudit(db, raid.id, session.username, 'giveaway_start', {
