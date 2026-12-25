@@ -696,6 +696,7 @@ export async function handleStartGiveaway(request, env, raid, session) {
   const db = env.DB;
   await loadCatalog(db);
   await requireRaidOfficer(db, raid.id, raid, session);
+  if (raid.status === 'completed') throw new HttpError(400, 'Рейд завершено');
 
   const latest = await getLatestGiveaway(db, raid.id);
   if (latest && latest.status === 'active') {
@@ -858,6 +859,7 @@ async function loadRoundOr404(db, raid, roundId) {
 export async function handleRerollGiveawayRound(request, env, raid, session, roundId) {
   const db = env.DB;
   await requireRaidOfficer(db, raid.id, raid, session);
+  if (raid.status === 'completed') throw new HttpError(400, 'Рейд завершено');
   const round = await loadRoundOr404(db, raid, roundId);
   await loadCatalog(db);
   if (!['done', 'void'].includes(round.status)) throw new HttpError(400, 'Перекинути можна лише зіграний раунд');
@@ -909,7 +911,7 @@ export async function handleSetGiveawayDelivered(request, env, raid, session, ro
   });
   // Видача призу - підтвердження офіцера: стартує наступний раунд, якщо
   // інших невиданих призів немає.
-  if (body.delivered) {
+  if (body.delivered && raid.status !== 'completed') {
     if (giveaway.status === 'active') {
       const rounds = await advanceGiveaway(db, giveaway);
       if (isWaitingForOfficer(giveaway, rounds) && !rounds.some((r) => r.status === 'done' && !r.delivered)) {
@@ -925,6 +927,7 @@ export async function handleSetGiveawayDelivered(request, env, raid, session, ro
 export async function handleNextGiveawayRound(request, env, raid, session) {
   const db = env.DB;
   await requireRaidOfficer(db, raid.id, raid, session);
+  if (raid.status === 'completed') throw new HttpError(400, 'Рейд завершено');
   const giveaway = await getLatestGiveaway(db, raid.id);
   if (!giveaway || giveaway.status !== 'active') throw new HttpError(400, 'Зараз немає розіграшу');
   await requireGiveawayOwner(db, raid, session, giveaway);

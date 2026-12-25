@@ -704,7 +704,7 @@ function initRaidGiveaway(opts) {
     clearTimeout(pollTimer);
     clearInterval(tickTimer);
     const active = state?.giveaway?.status === 'active';
-    if (active) {
+    if (active && !opts.isRaidCompleted()) {
       pollTimer = setTimeout(fetchState, document.hidden ? GIVEAWAY_POLL_MS * 4 : GIVEAWAY_POLL_MS);
       tickTimer = setInterval(tick, 250);
     }
@@ -998,6 +998,7 @@ function initRaidGiveaway(opts) {
       btn.type = 'button';
       btn.className = 'compare-btn giveaway-next-btn';
       btn.textContent = 'Наступний раунд';
+      btn.disabled = opts.isRaidCompleted();
       btn.addEventListener('click', () => {
         btn.disabled = true;
         officerAction('POST', `/raids/${raidId}/giveaway/next`);
@@ -1296,7 +1297,7 @@ function initRaidGiveaway(opts) {
         chip.textContent = 'видано';
         row.appendChild(chip);
       }
-      if (officer && (r.status === 'done' || r.status === 'void') && !r.delivered) {
+      if (officer && (r.status === 'done' || r.status === 'void') && !r.delivered && !opts.isRaidCompleted()) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'link-button-std';
@@ -1333,7 +1334,7 @@ function initRaidGiveaway(opts) {
     const note = settingsEl.querySelector('.giveaway-settings-active');
     const form = settingsEl.querySelector('.giveaway-form');
     if (note) note.hidden = !active;
-    if (form) form.hidden = active;
+    if (form) form.hidden = active || opts.isRaidCompleted();
     if (!form || active) return;
     if (!catalog) loadCatalog();
   }
