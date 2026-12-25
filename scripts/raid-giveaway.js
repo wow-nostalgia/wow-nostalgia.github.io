@@ -178,7 +178,7 @@ const GIVEAWAY_SLOT_JACKPOT_ICON = 'inv_misc_coin_01';
 const GIVEAWAY_SLOT_FILLER_ICONS = ['inv_misc_herb_flamecap', 'inv_alchemy_endlessflask_04', 'inv_misc_fish_52',
   'inv_jewelcrafting_gem_37', 'inv_jewelcrafting_gem_42', 'inv_misc_enggizmos_32'];
 const GIVEAWAY_SLOT_SYMBOLS = 7;
-// Ліміт виграшів на гравця за один розіграш (як GIVEAWAY_MAX_WINS воркера).
+// Ліміт виграшів на гравця за рейд, з усіх розіграшів (як GIVEAWAY_MAX_WINS воркера).
 const GIVEAWAY_MAX_WINS = 3;
 const GIVEAWAY_SLOT_MAX_SPEED = 0.022; // комірок за мс
 const GIVEAWAY_SLOT_PAD = 2; // копії комірок на краях стрічки - прокрутка по колу без шва
@@ -823,7 +823,7 @@ function initRaidGiveaway(opts) {
     });
     // Правила для всіх розіграшів, не умови: без ✓/✗, з іконкою "інфо".
     [
-      `Один гравець виграє не більше ${GIVEAWAY_MAX_WINS} лотів за розіграш - далі призи розігрують без нього.`,
+      `Один гравець виграє не більше ${GIVEAWAY_MAX_WINS} лотів за рейд - далі призи розігрують без нього.`,
       'Однакові найвищі роли - сервер сам перекидає кубик між ними, доки не лишиться один переможець.'
     ].forEach((textValue) => {
       const rule = document.createElement('li');
@@ -1048,7 +1048,7 @@ function initRaidGiveaway(opts) {
       action.classList.add('giveaway-action--slot');
       action.append(slot.el, mine);
     } else if (me?.winLimitReached) {
-      action.textContent = `Ти вже виграв ${GIVEAWAY_MAX_WINS} лоти в цьому розіграші - решту призів розіграють без тебе. Дай шанс іншим!`;
+      action.textContent = `Ти вже виграв ${GIVEAWAY_MAX_WINS} лоти в цьому рейді - решту призів розіграють без тебе. Дай шанс іншим!`;
       action.classList.add('giveaway-action--note');
     } else if (me?.excluded) {
       action.textContent = 'Цей приз перекидається без тебе - ти вже його вигравав.';

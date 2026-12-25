@@ -481,8 +481,17 @@ async function upcomingView(db, raid, session, isOfficer, giveaway) {
 // Скільки лотів гравець виграв у цьому розіграші. Перекинуті (rerolled) не
 // рахуються - приз тоді дістався іншому.
 export const GIVEAWAY_MAX_WINS = 3;
-function countWins(rounds, discordId) {
-  return rounds.filter((r) => r.status === 'done' && r.winner_discord_id === discordId).length;
+// Ліміт - на весь рейд: рахуються виграші з усіх його розіграшів (перекинуті
+// "rerolled" - ні, приз за переможцем не лишився).
+async function countRaidWins(db, raidId, discordId) {
+  const row = await db
+    .prepare(
+      `SELECT COUNT(*) AS wins FROM raid_giveaway_rounds r JOIN raid_giveaways g ON g.id = r.giveaway_id
+       WHERE g.raid_id = ? AND r.status = 'done' AND r.winner_discord_id = ?`
+    )
+    .bind(raidId, discordId)
+    .first();
+  return row?.wins || 0;
 }
 
 async function giveawayState(db, raid, session) {
@@ -504,7 +513,7 @@ async function giveawayState(db, raid, session) {
   if (giveaway.status === 'active') {
     const eligibility = await checkGiveawayEligibility(db, raid, criteria, session.discordId);
     const myRoll = active ? rolls.find((r) => r.round_id === active.id && r.discord_id === session.discordId) : null;
-    const wins = countWins(rounds, session.discordId);
+    const wins = await countRaidWins(db, raid.id, session.discordId);
     me = {
       discordId: session.discordId,
       ...eligibility,
@@ -812,8 +821,8 @@ export async function handleGiveawayRoll(request, env, raid, session) {
   if (active.excluded_discord_id === session.discordId) {
     throw new HttpError(403, 'Цей приз перекидається без тебе - ти вже його вигравав');
   }
-  if (countWins(rounds, session.discordId) >= GIVEAWAY_MAX_WINS) {
-    throw new HttpError(403, `Ти вже виграв ${GIVEAWAY_MAX_WINS} лоти в цьому розіграші - решту призів розіграють без тебе`);
+  if (await countRaidWins(db, raid.id, session.discordId) >= GIVEAWAY_MAX_WINS) {
+    throw new HttpError(403, `Ти вже виграв ${GIVEAWAY_MAX_WINS} лоти в цьому рейді - решту призів розіграють без тебе`);
   }
   const { eligible, missing } = await checkGiveawayEligibility(db, raid, parseCriteria(giveaway.criteria), session.discordId);
   if (!eligible) throw new HttpError(403, missing.join('; '));
