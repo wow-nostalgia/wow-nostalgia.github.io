@@ -622,12 +622,18 @@ export async function handleListGiveawayPrizes(request, env, raid, session) {
 
 // Каталог = вбудований (giveaway-prizes.js) + рядки giveaway_catalog.
 // catalogById - усі відомі предмети (і прибрані - для старих раундів),
-// activeCatalogIds - ті, що зараз можна обрати. Оновлюється на початку
-// кожного запиту, що їх читає (loadCatalog).
+// activeCatalogIds - ті, що зараз можна обрати. Кешується в пам'яті ізоляту на
+// CATALOG_TTL_MS: стан розіграшу опитують кожні кілька секунд, а читання D1
+// мають денний ліміт. Де потрібен актуальний список (каталог офіцера, старт
+// розіграшу) - loadCatalog(db, { fresh: true }).
 let catalogById = new Map(GIVEAWAY_PRIZES_BY_ID);
 let activeCatalogIds = new Set(GIVEAWAY_PRIZES_BY_ID.keys());
 
-async function loadCatalog(db) {
+const CATALOG_TTL_MS = 60 * 1000;
+let catalogLoadedAt = 0;
+
+async function loadCatalog(db, { fresh = false } = {}) {
+  if (!fresh && Date.now() - catalogLoadedAt < CATALOG_TTL_MS) return;
   const { results } = await db.prepare('SELECT * FROM giveaway_catalog').all();
   const byId = new Map(GIVEAWAY_PRIZES_BY_ID);
   const active = new Set(GIVEAWAY_PRIZES_BY_ID.keys());
@@ -641,6 +647,7 @@ async function loadCatalog(db) {
   }
   catalogById = byId;
   activeCatalogIds = active;
+  catalogLoadedAt = Date.now();
 }
 
 async function isGuildOfficer(db, discordId) {
@@ -652,7 +659,7 @@ async function requireGuildOfficer(db, session) {
 }
 
 async function catalogResponse(db, session) {
-  await loadCatalog(db);
+  await loadCatalog(db, { fresh: true });
   return {
     categories: GIVEAWAY_PRIZE_CATEGORIES,
     prizes: [...activeCatalogIds].map((id) => catalogById.get(id)),
@@ -697,7 +704,7 @@ export async function handleAddCatalogPrize(request, env, raid, session) {
 export async function handleRemoveCatalogPrize(request, env, raid, session, itemId) {
   const db = env.DB;
   await requireGuildOfficer(db, session);
-  await loadCatalog(db);
+  await loadCatalog(db, { fresh: true });
   if (!activeCatalogIds.has(itemId)) throw new HttpError(404, 'Цього предмета немає в каталозі');
   await upsertCatalogRow(db, catalogById.get(itemId), 1, session);
   return jsonResponse(await catalogResponse(db, session));
@@ -706,7 +713,7 @@ export async function handleRemoveCatalogPrize(request, env, raid, session, item
 // body: { prizes: [{ itemId, count, hidden? } | { gold, count, hidden? }], criteria: {...}, roundSeconds }
 export async function handleStartGiveaway(request, env, raid, session) {
   const db = env.DB;
-  await loadCatalog(db);
+  await loadCatalog(db, { fresh: true });
   await requireRaidOfficer(db, raid.id, raid, session);
   if (raid.status === 'completed') throw new HttpError(400, 'Рейд завершено');
 
