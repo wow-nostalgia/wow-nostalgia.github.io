@@ -1,7 +1,7 @@
 {
   "boss": "Valithria Dreamwalker",
   "mode": "25H",
-  "updatedAt": "2026-12-24T03:52:19.581Z",
+  "updatedAt": "2026-12-25T03:41:17.009Z",
   "specs": [
     {
       "class": "Paladin",
@@ -322,6 +322,10 @@
         {
           "name": "Olimbria",
           "hps": 36389.8
+        },
+        {
+          "name": "Gobsex",
+          "hps": 36317
         },
         {
           "name": "Neyolo",
@@ -910,10 +914,6 @@
         {
           "name": "Мев",
           "hps": 25607.9
-        },
-        {
-          "name": "Gobsex",
-          "hps": 25445.6
         },
         {
           "name": "Robohil",
