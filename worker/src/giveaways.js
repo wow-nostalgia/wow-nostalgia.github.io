@@ -77,9 +77,11 @@ async function listRounds(db, giveawayId) {
 async function listRolls(db, giveawayId) {
   const { results } = await db
     .prepare(
-      `SELECT r.* FROM raid_giveaway_rolls r
-       JOIN raid_giveaway_rounds g ON g.id = r.round_id
-       WHERE g.giveaway_id = ? ORDER BY r.created_at ASC`
+      // Через IN, а не JOIN: інакше SQLite сканує всю таблицю ролів, а це
+      // опитується кожні кілька секунд (денний ліміт читань D1).
+      `SELECT * FROM raid_giveaway_rolls
+       WHERE round_id IN (SELECT id FROM raid_giveaway_rounds WHERE giveaway_id = ?)
+       ORDER BY created_at ASC`
     )
     .bind(giveawayId)
     .all();
@@ -582,11 +584,12 @@ export async function handleListGiveawayWinners(request, env, raid) {
   // Нічия на першому місці - хто перекидав і з яким числом (пояснення в картці).
   const { results: tieRows } = await db
     .prepare(
-      `SELECT l.round_id, l.player_name, l.tie_roll
-       FROM raid_giveaway_rolls l
-       JOIN raid_giveaway_rounds r ON r.id = l.round_id
-       JOIN raid_giveaways g ON g.id = r.giveaway_id
-       WHERE g.raid_id = ? AND l.tie_roll IS NOT NULL`
+      `SELECT round_id, player_name, tie_roll
+       FROM raid_giveaway_rolls
+       WHERE round_id IN (SELECT r.id FROM raid_giveaway_rounds r
+                          JOIN raid_giveaways g ON g.id = r.giveaway_id
+                          WHERE g.raid_id = ?)
+         AND tie_roll IS NOT NULL`
     )
     .bind(raid.id)
     .all();
