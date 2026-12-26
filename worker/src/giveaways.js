@@ -26,7 +26,7 @@ const NEXT_ROUND_LEAD_MS = 10000;
 const MAX_ROUNDS = 50;
 const MAX_QUANTITY = 100;
 const MAX_GOLD = 10000;
-const CRITERIA_KEYS = ['signup', 'gearScore', 'softs', 'noPenalties', 'guildMember'];
+const CRITERIA_KEYS = ['signup', 'gearScore', 'softs', 'noPenalties', 'guildMember', 'winLimit'];
 // Умова guildMember: персонаж профілю в гільдії, або легіонер із
 // LEGION_MIN_RAIDS+ рейдами (логи гільдії) за LEGION_PERIOD_DAYS днів.
 const LEGION_MIN_RAIDS = 10;
@@ -106,7 +106,7 @@ function touchGiveawayStatement(db, giveawayId) {
 }
 
 // Умови події (isEventRaid), поки офіцер ще не почав формувати призи.
-const EVENT_DEFAULT_CRITERIA = { signup: true, gearScore: false, softs: false, noPenalties: false, guildMember: true };
+const EVENT_DEFAULT_CRITERIA = { signup: true, gearScore: false, softs: false, noPenalties: false, guildMember: true, winLimit: true };
 
 // Чернетка розіграшу. Подія, де розіграшу ще не було, без чернетки має
 // "віртуальну" - умови за замовчуванням без призів: її анонс з умовами
@@ -182,11 +182,12 @@ function compareRolls(a, b) {
 }
 
 // Хто наступний отримає приз, якщо переможець відмовиться: ще не відмовлявся
-// і не вибрав ліміт виграшів. Кілька - рівні між собою (вирішить перекидання).
-function nextContenders(round, rolls, wins) {
+// і (якщо розіграш з лімітом) не вибрав ліміт виграшів. Кілька - рівні між
+// собою (вирішить перекидання).
+function nextContenders(round, rolls, wins, winLimit) {
   const left = rolls
     .filter((x) => x.round_id === round.id && !x.declined && x.discord_id !== round.winner_discord_id
-      && (wins.get(x.discord_id) || 0) < GIVEAWAY_MAX_WINS)
+      && !(winLimit && (wins.get(x.discord_id) || 0) >= GIVEAWAY_MAX_WINS))
     .sort(compareRolls);
   return left.filter((x) => !compareRolls(left[0], x));
 }
@@ -260,10 +261,16 @@ function isWaitingForOfficer(giveaway, rounds) {
 
 // ---------- умови участі ----------
 
+// winLimit (ліміт виграшів за рейд) увімкнений, доки його явно не зняли:
+// у старих розіграшах і чернетках цього ключа немає, а ліміт тоді діяв.
+function criterionValue(source, key) {
+  return key === 'winLimit' ? source[key] !== false : source[key] === true;
+}
+
 function parseCriteria(json) {
   try {
     const c = JSON.parse(json);
-    return Object.fromEntries(CRITERIA_KEYS.map((k) => [k, Boolean(c[k])]));
+    return Object.fromEntries(CRITERIA_KEYS.map((k) => [k, criterionValue(c, k)]));
   } catch {
     return Object.fromEntries(CRITERIA_KEYS.map((k) => [k, true]));
   }
@@ -571,7 +578,7 @@ async function giveawayState(db, raid, session) {
       excluded: Boolean(active && active.excluded_discord_id === session.discordId),
       wins,
       // Свій рол у поточному раунді лишається видно, навіть якщо ліміт уже вибрано.
-      winLimitReached: wins >= GIVEAWAY_MAX_WINS && !myRoll,
+      winLimitReached: criteria.winLimit && wins >= GIVEAWAY_MAX_WINS && !myRoll,
       roll: myRoll ? myRoll.roll : null
     };
   }
@@ -581,7 +588,7 @@ async function giveawayState(db, raid, session) {
   const wins = rounds.some(passable) ? await raidWinCounts(db, raid.id) : null;
   const nextOf = (r) => {
     if (!passable(r)) return null;
-    const next = nextContenders(r, rolls, wins);
+    const next = nextContenders(r, rolls, wins, criteria.winLimit);
     return next.length ? { roll: next[0].roll, names: next.map((x) => x.player_name) } : null;
   };
 
@@ -799,7 +806,7 @@ export async function handleStartGiveaway(request, env, raid, session) {
   const roundSeconds = Number(body.roundSeconds);
   if (!GIVEAWAY_ROUND_SECONDS.includes(roundSeconds)) throw new HttpError(400, 'Невідома тривалість раунду');
   if (!body.criteria || typeof body.criteria !== 'object') throw new HttpError(400, 'Потрібні умови участі');
-  const criteria = Object.fromEntries(CRITERIA_KEYS.map((k) => [k, Boolean(body.criteria[k])]));
+  const criteria = Object.fromEntries(CRITERIA_KEYS.map((k) => [k, criterionValue(body.criteria, k)]));
 
   if (!Array.isArray(body.prizes) || !body.prizes.length) throw new HttpError(400, 'Не обрано жодного призу');
   // Кожен рядок - один раунд; кількість розігрується пачкою.
@@ -877,7 +884,7 @@ export async function handleSaveGiveawayDraft(request, env, raid, session) {
   const source = body.criteria && typeof body.criteria === 'object' ? body.criteria : {};
   // Чого клієнт не надіслав - вимкнено (умови, яких немає в цьому рейді:
   // софти/штрафи в спрощеному рейді чи події).
-  const criteria = Object.fromEntries(CRITERIA_KEYS.map((k) => [k, source[k] === true]));
+  const criteria = Object.fromEntries(CRITERIA_KEYS.map((k) => [k, criterionValue(source, k)]));
   await db
     .prepare(
       `INSERT INTO raid_giveaway_drafts (raid_id, prizes, criteria, updated_by, updated_by_discord_id, updated_at)
@@ -903,10 +910,11 @@ export async function handleGiveawayRoll(request, env, raid, session) {
   if (active.excluded_discord_id === session.discordId) {
     throw new HttpError(403, 'Цей приз перекидається без тебе - ти вже його вигравав');
   }
-  if (await countRaidWins(db, raid.id, session.discordId) >= GIVEAWAY_MAX_WINS) {
+  const criteria = parseCriteria(giveaway.criteria);
+  if (criteria.winLimit && await countRaidWins(db, raid.id, session.discordId) >= GIVEAWAY_MAX_WINS) {
     throw new HttpError(403, `Ти вже виграв ${GIVEAWAY_MAX_WINS} лоти в цьому рейді - решту призів розіграють без тебе`);
   }
-  const { eligible, missing } = await checkGiveawayEligibility(db, raid, parseCriteria(giveaway.criteria), session.discordId);
+  const { eligible, missing } = await checkGiveawayEligibility(db, raid, criteria, session.discordId);
   if (!eligible) throw new HttpError(403, missing.join('; '));
 
   const name = (await raidCharacterName(db, raid.id, session.discordId))
@@ -1012,7 +1020,7 @@ export async function handlePassGiveawayPrize(request, env, raid, session, round
     .prepare('SELECT * FROM raid_giveaway_rolls WHERE round_id = ?')
     .bind(round.id)
     .all();
-  const contenders = nextContenders(round, rolls, await raidWinCounts(db, raid.id));
+  const contenders = nextContenders(round, rolls, await raidWinCounts(db, raid.id), parseCriteria(giveaway.criteria).winLimit);
   if (!contenders.length) throw new HttpError(400, 'Інших претендентів на цей приз немає');
   const { winner, tieRolls } = breakTie(contenders);
   const { meta } = await db

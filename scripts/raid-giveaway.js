@@ -24,19 +24,23 @@ const GIVEAWAY_MAX_GOLD = 10000;
 const GIVEAWAY_DEFAULT_GOLD = 100;
 // Категорія каталогу лише для фронту: золото не входить у каталог воркера.
 const GIVEAWAY_GOLD_CATEGORY = 'gold';
+// Ліміт виграшів на гравця за рейд, з усіх розіграшів (як GIVEAWAY_MAX_WINS воркера).
+const GIVEAWAY_MAX_WINS = 3;
+// rule - не умова участі з ✓/✗, а правило розіграшу, яке офіцер може зняти.
 const GIVEAWAY_CRITERIA = [
   { key: 'signup', label: 'Записаний у рейд до його початку' },
   { key: 'gearScore', label: 'GS указано в усіх персонажів' },
   { key: 'softs', label: 'Має софти в цьому рейді' },
   { key: 'noPenalties', label: 'Немає штрафів у цьому рейді' },
-  { key: 'guildMember', label: 'Учасник гільдії або легіонер з 10+ рейдами за пів року' }
+  { key: 'guildMember', label: 'Учасник гільдії або легіонер з 10+ рейдами за пів року' },
+  { key: 'winLimit', label: `Не більше ${GIVEAWAY_MAX_WINS} призів на гравця за рейд`, rule: true }
 ];
 // Умови, що мають сенс лише в рейді з софтами (ЦЛК/РС): у спрощеному рейді
 // й події їх немає ні в налаштуваннях, ні в анонсі.
 const GIVEAWAY_SOFT_CRITERIA = new Set(['softs', 'noPenalties']);
 // Нова умова - опція: без збереженого вибору офіцера вимкнена.
 const GIVEAWAY_CRITERIA_OFF_BY_DEFAULT = new Set(['guildMember']);
-const GIVEAWAY_EVENT_DEFAULT_CRITERIA = new Set(['signup', 'guildMember']);
+const GIVEAWAY_EVENT_DEFAULT_CRITERIA = new Set(['signup', 'guildMember', 'winLimit']);
 const GIVEAWAY_GIFT_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M2 2.75A2.75 2.75 0 0 1 4.75 0c.983 0 1.873.42 2.57 1.232.268.318.497.668.68 1.042.183-.375.411-.725.68-1.044C9.376.42 10.266 0 11.25 0a2.75 2.75 0 0 1 2.45 4h.55c.966 0 1.75.784 1.75 1.75v2c0 .698-.409 1.301-1 1.582v4.918A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V9.332C.409 9.05 0 8.448 0 7.75v-2C0 4.784.784 4 1.75 4h.55c-.192-.375-.3-.8-.3-1.25ZM7.25 9.5H2.5v4.75c0 .138.112.25.25.25h4.5Zm1.5 0v5h4.5a.25.25 0 0 0 .25-.25V9.5Zm0-4V8h5.5a.25.25 0 0 0 .25-.25v-2a.25.25 0 0 0-.25-.25Zm-7 0a.25.25 0 0 0-.25.25v2c0 .138.112.25.25.25h5.5V5.5h-5.5Zm3-4a1.25 1.25 0 0 0 0 2.5h2.309c-.233-.818-.542-1.401-.878-1.793-.43-.502-.915-.707-1.431-.707ZM8.941 4h2.309a1.25 1.25 0 0 0 0-2.5c-.516 0-1 .205-1.43.707-.337.392-.646.975-.879 1.793Z"/></svg>';
 // Закрити завершений розіграш - хрестик (Octicons x-16).
 const GIVEAWAY_CLOSE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>';
@@ -191,8 +195,6 @@ const GIVEAWAY_SLOT_JACKPOT_ICON = 'inv_misc_coin_01';
 const GIVEAWAY_SLOT_FILLER_ICONS = ['inv_misc_herb_flamecap', 'inv_alchemy_endlessflask_04', 'inv_misc_fish_52',
   'inv_jewelcrafting_gem_37', 'inv_jewelcrafting_gem_42', 'inv_misc_enggizmos_32'];
 const GIVEAWAY_SLOT_SYMBOLS = 7;
-// Ліміт виграшів на гравця за рейд, з усіх розіграшів (як GIVEAWAY_MAX_WINS воркера).
-const GIVEAWAY_MAX_WINS = 3;
 const GIVEAWAY_SLOT_MAX_SPEED = 0.022; // комірок за мс
 const GIVEAWAY_SLOT_PAD = 2; // копії комірок на краях стрічки - прокрутка по колу без шва
 
@@ -800,7 +802,7 @@ function initRaidGiveaway(opts) {
   // Умови участі зі статусом гравця (✓/✗) - у список ul.
   function fillUpcomingList(list, up) {
     list.innerHTML = '';
-    const enabled = GIVEAWAY_CRITERIA.filter((c) => up.criteria?.[c.key]);
+    const enabled = GIVEAWAY_CRITERIA.filter((c) => !c.rule && up.criteria?.[c.key]);
     if (!enabled.length) {
       const li = document.createElement('li');
       li.className = 'giveaway-upcoming-item giveaway-upcoming-item--ok';
@@ -836,9 +838,9 @@ function initRaidGiveaway(opts) {
       }
       list.appendChild(li);
     });
-    // Правила для всіх розіграшів, не умови: без ✓/✗, з іконкою "інфо".
+    // Правила, не умови: без ✓/✗, з іконкою "інфо".
     [
-      `Один гравець виграє не більше ${GIVEAWAY_MAX_WINS} лотів за рейд - далі призи розігрують без нього.`,
+      ...(up.criteria?.winLimit ? [`Один гравець виграє не більше ${GIVEAWAY_MAX_WINS} лотів за рейд - далі призи розігрують без нього.`] : []),
       'Однакові найвищі роли - сервер сам перекидає кубик між ними, доки не лишиться один переможець.'
     ].forEach((textValue) => {
       const rule = document.createElement('li');
