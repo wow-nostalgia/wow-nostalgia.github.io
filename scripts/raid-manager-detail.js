@@ -2457,6 +2457,10 @@ function describeAuditAction(entry) {
       const prize = d.prize?.gold != null ? `${d.prize.gold} золота` : d.prize?.name || 'приз';
       return `перекинув ${prize}${d.previousWinner ? ` (був ${d.previousWinner})` : ''}`;
     }
+    case 'giveaway_pass': {
+      const prize = d.prize?.gold != null ? `${d.prize.gold} золота` : d.prize?.name || 'приз';
+      return `передав ${prize} гравцю ${d.winner} (відмова: ${d.previousWinner})`;
+    }
     case 'giveaway_delivered':
     case 'giveaway_undelivered': {
       const prize = d.prize?.gold != null ? `${d.prize.gold} золота` : d.prize?.name || 'приз';

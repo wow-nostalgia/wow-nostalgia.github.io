@@ -3,8 +3,10 @@
 // барабани" (слот-автомат), рулетка (показує вже визначеного сервером переможця) і форма
 // старту для офіцерів у вкладці "Налаштування".
 //
-// Оновлення: snapshot сторінки (раз на 20 с) приносить id/статус останнього
-// розіграшу; поки розіграш триває - окреме часте оновлення /giveaway.
+// Оновлення: snapshot сторінки (раз на 20 с) приносить id, статус і час зміни
+// результатів останнього розіграшу; поки розіграш триває - окреме часте
+// оновлення /giveaway. Завершений рейд snapshot не опитує - стан перечитується,
+// коли гравець повертається у вкладку.
 //
 // Залежить від: raid-manager-shared.js (apiCall), auth-shared.js
 // (getSessionToken), ui-shared.js (openModal, closeModal, onModalCancel,
@@ -152,9 +154,20 @@ function giveawayTieNote(tie, winnerName) {
   return ` - нічия з ${others}, перекидання ${sorted.map((t) => t.tieRoll).join(' : ')}`;
 }
 
-// Учасники нічиї раунду зі стану /giveaway (у кидках є tieRoll).
+// Учасники нічиї раунду зі стану /giveaway (у кидках є tieRoll) - лише з тим
+// самим першим ролом, що й у переможця (приз міг перейти далі по черзі).
 function roundTie(round) {
-  return (round.rolls || []).filter((x) => x.tieRoll != null).map((x) => ({ name: x.name, tieRoll: x.tieRoll }));
+  return (round.rolls || []).filter((x) => x.tieRoll != null && x.roll === round.winner?.roll)
+    .map((x) => ({ name: x.name, tieRoll: x.tieRoll }));
+}
+
+// "відмова: Boro (97)" - хто відмовився від призу; null - ніхто.
+function giveawayDeclinedNode(declined) {
+  if (!declined?.length) return null;
+  const node = document.createElement('span');
+  node.className = 'giveaway-result-declined';
+  node.textContent = `відмова: ${declined.map((d) => `${d.name} (${d.roll})`).join(', ')}`;
+  return node;
 }
 
 // Рядок переможця раунду: "Boro (97)" + пояснення нічиї.
@@ -466,6 +479,8 @@ function initGiveawayWinners({ raidId, containerEl, onCount }) {
           chip.textContent = 'видано';
           row.appendChild(chip);
         }
+        const declined = giveawayDeclinedNode(r.declined);
+        if (declined) row.appendChild(declined);
         body.appendChild(row);
       });
     });
@@ -658,7 +673,7 @@ function initRaidGiveaway(opts) {
     const prevRounds = new Map((state?.giveaway?.rounds || []).map((r) => [r.id, r.status]));
     const resultsSig = (s) => (s?.giveaway?.rounds || [])
       .filter((r) => r.status !== 'active' && r.status !== 'pending')
-      .map((r) => `${r.id}:${r.status}:${r.delivered ? 1 : 0}`).join('|');
+      .map((r) => `${r.id}:${r.status}:${r.delivered ? 1 : 0}:${r.winner?.discordId || ''}`).join('|');
     const prevSig = state ? resultsSig(state) : null;
     state = data;
     // Заглушка зі snapshot (розіграшів ще не було) поля upcoming не має - що
@@ -1297,6 +1312,23 @@ function initRaidGiveaway(opts) {
         chip.textContent = 'видано';
         row.appendChild(chip);
       }
+      // Переможець відмовився - приз наступному за ролом (і після завершення рейду).
+      if (officer && r.status === 'done' && !r.delivered && r.next) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'link-button-std';
+        btn.textContent = 'Віддати наступному';
+        btn.addEventListener('click', async () => {
+          const { names, roll } = r.next;
+          const prize = `${giveawayPrizeLook(r.prize).name}${r.prize.quantity > 1 ? ` ×${r.prize.quantity}` : ''}`;
+          const to = names.length > 1
+            ? `Приз отримає хтось із рівних (рол ${roll}): ${names.join(', ')} - сервер перекине кубик між ними.`
+            : `Приз отримає ${names[0]} (рол ${roll}).`;
+          if (!(await giveawayConfirm(`${r.winner.name} відмовляється від «${prize}». ${to}`, 'Віддати'))) return;
+          await officerAction('POST', `/raids/${raidId}/giveaway/rounds/${r.id}/pass`, { from: r.winner.discordId });
+        });
+        row.appendChild(btn);
+      }
       if (officer && (r.status === 'done' || r.status === 'void') && !r.delivered && !opts.isRaidCompleted()) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1309,6 +1341,8 @@ function initRaidGiveaway(opts) {
         });
         row.appendChild(btn);
       }
+      const declined = giveawayDeclinedNode(r.declined);
+      if (declined) row.appendChild(declined);
       wrap.appendChild(row);
     });
     bannerEl.appendChild(wrap);
@@ -1588,15 +1622,17 @@ function initRaidGiveaway(opts) {
 
   document.addEventListener('visibilitychange', () => {
     // Анонс: гравець міг щойно вказати GS у профілі в іншій вкладці.
-    if (!document.hidden && (state?.giveaway?.status === 'active' || (state?.upcoming && !opts.isOfficer()))) fetchState();
+    if (!document.hidden && (state?.giveaway?.status === 'active' || (state?.upcoming && !opts.isOfficer())
+      || (state?.giveaway && opts.isRaidCompleted()))) fetchState();
   });
 
   return {
-    // З snapshot сторінки: { id, status } останнього розіграшу або null.
+    // З snapshot сторінки: { id, status, changedAt } останнього розіграшу або null.
     onSnapshot(summary) {
       const known = state?.giveaway;
       if (!summary && !known) { if (!state) applyState({ serverNow: new Date().toISOString(), canManage: false, giveaway: null, me: null }); return; }
-      if (summary && (!known || known.id !== summary.id || known.status !== summary.status)) fetchState();
+      if (summary && (!known || known.id !== summary.id || known.status !== summary.status
+        || known.changedAt !== summary.changedAt)) fetchState();
     },
     refresh: fetchState,
     // Анонс "розіграш скоро" для інфо-панелі сторінки: null або { criteria, checks }.

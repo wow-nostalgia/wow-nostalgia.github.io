@@ -88,14 +88,21 @@ async function listRolls(db, giveawayId) {
   return results;
 }
 
-// Для snapshot сторінки рейду: лише id і статус останнього розіграшу - щоб
-// сторінка знала, коли вмикати часте оновлення.
+// Для snapshot сторінки рейду: лише id, статус і час зміни результатів
+// останнього розіграшу - щоб сторінка знала, коли перечитати його й коли
+// вмикати часте оновлення.
 export async function getGiveawaySummary(db, raidId) {
   const row = await db
-    .prepare('SELECT id, status FROM raid_giveaways WHERE raid_id = ? ORDER BY id DESC LIMIT 1')
+    .prepare('SELECT id, status, changed_at FROM raid_giveaways WHERE raid_id = ? ORDER BY id DESC LIMIT 1')
     .bind(raidId)
     .first();
-  return row ? { id: row.id, status: row.status } : null;
+  return row ? { id: row.id, status: row.status, changedAt: row.changed_at } : null;
+}
+
+// Результати вже зіграного раунду змінились (видача, передача, перекидання) -
+// статус розіграшу при цьому може лишитись тим самим.
+function touchGiveawayStatement(db, giveawayId) {
+  return db.prepare('UPDATE raid_giveaways SET changed_at = ? WHERE id = ?').bind(nowIso(), giveawayId);
 }
 
 // Умови події (isEventRaid), поки офіцер ще не почав формувати призи.
@@ -133,14 +140,7 @@ async function resolveRound(db, round) {
     return;
   }
   const top = Math.max(...rolls.map((r) => r.roll));
-  let contenders = rolls.filter((r) => r.roll === top);
-  const tieRolls = new Map();
-  while (contenders.length > 1) {
-    contenders.forEach((r) => tieRolls.set(r.discord_id, rollD100()));
-    const best = Math.max(...contenders.map((r) => tieRolls.get(r.discord_id)));
-    contenders = contenders.filter((r) => tieRolls.get(r.discord_id) === best);
-  }
-  const winner = contenders[0];
+  const { winner, tieRolls } = breakTie(rolls.filter((r) => r.roll === top));
   const { meta } = await db
     .prepare(
       `UPDATE raid_giveaway_rounds SET status = 'done', winner_discord_id = ?, winner_name = ?, winner_roll = ?
@@ -150,9 +150,58 @@ async function resolveRound(db, round) {
     .run();
   // Інший запит уже закрив раунд - його перекидання й лишаються.
   if (!meta.changes || !tieRolls.size) return;
-  await db.batch([...tieRolls].map(([discordId, value]) =>
-    db.prepare('UPDATE raid_giveaway_rolls SET tie_roll = ? WHERE round_id = ? AND discord_id = ?')
-      .bind(value, round.id, discordId)));
+  await db.batch(tieRollUpdates(db, round.id, tieRolls));
+}
+
+// Перекидання між тими, хто зрівнявся, доки не лишиться один. tieRolls:
+// discord_id -> { value, step } - останнє число гравця і номер перекидання,
+// до якого він дійшов (потрібен для черги передачі призу).
+function breakTie(contenders) {
+  const tieRolls = new Map();
+  let left = contenders;
+  let step = contenders[0].tie_step || 0;
+  while (left.length > 1) {
+    step += 1;
+    left.forEach((r) => tieRolls.set(r.discord_id, { value: rollD100(), step }));
+    const best = Math.max(...left.map((r) => tieRolls.get(r.discord_id).value));
+    left = left.filter((r) => tieRolls.get(r.discord_id).value === best);
+  }
+  return { winner: left[0], tieRolls };
+}
+
+function tieRollUpdates(db, roundId, tieRolls) {
+  return [...tieRolls].map(([discordId, { value, step }]) =>
+    db.prepare('UPDATE raid_giveaway_rolls SET tie_roll = ?, tie_step = ? WHERE round_id = ? AND discord_id = ?')
+      .bind(value, step, roundId, discordId));
+}
+
+// Черга претендентів: перший рол, далі - як далеко дійшов у перекиданнях,
+// далі - число перекидання. 0 - порядок між двома ще не визначений.
+function compareRolls(a, b) {
+  return b.roll - a.roll || (b.tie_step ?? 0) - (a.tie_step ?? 0) || (b.tie_roll ?? 0) - (a.tie_roll ?? 0);
+}
+
+// Хто наступний отримає приз, якщо переможець відмовиться: ще не відмовлявся
+// і не вибрав ліміт виграшів. Кілька - рівні між собою (вирішить перекидання).
+function nextContenders(round, rolls, wins) {
+  const left = rolls
+    .filter((x) => x.round_id === round.id && !x.declined && x.discord_id !== round.winner_discord_id
+      && (wins.get(x.discord_id) || 0) < GIVEAWAY_MAX_WINS)
+    .sort(compareRolls);
+  return left.filter((x) => !compareRolls(left[0], x));
+}
+
+// discord_id -> скільки лотів виграно в рейді (як countRaidWins, для всіх).
+async function raidWinCounts(db, raidId) {
+  const { results } = await db
+    .prepare(
+      `SELECT r.winner_discord_id AS id, COUNT(*) AS wins
+       FROM raid_giveaway_rounds r JOIN raid_giveaways g ON g.id = r.giveaway_id
+       WHERE g.raid_id = ? AND r.status = 'done' GROUP BY r.winner_discord_id`
+    )
+    .bind(raidId)
+    .all();
+  return new Map(results.map((r) => [r.id, r.wins]));
 }
 
 // Доводить розіграш до поточного моменту: закриває раунд, що скінчився,
@@ -527,12 +576,22 @@ async function giveawayState(db, raid, session) {
     };
   }
 
+  // Кому перейде приз - лише ведучому й лише поки є що передавати.
+  const passable = (r) => canManage && r.status === 'done' && !r.delivered;
+  const wins = rounds.some(passable) ? await raidWinCounts(db, raid.id) : null;
+  const nextOf = (r) => {
+    if (!passable(r)) return null;
+    const next = nextContenders(r, rolls, wins);
+    return next.length ? { roll: next[0].roll, names: next.map((x) => x.player_name) } : null;
+  };
+
   return {
     serverNow: nowIso(),
     canManage,
     giveaway: {
       id: giveaway.id,
       status: giveaway.status,
+      changedAt: giveaway.changed_at,
       criteria,
       roundSeconds: giveaway.round_seconds,
       waitingForOfficer: isWaitingForOfficer(giveaway, rounds),
@@ -548,10 +607,15 @@ async function giveawayState(db, raid, session) {
         endsAt: r.ends_at,
         winner: r.winner_discord_id ? { discordId: r.winner_discord_id, name: r.winner_name, roll: r.winner_roll } : null,
         delivered: Boolean(r.delivered),
+        next: nextOf(r),
+        declined: rolls
+          .filter((x) => x.round_id === r.id && x.declined)
+          .sort(compareRolls)
+          .map((x) => ({ name: x.player_name, roll: x.roll })),
         rolls: rolls
           .filter((x) => x.round_id === r.id)
+          .sort(compareRolls)
           .map((x) => ({ discordId: x.discord_id, name: x.player_name, roll: x.roll, tieRoll: x.tie_roll }))
-          .sort((a, b) => b.roll - a.roll || (b.tieRoll ?? 0) - (a.tieRoll ?? 0))
       }))
     },
     me,
@@ -582,25 +646,33 @@ export async function handleListGiveawayWinners(request, env, raid) {
     .bind(raid.id)
     .all();
   // Нічия на першому місці - хто перекидав і з яким числом (пояснення в картці).
-  const { results: tieRows } = await db
+  // Там само - хто відмовився від призу.
+  const { results: rollRows } = await db
     .prepare(
-      `SELECT round_id, player_name, tie_roll
+      `SELECT round_id, player_name, roll, tie_roll, declined
        FROM raid_giveaway_rolls
        WHERE round_id IN (SELECT r.id FROM raid_giveaway_rounds r
                           JOIN raid_giveaways g ON g.id = r.giveaway_id
                           WHERE g.raid_id = ?)
-         AND tie_roll IS NOT NULL`
+         AND (tie_roll IS NOT NULL OR declined = 1)`
     )
     .bind(raid.id)
     .all();
-  const ties = new Map();
-  tieRows.forEach((t) => {
-    if (!ties.has(t.round_id)) ties.set(t.round_id, []);
-    ties.get(t.round_id).push({ name: t.player_name, tieRoll: t.tie_roll });
+  const rowsByRound = new Map();
+  rollRows.forEach((t) => {
+    if (!rowsByRound.has(t.round_id)) rowsByRound.set(t.round_id, []);
+    rowsByRound.get(t.round_id).push(t);
   });
   return jsonResponse({
     winners: results.map((r) => ({
-      tie: ties.get(r.id) || null,
+      // Нічия - лише серед тих, чий перший рол такий самий, як у переможця.
+      tie: (rowsByRound.get(r.id) || [])
+        .filter((t) => t.tie_roll != null && t.roll === r.winner_roll)
+        .map((t) => ({ name: t.player_name, tieRoll: t.tie_roll })),
+      declined: (rowsByRound.get(r.id) || [])
+        .filter((t) => t.declined)
+        .sort((a, b) => b.roll - a.roll)
+        .map((t) => ({ name: t.player_name, roll: t.roll })),
       giveawayId: r.giveaway_id,
       giveawayBy: r.giveaway_by,
       giveawayAt: r.giveaway_at,
@@ -910,11 +982,57 @@ export async function handleRerollGiveawayRound(request, env, raid, session, rou
     ).bind(giveaway.id, last.pos + 1, round.item_id, round.gold, round.quantity || 1, round.hidden, round.winner_discord_id),
     // Розіграш уже скінчився - продовжуємо його цим раундом.
     db.prepare("UPDATE raid_giveaways SET status = 'active', finished_at = NULL WHERE id = ? AND status = 'finished'")
-      .bind(giveaway.id)
+      .bind(giveaway.id),
+    touchGiveawayStatement(db, giveaway.id)
   ]);
   await insertAudit(db, raid.id, session.username, 'giveaway_reroll', {
     prize: prizeView(round),
     previousWinner: round.winner_name || null
+  });
+  return jsonResponse(await giveawayState(db, raid, session));
+}
+
+// body: { from: discordId переможця, що відмовився } - приз переходить
+// наступному за вже наявними ролами, без нового раунду. Доступно й після
+// завершення рейду (відмова часто стається під час видачі).
+export async function handlePassGiveawayPrize(request, env, raid, session, roundId) {
+  const db = env.DB;
+  await requireRaidOfficer(db, raid.id, raid, session);
+  const round = await loadRoundOr404(db, raid, roundId);
+  await loadCatalog(db);
+  if (round.status !== 'done') throw new HttpError(400, 'У раунді немає переможця');
+  if (round.delivered) throw new HttpError(400, 'Приз уже видано');
+  const giveaway = await getGiveaway(db, raid.id, round.giveaway_id);
+  await requireGiveawayOwner(db, raid, session, giveaway);
+  const body = await readJson(request);
+  // Переможець міг змінитись (інша вкладка) - не передаємо приз двічі.
+  if (body.from !== round.winner_discord_id) throw new HttpError(409, 'Раунд уже змінено');
+
+  const { results: rolls } = await db
+    .prepare('SELECT * FROM raid_giveaway_rolls WHERE round_id = ?')
+    .bind(round.id)
+    .all();
+  const contenders = nextContenders(round, rolls, await raidWinCounts(db, raid.id));
+  if (!contenders.length) throw new HttpError(400, 'Інших претендентів на цей приз немає');
+  const { winner, tieRolls } = breakTie(contenders);
+  const { meta } = await db
+    .prepare(
+      `UPDATE raid_giveaway_rounds SET winner_discord_id = ?, winner_name = ?, winner_roll = ?
+       WHERE id = ? AND status = 'done' AND delivered = 0 AND winner_discord_id = ?`
+    )
+    .bind(winner.discord_id, winner.player_name, winner.roll, round.id, round.winner_discord_id)
+    .run();
+  if (!meta.changes) throw new HttpError(409, 'Раунд уже змінено');
+  await db.batch([
+    db.prepare('UPDATE raid_giveaway_rolls SET declined = 1 WHERE round_id = ? AND discord_id = ?')
+      .bind(round.id, round.winner_discord_id),
+    ...tieRollUpdates(db, round.id, tieRolls),
+    touchGiveawayStatement(db, giveaway.id)
+  ]);
+  await insertAudit(db, raid.id, session.username, 'giveaway_pass', {
+    prize: prizeView(round),
+    previousWinner: round.winner_name,
+    winner: winner.player_name
   });
   return jsonResponse(await giveawayState(db, raid, session));
 }
@@ -930,7 +1048,10 @@ export async function handleSetGiveawayDelivered(request, env, raid, session, ro
   await requireGiveawayOwner(db, raid, session, giveaway);
   const body = await readJson(request);
   if (typeof body.delivered !== 'boolean') throw new HttpError(400, 'delivered має бути true або false');
-  await db.prepare('UPDATE raid_giveaway_rounds SET delivered = ? WHERE id = ?').bind(body.delivered ? 1 : 0, round.id).run();
+  await db.batch([
+    db.prepare('UPDATE raid_giveaway_rounds SET delivered = ? WHERE id = ?').bind(body.delivered ? 1 : 0, round.id),
+    touchGiveawayStatement(db, giveaway.id)
+  ]);
   await insertAudit(db, raid.id, session.username, body.delivered ? 'giveaway_delivered' : 'giveaway_undelivered', {
     prize: prizeView(round),
     winner: round.winner_name

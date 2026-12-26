@@ -8534,6 +8534,13 @@ body.raid-manager-detail-page .giveaway-result-winner {
   color: var(--color-text-strong);
 }
 
+/* Хто відмовився від призу - окремим рядком під результатом. */
+body.raid-manager-detail-page .giveaway-result-declined {
+  flex-basis: 100%;
+  color: var(--color-text-faint);
+  font-size: 0.8rem;
+}
+
 /* Картка "Переможці": колонки приз | кількість | наосліп | переможець |
    видано. Рядки - display: contents, комірки стають елементами сітки картки;
    кожна має свою колонку, тож відсутня (немає кількості) не зсуває інші. */
@@ -8559,6 +8566,7 @@ body.raid-manager-detail-page .giveaway-result-winner {
   body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-hidden-chip { grid-column: 3; justify-self: start; }
   body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-result-winner { grid-column: 4; }
   body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-delivered-chip { grid-column: 5; justify-self: start; }
+  body.raid-manager-detail-page #giveawayWinners .giveaway-winners-body .giveaway-result-declined { grid-column: 4 / -1; }
 
   /* display: contents не малює рядок - напівпрозорість перекинутого
      раунду переносимо на його комірки. */

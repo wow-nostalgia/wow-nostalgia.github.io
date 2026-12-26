@@ -61,6 +61,7 @@ import {
   handleGiveawayRoll,
   handleCancelGiveaway,
   handleRerollGiveawayRound,
+  handlePassGiveawayPrize,
   handleSetGiveawayDelivered,
   handleNextGiveawayRound,
   handleAddCatalogPrize,
@@ -292,7 +293,7 @@ async function routeRaids(request, env, parts, session) {
 
   // Розіграш призів: /giveaway (GET стан, POST старт), /giveaway/prizes,
   // /giveaway/roll, /giveaway/cancel, /giveaway/next, /giveaway/draft (PUT),
-  // /giveaway/rounds/{id}/reroll|delivered.
+  // /giveaway/rounds/{id}/reroll|delivered|pass.
   if (sub === 'giveaway') {
     const raid = await loadRaidOr404(env, raidId);
     const target = parts[2];
@@ -316,6 +317,7 @@ async function routeRaids(request, env, parts, session) {
       if (!Number.isInteger(roundId)) throw new HttpError(400, 'Некоректний раунд');
       if (parts[4] === 'reroll') return handleRerollGiveawayRound(request, env, raid, session, roundId);
       if (parts[4] === 'delivered') return handleSetGiveawayDelivered(request, env, raid, session, roundId);
+      if (parts[4] === 'pass') return handlePassGiveawayPrize(request, env, raid, session, roundId);
     }
     throw new HttpError(404, 'Невідомий шлях');
   }
