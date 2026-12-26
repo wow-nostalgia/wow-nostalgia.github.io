@@ -17,7 +17,7 @@ import { isRaidOfficer, requireRaidOfficer } from './auth.js';
 import { GIVEAWAY_PRIZE_CATEGORIES, GIVEAWAY_PRIZES_BY_ID } from './giveaway-prizes.js';
 import { isEventRaid } from './instances.js';
 
-export const GIVEAWAY_ROUND_SECONDS = [20, 30, 60];
+export const GIVEAWAY_ROUND_SECONDS = [20, 30];
 // Відлік до старту раунду (анонс). Про новий розіграш сторінка дізнається
 // зі snapshot (раз на 20 с), тож хто відкрив її раніше, може побачити
 // перший раунд уже після старту - так вирішено (2026-11-15).

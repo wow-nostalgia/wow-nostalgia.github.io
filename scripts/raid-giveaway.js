@@ -1495,7 +1495,7 @@ function initRaidGiveaway(opts) {
     const durationSelect = form.querySelector('.giveaway-duration');
     durationSelect.innerHTML = '';
     catalog.roundSeconds.forEach((s) => durationSelect.add(new Option(`${s} с`, String(s))));
-    durationSelect.value = catalog.roundSeconds.includes(30) ? '30' : String(catalog.roundSeconds[0]);
+    durationSelect.value = String(catalog.roundSeconds[0]);
 
     // Галочки умов теж переживають перезавантаження (і лишаються після
     // старту - це налаштування офіцера, а не чернетка). За замовчуванням - усі.
